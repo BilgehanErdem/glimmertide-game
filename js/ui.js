@@ -40,6 +40,7 @@ export function bossBar(frac, name, title) { $('boss').classList.toggle('on', fr
 /* ---------- talking ---------- */
 let talk = null;
 export const talking = () => !!talk;
+export function hush() { talk = null; $('talk').classList.remove('on'); } // drop the conversation without finishing it
 export function say(who, lines, then) { talk = { who, lines: [...lines], then, choices: null }; line(); }
 export function ask(who, text, choices) { talk = { who, lines: [text], choices, at: 0 }; line(); }
 function line() {

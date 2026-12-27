@@ -584,7 +584,7 @@ function runFoes(dt) {
 let bossFight = null;
 function resumeBoss(b) { // the window was reloaded during the fight: carry on with the same damage done
   const e = bossFight = spawn('murk', b.x, b.z, { state: 'think', t: 2.5, jumps: 0, phase: 1, hp: b.hp, max: b.max || 130 }), u = e.m.userData, f = b.hp / e.max;
-  e.phase = f > 0.66 ? 1 : f > 0.33 ? 2 : 3; u.top.visible = e.phase < 2; u.shell.visible = e.phase < 3; u.tail.visible = e.phase > 2; setMood('murk', 0.5); sound.mood = 'boss';
+  e.phase = f > 0.66 ? 1 : f > 0.33 ? 2 : 3; u.top.visible = e.phase < 2; u.shell.visible = e.phase < 3; u.tail.visible = e.phase > 2; setMood('murk', 0.5); sound.mood = 'boss'; S.stage = 2; // so that a second interruption still finds the fight
 }
 function startBoss() {
   const hp = Math.round(130 * (1 + (power(S.lv) - 1) * 0.7)); // he keeps up with your level
@@ -1076,7 +1076,7 @@ $('apple').onclick = () => snack('apple'); $('water').onclick = () => snack('wat
 $('tPause').onclick = () => pause(true);
 $('prompt').onclick = () => { if (mode === 'play' && !UI.talking()) near?.act(); };
 $('mapBtn').onclick = () => map(true); $('mapClose').onclick = () => map(false);
-$('resume').onclick = () => pause(false); $('stuck').onclick = () => { pause(false); if (dungeons.on) return dungeons.leave(); if (bossFight) endBossFight(); if (P.ride) fun.setRide(null); toFire(); };
+$('toTitle').onclick = () => toTitle(); $('resume').onclick = () => pause(false); $('stuck').onclick = () => { pause(false); if (dungeons.on) return dungeons.leave(); if (bossFight) endBossFight(); if (P.ride) fun.setRide(null); toFire(); };
 $('bookBtn').onclick = $('pauseBook').onclick = () => book(true); $('bookClose').onclick = () => book(false); $('rideBtn').onclick = () => fun.fly(); $('boatBtn').onclick = () => fun.sail();
 $('mute').onclick = () => { setSound(!sound.on); $('mute').textContent = `Sound: ${sound.on ? 'on' : 'off'}`; };
 $('onward').onclick = () => { $('ending').hidden = true; mode = 'play'; toFire(); lock(); };
@@ -1174,7 +1174,7 @@ function begin(fresh) {
   const fight = !fresh && S.at && S.stage === 2 && !S.dun && S.boss;
   startAudio(); if (fresh) { const { who, skin, hair, style, scarf, blade, glider } = S.look, angel = S.outfits.includes('angel'); S = blank(); Object.assign(S.look, { who, skin, hair, style, scarf, blade, glider }); if (angel) S.outfits.push('angel'); }
   const at = !fresh && S.at, dun = !fresh && S.dun, ride = !fresh && S.ride;
-  dressHero();  populate(); document.body.classList.remove('title', 'cine'); mode = 'play'; shot = null;
+  dressHero();  populate(); document.body.classList.remove('title', 'cine'); mode = 'play'; shot = null; hero.visible = true;
   if (S.hp < 1) S.hp = S.maxhp;
   toFire(); if (at) clock = at[4] || clock; const won = dun?.won && DUNGEONS.find(d => d.id === dun.id); if (won) { S.dun = null; world.outside(won); } else if (dun) dungeons.enter(dun.id, dun); // back into the same room
   const arena = dungeons.now?.rooms.at(-1), early = arena && !bossFight && at && Math.abs(at[0] - arena.x) < 20 && Math.abs(at[2] - arena.z) < 20;
@@ -1182,6 +1182,15 @@ function begin(fresh) {
   if (fresh) { Object.assign(P, { x: 0, z: 107, yaw: PI }); P.y = ground(0, 107); view.yaw = 0; UI.toast(UI.touch ? 'Use the left circle to walk to Keeper Maren' : 'Walk to Keeper Maren with W A S D, and press E to talk', 6000); }
   if (fight) resumeBoss(fight);
   $('start').blur(); lock(); store(); try { sessionStorage.setItem(ALIVE, 1); } catch { /* fine without */ }
+}
+function titleButtons() {
+  $('start').textContent = hasSave ? 'Continue' : 'Start adventure'; const f = $('fresh'); f.hidden = !hasSave; f.textContent = 'New game'; f.dataset.sure = '';
+  f.onclick = () => { if (f.dataset.sure) return begin(true); f.dataset.sure = 1; f.textContent = 'Erase my save and start over?'; }; // one stray click must never wipe a save
+}
+function toTitle() { // from the pause menu: save everything, then clear the stage behind the title
+  if (mode !== 'pause') return; store(); const saved = JSON.parse(JSON.stringify(S));
+  $('pause').hidden = true; $('leaveCrew').click(); if (UI.talking()) UI.hush(); populate(); S = saved; hero.visible = false; snapCam = true;
+  mode = 'title'; document.body.classList.remove('cine'); document.body.classList.add('title'); titleButtons(); try { sessionStorage.removeItem(ALIVE); } catch { /* fine without */ } $('start').focus();
 }
 let saveT = 0;
 const AREAS = [['village', 30], ['wood', 40], ['ruins', 34], ['peak', 44], ['light', 34]], tmp = new THREE.Vector3();
@@ -1252,7 +1261,7 @@ function loop(now) {
 
 function boot(hot) {
   recall(hot?.v ? hot : null); resize(); if (S.stage === 4) lampOn = 1; if (S.stage === 4) mood.from = mood.to = 'dawn';
-  const b = $('start'); b.disabled = false; b.textContent = hasSave ? 'Continue' : 'Start adventure'; b.onclick = () => begin(!hasSave); $('fresh').hidden = !hasSave; $('fresh').onclick = () => begin(true);
+  const b = $('start'); b.disabled = false; b.onclick = () => begin(!hasSave); titleButtons();
   // The window was reloaded in the middle of a game (an update, sleep, or the browser freeing memory): go back in, paused.
   let playing = !!hot?.at; try { playing ||= !!sessionStorage.getItem(ALIVE); } catch { /* fine without */ }
   if (hasSave && S.at && (playing || Date.now() - S.seen < 9e5)) {

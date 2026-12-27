@@ -245,7 +245,7 @@ body.touch #dressBtn kbd{display:none}
 
 <section id="pause" class="sheet" hidden><div>
   <h2 id="pauseTitle">Paused</h2>
-  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseDress">Customize</button><button id="pauseBook">Dungeons</button><button id="mute">Sound: on</button><button id="stuck">Return to campfire</button></div>
+  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseDress">Customize</button><button id="pauseBook">Dungeons</button><button id="mute">Sound: on</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
   <label for="sens">Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
   <dl id="controls"></dl>
 </div></section>
@@ -15159,6 +15159,7 @@ addEventListener('error', e => {
     bigMap: () => bigMap,
     book: () => book,
     bossBar: () => bossBar,
+    hush: () => hush2,
     miniMap: () => miniMap,
     place: () => place,
     prompt: () => prompt,
@@ -15265,6 +15266,10 @@ addEventListener('error', e => {
   }
   var talk = null;
   var talking = () => !!talk;
+  function hush2() {
+    talk = null;
+    $2("talk").classList.remove("on");
+  }
   function say(who, lines, then) {
     talk = { who, lines: [...lines], then, choices: null };
     line();
@@ -16923,6 +16928,7 @@ addEventListener('error', e => {
     u2.tail.visible = e2.phase > 2;
     setMood("murk", 0.5);
     sound.mood = "boss";
+    S2.stage = 2;
   }
   function startBoss() {
     const hp2 = Math.round(130 * (1 + (power(S2.lv) - 1) * 0.7));
@@ -18226,6 +18232,7 @@ addEventListener('error', e => {
   };
   $3("mapBtn").onclick = () => map(true);
   $3("mapClose").onclick = () => map(false);
+  $3("toTitle").onclick = () => toTitle();
   $3("resume").onclick = () => pause(false);
   $3("stuck").onclick = () => {
     pause(false);
@@ -18542,6 +18549,7 @@ addEventListener('error', e => {
     document.body.classList.remove("title", "cine");
     mode = "play";
     shot = null;
+    hero.visible = true;
     if (S2.hp < 1) S2.hp = S2.maxhp;
     toFire();
     if (at3) clock = at3[4] || clock;
@@ -18573,6 +18581,39 @@ addEventListener('error', e => {
       sessionStorage.setItem(ALIVE, 1);
     } catch {
     }
+  }
+  function titleButtons() {
+    $3("start").textContent = hasSave ? "Continue" : "Start adventure";
+    const f2 = $3("fresh");
+    f2.hidden = !hasSave;
+    f2.textContent = "New game";
+    f2.dataset.sure = "";
+    f2.onclick = () => {
+      if (f2.dataset.sure) return begin(true);
+      f2.dataset.sure = 1;
+      f2.textContent = "Erase my save and start over?";
+    };
+  }
+  function toTitle() {
+    if (mode !== "pause") return;
+    store();
+    const saved = JSON.parse(JSON.stringify(S2));
+    $3("pause").hidden = true;
+    $3("leaveCrew").click();
+    if (talking()) hush2();
+    populate();
+    S2 = saved;
+    hero.visible = false;
+    snapCam = true;
+    mode = "title";
+    document.body.classList.remove("cine");
+    document.body.classList.add("title");
+    titleButtons();
+    try {
+      sessionStorage.removeItem(ALIVE);
+    } catch {
+    }
+    $3("start").focus();
   }
   var saveT = 0;
   var AREAS = [["village", 30], ["wood", 40], ["ruins", 34], ["peak", 44], ["light", 34]];
@@ -18800,10 +18841,8 @@ addEventListener('error', e => {
     if (S2.stage === 4) mood.from = mood.to = "dawn";
     const b2 = $3("start");
     b2.disabled = false;
-    b2.textContent = hasSave ? "Continue" : "Start adventure";
     b2.onclick = () => begin(!hasSave);
-    $3("fresh").hidden = !hasSave;
-    $3("fresh").onclick = () => begin(true);
+    titleButtons();
     let playing = !!hot2?.at;
     try {
       playing ||= !!sessionStorage.getItem(ALIVE);
