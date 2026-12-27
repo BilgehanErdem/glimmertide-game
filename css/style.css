@@ -31,7 +31,7 @@ body.title::before{content:"";position:fixed;inset:35% 0 0;background:linear-gra
 #stats{position:absolute;left:20px;top:18px;display:flex;flex-direction:column;gap:6px}
 #hearts{display:flex;flex-wrap:wrap;gap:4px;max-width:300px}
 #hearts svg{width:32px;height:30px;fill:#0c344099;stroke:var(--cream);stroke-width:2;filter:drop-shadow(0 2px 2px #0005)}
-#hearts svg.on{fill:#ff4f55}
+#hearts svg.on{fill:#ff4f55}#hearts b{font-size:32px;line-height:30px;text-shadow:0 2px 4px #0c3440}
 #purse{display:flex;align-items:center;gap:8px;font-size:24px;text-shadow:0 2px 4px #0c3440}
 #purse svg{width:28px;fill:var(--gold);filter:drop-shadow(0 2px 2px #0005)}
 #purse .line{fill:none;stroke:#c97c2c;stroke-width:1.5}

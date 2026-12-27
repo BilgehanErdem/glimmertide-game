@@ -40,7 +40,7 @@ body.title::before{content:"";position:fixed;inset:35% 0 0;background:linear-gra
 #stats{position:absolute;left:20px;top:18px;display:flex;flex-direction:column;gap:6px}
 #hearts{display:flex;flex-wrap:wrap;gap:4px;max-width:300px}
 #hearts svg{width:32px;height:30px;fill:#0c344099;stroke:var(--cream);stroke-width:2;filter:drop-shadow(0 2px 2px #0005)}
-#hearts svg.on{fill:#ff4f55}
+#hearts svg.on{fill:#ff4f55}#hearts b{font-size:32px;line-height:30px;text-shadow:0 2px 4px #0c3440}
 #purse{display:flex;align-items:center;gap:8px;font-size:24px;text-shadow:0 2px 4px #0c3440}
 #purse svg{width:28px;fill:var(--gold);filter:drop-shadow(0 2px 2px #0005)}
 #purse .line{fill:none;stroke:#c97c2c;stroke-width:1.5}
@@ -280,7 +280,7 @@ body.lesson #toast{top:200px}body.lesson #place{top:36%}
 
 <section id="pause" class="sheet" hidden><div>
   <h2 id="pauseTitle">Paused</h2>
-  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseRide">Creature to ride</button><button id="pauseBook">Dungeons</button><button id="pauseLearn">Tutorial</button><button id="mute">Sound: on</button><button id="voices">Voices: on</button><button id="voiceChat" aria-pressed="false">Voice chat: off</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
+  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseRide">Creature to ride</button><button id="pauseBook">Dungeons</button><button id="pauseLearn">Tutorial</button><button id="mute">Sound: on</button><button id="voices">Voices: on</button><button id="voiceChat" aria-pressed="false">Voice chat: off</button><button id="owner">Secret code</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
   <p id="voiceNote" role="status" hidden></p>
   <label for="sens">Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
   <dl id="controls"></dl>
@@ -292,7 +292,7 @@ body.lesson #toast{top:200px}body.lesson #place{top:36%}
 
 <section id="secret" class="sheet" hidden role="dialog" aria-label="Password"><div>
   <h2>Password</h2>
-  <p>This outfit is a secret. Type the password to wear it.</p>
+  <p id="secretAbout">This outfit is a secret. Type the password to wear it.</p>
   <input id="password" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Password">
   <p id="secretNote" role="status"></p>
   <div class="row"><button id="secretGo" class="big">Unlock</button><button id="secretNo">Back</button></div>
@@ -369,7 +369,7 @@ if (location.hostname.endsWith('.github.io')) (async () => {
   let touched = false; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = true; }, { once: true, capture: true });
   try {
     const now = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
-    if (!/^[0-9a-f]{12}$/.test(now) || now === '1230989d77c3' || sessionStorage.getItem('glimmertide-fetched') === now) return;
+    if (!/^[0-9a-f]{12}$/.test(now) || now === '58c2f701a922' || sessionStorage.getItem('glimmertide-fetched') === now) return;
     const page = await fetch(location.pathname + location.search, { cache: 'reload' }); await page.text(); if (!page.ok) return;
     if (!touched) { sessionStorage.setItem('glimmertide-fetched', now); location.reload(); }
   } catch { /* offline: play the copy that is here */ }
@@ -13189,15 +13189,15 @@ addEventListener('error', e => {
         return { z: r2.z + dz, m: m2, i: i2, x: 0 };
       });
     }
-    function gate(i2, open, quick) {
+    function gate(i2, open2, quick) {
       const g2 = D3.gates[i2];
-      if (!g2 || g2.open === open) return;
-      g2.open = open;
-      g2.s.off = open;
+      if (!g2 || g2.open === open2) return;
+      g2.open = open2;
+      g2.s.off = open2;
       if (quick) {
-        g2.t = open ? 1 : 0;
+        g2.t = open2 ? 1 : 0;
         g2.m.position.y = Y2 - g2.t * 6;
-      } else sfx2(open ? "chest" : "land");
+      } else sfx2(open2 ? "chest" : "land");
     }
     function crowd(r2, n2) {
       for (let i2 = 0; i2 < n2; i2++) {
@@ -14328,14 +14328,13 @@ addEventListener('error', e => {
     person3("penny", "Penny", { coat: "#ff8fc4", trim: "#7fe0ee", hair: "#5a3022", bun: true, skin: "#e0a377" }, -8.5, 101.5, clothes);
     function clothes(who) {
       const list = Object.entries(SHOP_OUTFITS).filter(([id2]) => !W4.S.outfits.includes(id2)).slice(0, 5).map(([id2, cost]) => [`${W4.outfitName(id2)}, ${cost} shells`, () => {
-        if (W4.S.coins < cost) return UI.say(who, [`That one is ${cost} shells and you have ${UI.purse(W4.S.coins)}. Dungeon chests are full of them!`]);
-        W4.S.coins -= cost;
+        if (!W4.owner.pay(cost)) return UI.say(who, [`That one is ${cost} shells and you have ${W4.owner.purse()}. Dungeon chests are full of them!`]);
         W4.S.outfits.push(id2);
         W4.store();
         sfx2("chest");
         UI.toast(`${W4.outfitName(id2)} is yours! Put it on in Customize on the title screen.`, 5e3);
       }]);
-      UI.ask(who, list.length ? `Handmade costumes! You have ${UI.purse(W4.S.coins)} golden shells. Which one is you?` : "You bought my whole shop! I have to start sewing again.", [...list, ["Just looking", null]]);
+      UI.ask(who, list.length ? `Handmade costumes! You have ${W4.owner.purse()} golden shells. Which one is you?` : "You bought my whole shop! I have to start sewing again.", [...list, ["Just looking", null]]);
     }
     let ride = null;
     const afloat = () => P3.ride === "boat" || P3.ride === "crew", hull = () => P3.ride === "crew" ? mate.host?.hull ?? 0 : W4.S.boat;
@@ -14528,8 +14527,7 @@ addEventListener('error', e => {
         sfx2("chest");
         UI.toast(`${b2.name} is ready. ${UI.touch ? "Tap the boat button" : "Press B"} by the water.`);
       }] : [`${b2.name}, ${b2.cost} shells. ${b2.text}`, () => {
-        if (W4.S.coins < b2.cost) return UI.say(who, [`The ${b2.name} is ${b2.cost} shells and you have ${UI.purse(W4.S.coins)}. Beat a few dungeons and come back!`]);
-        W4.S.coins -= b2.cost;
+        if (!W4.owner.pay(b2.cost)) return UI.say(who, [`The ${b2.name} is ${b2.cost} shells and you have ${W4.owner.purse()}. Beat a few dungeons and come back!`]);
         W4.S.boats.push(i2);
         W4.S.boat = i2;
         W4.store();
@@ -14537,7 +14535,7 @@ addEventListener('error', e => {
         burst2(P3.x, P3.y + 2, P3.z, 40, "#ffd166", 7, 8);
         UI.toast(`The ${b2.name} is yours! ${UI.touch ? "Tap the boat button" : "Press B"} by the water to sail.`, 6e3);
       }]).filter(Boolean);
-      UI.ask(who, `Finest boats on the sea! You have ${UI.purse(W4.S.coins)} golden shells.`, [...list, ["Back", back]]);
+      UI.ask(who, `Finest boats on the sea! You have ${W4.owner.purse()} golden shells.`, [...list, ["Back", back]]);
     }
     function runRide(dt2, wx, wz) {
       if (P3.ride === "crew") {
@@ -15068,6 +15066,95 @@ addEventListener('error', e => {
   var LOCK = "d1aa61cbbaf4b4684ef524c784a0d58d1220239aa92368210b2882dc91303213";
   var opens = (text) => scramble(text.slice(0, 64), SALT) === LOCK;
 
+  // js/star.js
+  var STARS = [
+    {
+      id: "star-main-owner",
+      from: "c1lgvi1m",
+      home: "wlvfdf3i",
+      homeName: "Owners world",
+      name: "Main owner",
+      lv: 43,
+      xp: 129,
+      hp: 18,
+      maxhp: 18,
+      coins: 722,
+      blade: 2,
+      bought: 3,
+      did: 4,
+      lesson: -1,
+      powers: { wood: true, ruins: true, peak: true },
+      mount: "owl",
+      rides: 7,
+      boats: [3],
+      boat: 3,
+      bag: { apple: 49, water: 100 },
+      look: { skin: 1, hair: 0, scarf: 4, style: "long", outfit: "angel", who: "girl", glider: "dragon", blade: "ice" },
+      won: ["crab", "slime", "root", "mine", "kitchen", "heart", "web", "manor", "clock", "palace", "den", "jelly", "octo", "puffer", "eel", "ginger"],
+      outfits: ["traveller", "sailor", "ranger", "explorer", "frost", "murkbane", "dawn", "royal", "captain", "angel", "crab", "slime", "ace", "root", "mine", "kitchen", "ninja", "heart", "web", "manor", "clock", "wizard", "palace", "den", "jelly", "octo", "puffer", "dino", "eel", "ginger", "cat", "bunny", "flower", "candy", "astro", "disco"],
+      found: { shells: 37, chests: 6, hearts: 2 }
+    },
+    {
+      id: "star-co-owner",
+      name: "Co-owner",
+      lv: 33,
+      hp: 11,
+      maxhp: 11,
+      did: 4,
+      lesson: -1,
+      powers: { wood: true, ruins: true, peak: true },
+      mount: "ray",
+      rides: 6,
+      look: { who: "boy", skin: 0, hair: 6, style: "spiky", scarf: 0, outfit: "angel", blade: "light", glider: "shell" },
+      won: ["slime", "crab", "root", "mine", "kitchen", "heart", "web", "manor", "clock", "jelly", "turtle"],
+      outfits: ["traveller", "sailor", "ranger", "explorer", "frost", "royal", "captain", "murkbane", "dawn", "angel", "slime", "crab", "root", "mine", "kitchen", "heart", "web", "manor", "clock", "jelly", "turtle", "ace", "ninja", "wizard"]
+    }
+  ];
+
+  // js/owner.js
+  var KEY = "glimmertide-owner";
+  var HEARTS = "glimmertide-owner-hearts";
+  var read2 = (k2) => {
+    try {
+      return localStorage.getItem(k2);
+    } catch {
+      return null;
+    }
+  };
+  var write = (k2, v2) => {
+    try {
+      localStorage.setItem(k2, v2);
+    } catch {
+    }
+  };
+  var open = read2(KEY) === "1";
+  var hearts2 = read2(HEARTS) !== "0";
+  function makeOwner(S3) {
+    const on3 = () => open || !!window.claude && STARS.some((h2) => h2.from === S3().id);
+    return {
+      on: on3,
+      hearts: () => on3() && hearts2,
+      setHearts(v2) {
+        hearts2 = v2;
+        write(HEARTS, v2 ? "1" : "0");
+      },
+      unlock(code2) {
+        if (!opens(code2)) return false;
+        open = true;
+        write(KEY, "1");
+        return true;
+      },
+      pay(cost) {
+        if (on3()) return true;
+        if (S3().coins < cost) return false;
+        S3().coins -= cost;
+        return true;
+      },
+      // false when there are too few shells
+      purse: () => on3() ? "endless" : S3().coins
+    };
+  }
+
   // js/audio.js
   var ac2;
   var out;
@@ -15307,57 +15394,10 @@ addEventListener('error', e => {
     return { cast: cast2, worlds: worlds2, me: cast2.find((c2) => c2.id === me3.id), world: worlds2.find((w2) => w2.id === there.in) || worlds2.find((w2) => w2.spots[me3.id]), people, places: there.worlds.length };
   }
 
-  // js/star.js
-  var STARS = [
-    {
-      id: "star-main-owner",
-      from: "c1lgvi1m",
-      home: "wlvfdf3i",
-      homeName: "Owners world",
-      endless: true,
-      name: "Main owner",
-      lv: 43,
-      xp: 129,
-      hp: 18,
-      maxhp: 18,
-      coins: 722,
-      blade: 2,
-      bought: 3,
-      did: 4,
-      lesson: -1,
-      powers: { wood: true, ruins: true, peak: true },
-      mount: "owl",
-      rides: 7,
-      boats: [3],
-      boat: 3,
-      bag: { apple: 49, water: 100 },
-      look: { skin: 1, hair: 0, scarf: 4, style: "long", outfit: "angel", who: "girl", glider: "dragon", blade: "ice" },
-      won: ["crab", "slime", "root", "mine", "kitchen", "heart", "web", "manor", "clock", "palace", "den", "jelly", "octo", "puffer", "eel", "ginger"],
-      outfits: ["traveller", "sailor", "ranger", "explorer", "frost", "murkbane", "dawn", "royal", "captain", "angel", "crab", "slime", "ace", "root", "mine", "kitchen", "ninja", "heart", "web", "manor", "clock", "wizard", "palace", "den", "jelly", "octo", "puffer", "dino", "eel", "ginger", "cat", "bunny", "flower", "candy", "astro", "disco"],
-      found: { shells: 37, chests: 6, hearts: 2 }
-    },
-    {
-      id: "star-co-owner",
-      name: "Co-owner",
-      lv: 33,
-      hp: 11,
-      maxhp: 11,
-      did: 4,
-      lesson: -1,
-      powers: { wood: true, ruins: true, peak: true },
-      mount: "ray",
-      rides: 6,
-      look: { who: "boy", skin: 0, hair: 6, style: "spiky", scarf: 0, outfit: "angel", blade: "light", glider: "shell" },
-      won: ["slime", "crab", "root", "mine", "kitchen", "heart", "web", "manor", "clock", "jelly", "turtle"],
-      outfits: ["traveller", "sailor", "ranger", "explorer", "frost", "royal", "captain", "murkbane", "dawn", "angel", "slime", "crab", "root", "mine", "kitchen", "heart", "web", "manor", "clock", "jelly", "turtle", "ace", "ninja", "wizard"]
-    }
-  ];
-
   // js/ui.js
   var ui_exports = {};
   __export(ui_exports, {
     $: () => $2,
-    ENDLESS: () => ENDLESS,
     ask: () => ask,
     bigMap: () => bigMap,
     book: () => book,
@@ -15366,7 +15406,6 @@ addEventListener('error', e => {
     miniMap: () => miniMap,
     place: () => place,
     prompt: () => prompt,
-    purse: () => purse,
     say: () => say,
     sentence: () => sentence,
     showBag: () => showBag,
@@ -15460,7 +15499,7 @@ addEventListener('error', e => {
 
   // js/voice.js
   var FILES = { ash: ash_default, bram: bram_default, cogsworth: cogsworth_default, cole: cole_default, finn: finn_default, goat: goat_default, guide: guide_default, maren: maren_default, marina: marina_default, moth: moth_default, nadia: nadia_default, nils: nils_default, pell: pell_default, penny: penny_default, stella: stella_default, teller: teller_default, tilly: tilly_default, toffee: toffee_default };
-  var KEY = "glimmertide-voices";
+  var KEY2 = "glimmertide-voices";
   var ready = {};
   var GUIDE = /^(Welcome to GlimmerTide|You reached level 10!)$/;
   var COUNTED = { "@down": /^\d+ down/, "@beaten": /^\d+ of \d+ dungeons/ };
@@ -15470,7 +15509,7 @@ addEventListener('error', e => {
   var ear = null;
   var wave = null;
   try {
-    on2 = localStorage.getItem(KEY) !== "off";
+    on2 = localStorage.getItem(KEY2) !== "off";
   } catch {
   }
   var voices = () => on2;
@@ -15496,7 +15535,7 @@ addEventListener('error', e => {
   function setVoices(v2) {
     on2 = v2;
     try {
-      localStorage.setItem(KEY, v2 ? "on" : "off");
+      localStorage.setItem(KEY2, v2 ? "on" : "off");
     } catch {
     }
     if (!v2) quiet();
@@ -15563,22 +15602,25 @@ addEventListener('error', e => {
       fn();
     }
   };
-  var ENDLESS = 1e10;
-  var purse = (n2) => n2 >= ENDLESS ? "endless" : n2.toLocaleString("en");
-  function showStats(s2, xp) {
+  function showStats(s2, xp, rich, safe) {
     once("lv", s2.lv, () => {
       $2("levelText").textContent = `Level ${s2.lv}`;
     });
     once("xp", Math.round(xp * 100), () => {
       $2("level").querySelector("i").style.width = `${xp * 100}%`;
     });
-    once("hp", [s2.hp, s2.maxhp], () => {
-      $2("hearts").classList.toggle("many", s2.maxhp > 7);
+    once("hp", [s2.hp, s2.maxhp, safe], () => {
+      $2("hearts").classList.toggle("many", !safe && s2.maxhp > 7);
+      if (safe) {
+        $2("hearts").innerHTML = `${HEART}<b aria-label="Infinite hearts">∞</b>`;
+        $2("hearts").firstElementChild.classList.add("on");
+        return;
+      }
       $2("hearts").innerHTML = HEART.repeat(s2.maxhp);
       [...$2("hearts").children].forEach((h2, i2) => h2.classList.toggle("on", i2 < s2.hp));
     });
-    once("coins", s2.coins, () => {
-      $2("shells").textContent = s2.coins >= ENDLESS ? "∞" : s2.coins.toLocaleString("en");
+    once("coins", rich || s2.coins, () => {
+      $2("shells").textContent = rich ? "∞" : s2.coins;
     });
   }
   function showBag(bag, boost, low) {
@@ -16054,7 +16096,7 @@ addEventListener('error', e => {
   function viaServer(code2, mine) {
     const base = window.__mpServer || SERVER;
     let ws2, stop = false, tries = 0, timer2 = 0;
-    const open = () => {
+    const open2 = () => {
       ws2 = new WebSocket(`${base}/room/${code2}`);
       ws2.onopen = () => ws2.send(JSON.stringify({ t: "hi", ...me2 }));
       ws2.onmessage = (e2) => {
@@ -16094,10 +16136,10 @@ addEventListener('error', e => {
         if (++tries > 6) return leave("lost");
         net.peers.clear();
         status("joining");
-        timer2 = setTimeout(open, Math.min(8e3, 500 * 2 ** tries));
+        timer2 = setTimeout(open2, Math.min(8e3, 500 * 2 ** tries));
       };
     };
-    open();
+    open2();
     return { hi: () => ws2.readyState === 1 && ws2.send(JSON.stringify({ t: "hi", ...me2 })), at: (p2) => ws2.readyState === 1 && ws2.send(JSON.stringify({ t: "at", p: p2 })), rtc: (to2, d2) => ws2.readyState === 1 && ws2.send(JSON.stringify({ t: "rtc", to: to2, d: d2 })), close() {
       stop = true;
       clearTimeout(timer2);
@@ -16219,8 +16261,8 @@ addEventListener('error', e => {
       return n2 ? s2 / n2 : 0;
     };
     const low = band(200, 750), mid = band(750, 1600), high = band(1700, 3600), all = low + mid + high || 1, k2 = 1 - Math.exp(-dt2 * 26);
-    const open = loud < 0.012 ? 0 : Math.min(1, (loud - 0.012) * 9) * (0.7 + 0.9 * mid / all);
-    ear2.open += (Math.min(1, open) - ear2.open) * k2;
+    const open2 = loud < 0.012 ? 0 : Math.min(1, (loud - 0.012) * 9) * (0.7 + 0.9 * mid / all);
+    ear2.open += (Math.min(1, open2) - ear2.open) * k2;
     ear2.wide += (Math.min(1, high / all * 2.6) - ear2.wide) * k2;
     return ear2;
   }
@@ -16469,16 +16511,16 @@ addEventListener('error', e => {
   };
   var newWorld = (name) => ({ ...blank().world, name: name || freeName() });
   function recall(hot2) {
-    const read2 = (key) => {
+    const read3 = (key) => {
       try {
         return JSON.parse(localStorage.getItem(key));
       } catch {
         return null;
       }
     }, list = (l2) => Array.isArray(l2) ? l2.filter((o2) => o2?.id) : [];
-    cast = list(hot2?.cast || read2(CAST));
-    worlds = list(hot2?.worlds || read2(WORLDS)).filter((w2) => w2.spots);
-    const d2 = hot2 || read2(SAVE) || cast.some((c2) => !isStar(c2)) && joined(cast.find((c2) => !isStar(c2)), worlds[0] || newWorld());
+    cast = list(hot2?.cast || read3(CAST));
+    worlds = list(hot2?.worlds || read3(WORLDS)).filter((w2) => w2.spots);
+    const d2 = hot2 || read3(SAVE) || cast.some((c2) => !isStar(c2)) && joined(cast.find((c2) => !isStar(c2)), worlds[0] || newWorld());
     if (d2?.v !== 1) return guests();
     const shared = !d2.own;
     S2 = { ...blank(), ...d2 };
@@ -16510,13 +16552,12 @@ addEventListener('error', e => {
     save();
     keepCast();
   }
-  var refill = () => {
-    if (STARS.some((h2) => h2.endless && h2.from === S2.id)) S2.coins = ENDLESS;
-  };
+  var owner = makeOwner(() => S2);
   var isStar = (c2) => c2.id.startsWith("star-");
   var starUsed = (id2) => S2.id === id2 || worlds.some((w2) => w2.spots[id2]);
   function guests() {
     cast = cast.filter((c2) => !isStar(c2) || starUsed(c2.id));
+    for (const c2 of [...cast, S2]) if (c2.coins > 1e9) c2.coins = STARS[0].coins;
     for (const h2 of STARS) for (const c2 of hasSave ? [...cast, S2] : cast) {
       if (!h2.from || c2.id !== h2.from || c2.titled === 2) continue;
       const old = +(c2.titled || 0);
@@ -16530,7 +16571,7 @@ addEventListener('error', e => {
         keep(NICK, c2.name);
       }
     }
-    for (const { from, home, homeName, endless, ...c2 } of copy(STARS)) if (!roster().some((o2) => o2.id === c2.id || o2.id === from)) cast.push({ ...charOf(blank()), ...c2 });
+    for (const { from, home, homeName, ...c2 } of copy(STARS)) if (!roster().some((o2) => o2.id === c2.id || o2.id === from)) cast.push({ ...charOf(blank()), ...c2 });
   }
   var reach = (n2) => {
     S2.stage = n2;
@@ -16990,7 +17031,7 @@ addEventListener('error', e => {
       }
     }
     if (P2.safe > 0 || P2.dodge > 0 || P2.dead || mode !== "play") return;
-    S2.hp -= n2;
+    if (!owner.hearts()) S2.hp -= n2;
     P2.safe = P2.blink = 1.3;
     sfx("hurt");
     shake = 0.5;
@@ -17010,7 +17051,7 @@ addEventListener('error', e => {
   function fallHurt(v2) {
     const n2 = v2 > 31 ? 3 : v2 > 27 ? 2 : v2 > 22 ? 1 : 0;
     if (!n2 || P2.soft || P2.angel || P2.dead || mode !== "play") return;
-    S2.hp -= n2;
+    if (!owner.hearts()) S2.hp -= n2;
     P2.blink = 1;
     P2.squash = 0.3;
     sfx("hurt");
@@ -18265,8 +18306,7 @@ addEventListener('error', e => {
   person2("goat", "Mountain Goat", {}, 6, -72, (who) => say(who, has("peak") ? ["Meh. You reached the top. The goat nods, once, with great respect."] : ["Meh-eh-eh.", has("wood") ? "The goat looks at your leaf, then at the ledges. Hold jump in the air to glide, it seems to say." : "The goat looks at the floating ledges, then at your short legs. A gliding leaf from the Wood would help, it seems to say."]), goat());
   function shop(who) {
     const deal = (cost2, fn) => () => {
-      if (S2.coins < cost2) return say(who, [`That is ${cost2} shells, friend. You have ${purse(S2.coins)}. They glitter all over the island!`]);
-      S2.coins -= cost2;
+      if (!owner.pay(cost2)) return say(who, [`That is ${cost2} shells, friend. You have ${S2.coins}. They glitter all over the island!`]);
       fn();
       store();
       sfx("chest");
@@ -18289,7 +18329,7 @@ addEventListener('error', e => {
       toast("Delicious. All hearts restored.");
     })]);
     list.push(["Just looking", null]);
-    ask(who, list.length > 2 ? `Fresh catch and fine goods! You have ${purse(S2.coins)} golden shells. What will it be?` : "You bought everything except the boats. I might retire!", list);
+    ask(who, list.length > 2 ? `Fresh catch and fine goods! You have ${owner.purse()} golden shells. What will it be?` : "You bought everything except the boats. I might retire!", list);
   }
   var NTH = ["first", "second", "third", "last"];
   TABLET.forEach((t2, i2) => spots.push({ ...t2, r: 2.6, label: () => "Read the tablet", act: () => say("Stone tablet", [`The ${NTH[i2]} flame to wake is the ${S2.order[i2]}.`]) }));
@@ -18484,9 +18524,9 @@ addEventListener('error', e => {
     ...Object.entries(SHOP_OUTFITS).map(([id2, cost]) => [id2, "", `Buy from Penny, ${cost} shells`, () => false])
   ];
   function checkRides() {
-    const open = RIDES.filter((r2) => r2.lv <= S2.lv), fresh = open.slice(Math.max(2, S2.rides));
-    if (open.length <= S2.rides || dungeons.on || P2.dead) return;
-    S2.rides = open.length;
+    const open2 = RIDES.filter((r2) => r2.lv <= S2.lv), fresh = open2.slice(Math.max(2, S2.rides));
+    if (open2.length <= S2.rides || dungeons.on || P2.dead) return;
+    S2.rides = open2.length;
     if (!fresh.length) return;
     store();
     sfx("shard");
@@ -18554,8 +18594,8 @@ addEventListener('error', e => {
   var lastHair = {};
   function wardrobe2() {
     const own2 = closet(S2.look.who);
-    const open = (o2) => S2.outfits.includes(o2[0]);
-    wardrobe({ ...S2.look, mount: S2.mount, rides: RIDES.map((r2) => ({ ...r2, open: r2.lv <= S2.lv })) }, LOOK2, Object.keys(own2.hair), [...OUTFITS].sort((a2, b2) => open(b2) - open(a2)).map((o2) => ({ id: o2[0], name: outfitName(o2), how: o2[2], open: open(o2), secret: o2[0] === "angel", coat: own2.outfits[o2[0]].coat, trim: own2.outfits[o2[0]].trim })), (key, value) => {
+    const open2 = (o2) => S2.outfits.includes(o2[0]);
+    wardrobe({ ...S2.look, mount: S2.mount, rides: RIDES.map((r2) => ({ ...r2, open: r2.lv <= S2.lv })) }, LOOK2, Object.keys(own2.hair), [...OUTFITS].sort((a2, b2) => open2(b2) - open2(a2)).map((o2) => ({ id: o2[0], name: outfitName(o2), how: o2[2], open: open2(o2), secret: o2[0] === "angel", coat: own2.outfits[o2[0]].coat, trim: own2.outfits[o2[0]].trim })), (key, value) => {
       if (key === "outfit" && !S2.outfits.includes(value)) return secret(true);
       if (key === "mount") {
         if (rideOf(value).lv > S2.lv) {
@@ -18587,14 +18627,25 @@ addEventListener('error', e => {
     $4("secret").hidden = !on3;
     $4("secretNote").textContent = "";
     $4("password").value = "";
-    if (on3) $4("password").focus();
-    else $4("w-outfit-angel")?.focus();
+    if (!on3) {
+      (mode === "pause" ? $4("owner") : $4("w-outfit-angel"))?.focus();
+      return;
+    }
+    $4("secretAbout").textContent = mode === "pause" ? "Paste or type the code for infinite hearts and golden shells." : "This outfit is a secret. Type the password to wear it.";
+    $4("password").focus();
   }
   function trySecret() {
-    if (!opens($4("password").value)) {
+    const right = mode === "pause" ? owner.unlock($4("password").value) : opens($4("password").value);
+    if (!right) {
       sfx("wrong");
       $4("secretNote").textContent = "That is not the password. Try again!";
       $4("password").select();
+      return;
+    }
+    if (mode === "pause") {
+      sfx("shard");
+      ownerLabel();
+      secret(false);
       return;
     }
     if (!S2.outfits.includes("angel")) S2.outfits.push("angel");
@@ -18605,10 +18656,21 @@ addEventListener('error', e => {
     wardrobe2();
     secret(false);
   }
+  var ownerLabel = () => {
+    $4("owner").textContent = owner.on() ? `Infinite hearts: ${owner.hearts() ? "on" : "off"}` : "Secret code";
+  };
+  $4("owner").onclick = () => {
+    if (!owner.on()) return secret(true);
+    owner.setHearts(!owner.hearts());
+    ownerLabel();
+  };
   $4("secretGo").onclick = trySecret;
   $4("secretNo").onclick = () => secret(false);
   $4("password").addEventListener("keydown", (e2) => {
-    if (e2.key === "Enter") trySecret();
+    if (e2.key === "Enter") {
+      e2.preventDefault();
+      trySecret();
+    }
   });
   $4("titleDress").onclick = () => dressing(true);
   $4("dressDone").onclick = () => dressing(false);
@@ -18722,6 +18784,7 @@ addEventListener('error', e => {
     },
     toFire,
     P: P2,
+    owner,
     scene,
     foes,
     solids,
@@ -18845,6 +18908,7 @@ addEventListener('error', e => {
       store();
       $4("pauseTitle").textContent = "Paused";
       $4("resume").textContent = "Keep playing";
+      ownerLabel();
       $4("resume").focus();
     } else lock();
   }
@@ -18893,6 +18957,10 @@ addEventListener('error', e => {
       return;
     }
     if (mode === "pause") {
+      if (!$4("secret").hidden) {
+        if (code2 === "Escape") secret(false);
+        return;
+      }
       if (code2 === "Escape" || code2 === "KeyP") pause(false);
       return;
     }
@@ -19882,7 +19950,7 @@ addEventListener('error', e => {
     mk.lastElementChild.textContent = `${g2.name} ${Math.round(dist(g2, P2))} m`;
   }
   function hud(dt2) {
-    showStats(S2, S2.lv >= MAXLV ? 1 : S2.xp / need(S2.lv));
+    showStats(S2, S2.lv >= MAXLV ? 1 : S2.xp / need(S2.lv), owner.on(), owner.hearts());
     showBag(S2.bag, P2.boost / BOOST, S2.hp <= 2);
     showQuest(...quest());
     showPowers(P2.ride ? [[fun.hull >= 0 ? "Step ashore" : "Jump off", fun.hull >= 0 ? "B" : "R"], ...fun.hull >= 0 ? [] : [["Up", "Space"], ["Down", "Shift"]], ["Shoot", "Click"], ["Map", "M"]] : [...has("ruins") ? [["Sun bolt", "Q"]] : [], ...has("wood") || P2.angel ? [["Glide", "Hold Space"]] : [], ...has("peak") ? [["Double jump", "Space"]] : [], ["Block", "Right click"], ["Parry", "C"], ["Dodge", "Shift"], ...S2.mount ? [["Fly", "R"]] : [], ...S2.boat >= 0 ? [["Boat", "B"]] : [], ["Dungeons", "L"], ["Map", "M"]]);
@@ -19939,7 +20007,7 @@ addEventListener('error', e => {
       dt2 *= 0.08;
     }
     if (mode === "play") {
-      refill();
+      if (owner.hearts() && !P2.dead) S2.hp = S2.maxhp;
       S2.time += dt2;
       if ((saveT += dt2) > 3) {
         saveT = 0;
@@ -20115,7 +20183,7 @@ addEventListener('error', e => {
       if (code2) join(code2, kept(NICK), { ...S2.look }, null);
     }
     fromLink();
-    if (window.__manual) window.game = { B: bosses_exports, K: models_exports, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book: book2, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S2, P: P2, view, keys, press, step: step2, render, foes, ledges, goal, solids, get mode() {
+    if (window.__manual) window.game = { owner, B: bosses_exports, K: models_exports, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book: book2, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S2, P: P2, view, keys, press, step: step2, render, foes, ledges, goal, solids, get mode() {
       return mode;
     }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, speaking, loudness, clips, tutorial, near: () => near2, talking, talkText: sentence, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory };
     else requestAnimationFrame(loop);

@@ -12,11 +12,10 @@ if (touch) document.body.classList.add('touch');
 let seen = {};
 const once = (k, v, fn) => { const s = JSON.stringify(v); if (seen[k] !== s) { seen[k] = s; fn(); } };
 
-export const ENDLESS = 1e10, purse = n => (n >= ENDLESS ? 'endless' : n.toLocaleString('en')); // so many shells that they never run out
-export function showStats(s, xp) {
+export function showStats(s, xp, rich, safe) { // rich: endless shells, safe: endless hearts
   once('lv', s.lv, () => { $('levelText').textContent = `Level ${s.lv}`; }); once('xp', Math.round(xp * 100), () => { $('level').querySelector('i').style.width = `${xp * 100}%`; });
-  once('hp', [s.hp, s.maxhp], () => { $('hearts').classList.toggle('many', s.maxhp > 7); $('hearts').innerHTML = HEART.repeat(s.maxhp); [...$('hearts').children].forEach((h, i) => h.classList.toggle('on', i < s.hp)); });
-  once('coins', s.coins, () => { $('shells').textContent = s.coins >= ENDLESS ? '∞' : s.coins.toLocaleString('en'); });
+  once('hp', [s.hp, s.maxhp, safe], () => { $('hearts').classList.toggle('many', !safe && s.maxhp > 7); if (safe) { $('hearts').innerHTML = `${HEART}<b aria-label="Infinite hearts">∞</b>`; $('hearts').firstElementChild.classList.add('on'); return; } $('hearts').innerHTML = HEART.repeat(s.maxhp); [...$('hearts').children].forEach((h, i) => h.classList.toggle('on', i < s.hp)); });
+  once('coins', rich || s.coins, () => { $('shells').textContent = rich ? '∞' : s.coins; });
 }
 export function showBag(bag, boost, low) {
   once('bag', [bag, low], () => { for (const k of ['apple', 'water']) { const b = $(k); b.classList.toggle('none', !bag[k]); b.classList.toggle('low', low && bag[k] > 0); b.querySelector('b').textContent = bag[k]; b.setAttribute('aria-label', `${k === 'apple' ? 'Eat an apple' : 'Drink water'}, ${bag[k]} left`); } });

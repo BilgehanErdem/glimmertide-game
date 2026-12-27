@@ -67,7 +67,7 @@
 
 <section id="pause" class="sheet" hidden><div>
   <h2 id="pauseTitle">Paused</h2>
-  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseRide">Creature to ride</button><button id="pauseBook">Dungeons</button><button id="pauseLearn">Tutorial</button><button id="mute">Sound: on</button><button id="voices">Voices: on</button><button id="voiceChat" aria-pressed="false">Voice chat: off</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
+  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseRide">Creature to ride</button><button id="pauseBook">Dungeons</button><button id="pauseLearn">Tutorial</button><button id="mute">Sound: on</button><button id="voices">Voices: on</button><button id="voiceChat" aria-pressed="false">Voice chat: off</button><button id="owner">Secret code</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
   <p id="voiceNote" role="status" hidden></p>
   <label for="sens">Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
   <dl id="controls"></dl>
@@ -79,7 +79,7 @@
 
 <section id="secret" class="sheet" hidden role="dialog" aria-label="Password"><div>
   <h2>Password</h2>
-  <p>This outfit is a secret. Type the password to wear it.</p>
+  <p id="secretAbout">This outfit is a secret. Type the password to wear it.</p>
   <input id="password" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Password">
   <p id="secretNote" role="status"></p>
   <div class="row"><button id="secretGo" class="big">Unlock</button><button id="secretNo">Back</button></div>

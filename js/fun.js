@@ -58,9 +58,9 @@ export function makeFun(W) {
   person('penny', 'Penny', { coat: '#ff8fc4', trim: '#7fe0ee', hair: '#5a3022', bun: true, skin: '#e0a377' }, -8.5, 101.5, clothes);
   function clothes(who) {
     const list = Object.entries(SHOP_OUTFITS).filter(([id]) => !W.S.outfits.includes(id)).slice(0, 5).map(([id, cost]) => [`${W.outfitName(id)}, ${cost} shells`, () => {
-      if (W.S.coins < cost) return UI.say(who, [`That one is ${cost} shells and you have ${UI.purse(W.S.coins)}. Dungeon chests are full of them!`]);
-      W.S.coins -= cost; W.S.outfits.push(id); W.store(); sfx('chest'); UI.toast(`${W.outfitName(id)} is yours! Put it on in Customize on the title screen.`, 5000); } ]);
-    UI.ask(who, list.length ? `Handmade costumes! You have ${UI.purse(W.S.coins)} golden shells. Which one is you?` : 'You bought my whole shop! I have to start sewing again.', [...list, ['Just looking', null]]);
+      if (!W.owner.pay(cost)) return UI.say(who, [`That one is ${cost} shells and you have ${W.owner.purse()}. Dungeon chests are full of them!`]);
+      W.S.outfits.push(id); W.store(); sfx('chest'); UI.toast(`${W.outfitName(id)} is yours! Put it on in Customize on the title screen.`, 5000); } ]);
+    UI.ask(who, list.length ? `Handmade costumes! You have ${W.owner.purse()} golden shells. Which one is you?` : 'You bought my whole shop! I have to start sewing again.', [...list, ['Just looking', null]]);
   }
 
   /* ---------- rides ---------- */
@@ -131,9 +131,9 @@ export function makeFun(W) {
   }
   function boatShop(who, back) {
     const list = BOATS.map((b, i) => (W.S.boats.includes(i) ? (i === W.S.boat ? null : [`Use my ${b.name}`, () => { W.S.boat = i; W.store(); sfx('chest'); UI.toast(`${b.name} is ready. ${UI.touch ? 'Tap the boat button' : 'Press B'} by the water.`); }]) : [`${b.name}, ${b.cost} shells. ${b.text}`, () => {
-      if (W.S.coins < b.cost) return UI.say(who, [`The ${b.name} is ${b.cost} shells and you have ${UI.purse(W.S.coins)}. Beat a few dungeons and come back!`]);
-      W.S.coins -= b.cost; W.S.boats.push(i); W.S.boat = i; W.store(); sfx('shard'); burst(P.x, P.y + 2, P.z, 40, '#ffd166', 7, 8); UI.toast(`The ${b.name} is yours! ${UI.touch ? 'Tap the boat button' : 'Press B'} by the water to sail.`, 6000); }])).filter(Boolean);
-    UI.ask(who, `Finest boats on the sea! You have ${UI.purse(W.S.coins)} golden shells.`, [...list, ['Back', back]]);
+      if (!W.owner.pay(b.cost)) return UI.say(who, [`The ${b.name} is ${b.cost} shells and you have ${W.owner.purse()}. Beat a few dungeons and come back!`]);
+      W.S.boats.push(i); W.S.boat = i; W.store(); sfx('shard'); burst(P.x, P.y + 2, P.z, 40, '#ffd166', 7, 8); UI.toast(`The ${b.name} is yours! ${UI.touch ? 'Tap the boat button' : 'Press B'} by the water to sail.`, 6000); }])).filter(Boolean);
+    UI.ask(who, `Finest boats on the sea! You have ${W.owner.purse()} golden shells.`, [...list, ['Back', back]]);
   }
   function runRide(dt, wx, wz) { // moves you while you are riding
     if (P.ride === 'crew') { P.jumps = 0; P.grounded = false; P.swim = P.block = P.glide = false; return; } // the captain steers

@@ -6,6 +6,7 @@ import * as B from './bosses.js';
 import { makeDungeons } from './dungeon.js';
 import { makeFun, busySites, doorOf } from './fun.js';
 import { opens } from './secret.js';
+import { makeOwner } from './owner.js';
 import * as K from './models.js';
 import { startAudio, setSound, hush, sound, sfx } from './audio.js';
 import { SITE, onSite, pack, unpack, combine } from './move.js';
@@ -81,15 +82,15 @@ function recall(hot) {
   guests(); save(); keepCast();
 }
 // The ready-made heroes are in everybody's list and cannot be deleted. Each player levels up their own copy. Whoever one was copied from has the real one instead.
-const refill = () => { if (STARS.some(h => h.endless && h.from === S.id)) S.coins = UI.ENDLESS; }; // the owner never runs out of golden shells
+const owner = makeOwner(() => S);
 const isStar = c => c.id.startsWith('star-'), starUsed = id => S.id === id || worlds.some(w => w.spots[id]);
 function guests() {
-  cast = cast.filter(c => !isStar(c) || starUsed(c.id));
+  cast = cast.filter(c => !isStar(c) || starUsed(c.id)); for (const c of [...cast, S]) if (c.coins > 1e9) c.coins = STARS[0].coins; // one version kept endless shells as a huge number
   for (const h of STARS) for (const c of hasSave ? [...cast, S] : cast) { // names given to the original or their world later on stay
     if (!h.from || c.id !== h.from || c.titled === 2) continue; const old = +(c.titled || 0); c.titled = 2; if (old < 1) c.name = h.name;
     if (old < 2) for (const w of [...worlds, S.world]) if (w.id === h.home) w.name = h.homeName; if (c === S) { $('nick').value = c.name; keep(NICK, c.name); }
   }
-  for (const { from, home, homeName, endless, ...c } of copy(STARS)) if (!roster().some(o => o.id === c.id || o.id === from)) cast.push({ ...charOf(blank()), ...c });
+  for (const { from, home, homeName, ...c } of copy(STARS)) if (!roster().some(o => o.id === c.id || o.id === from)) cast.push({ ...charOf(blank()), ...c });
 }
 const reach = n => { S.stage = n; S.did = Math.max(S.did, n); };
 
@@ -374,13 +375,13 @@ function hurt(n, fromX, fromZ, e) {
     }
   }
   if (P.safe > 0 || P.dodge > 0 || P.dead || mode !== 'play') return;
-  S.hp -= n; P.safe = P.blink = 1.3; sfx('hurt'); shake = 0.5; $('flash').style.opacity = 0.7;
+  if (!owner.hearts()) S.hp -= n; P.safe = P.blink = 1.3; sfx('hurt'); shake = 0.5; $('flash').style.opacity = 0.7;
   const a = Math.atan2(P.x - fromX, P.z - fromZ); P.vx = Math.sin(a) * 11; P.vz = Math.cos(a) * 11; P.vy = 5; P.grounded = false; if (P.ride) { P.vx *= 0.4; P.vz *= 0.4; P.vy = 0; }
   faint();
 }
 function fallHurt(v) { // landing hard on solid ground; gliding, a second jump, water and bouncy mushrooms all break the fall
   const n = v > 31 ? 3 : v > 27 ? 2 : v > 22 ? 1 : 0; if (!n || P.soft || P.angel || P.dead || mode !== 'play') return;
-  S.hp -= n; P.blink = 1; P.squash = 0.3; sfx('hurt'); shake = 0.6; $('flash').style.opacity = 0.7; burst(P.x, P.y + 0.2, P.z, 16, '#f0e2c0', 6, 3, 1);
+  if (!owner.hearts()) S.hp -= n; P.blink = 1; P.squash = 0.3; sfx('hurt'); shake = 0.6; $('flash').style.opacity = 0.7; burst(P.x, P.y + 0.2, P.z, 16, '#f0e2c0', 6, 3, 1);
   if (S.hp > 0 && !fallHurt.told) { fallHurt.told = true; UI.toast(has('wood') ? 'Ouch! Hold jump in the air to glide down safely.' : 'Ouch! Big falls hurt. Look for a lower way down.', 4500); } faint();
 }
 function faint() {
@@ -829,14 +830,14 @@ person('goat', 'Mountain Goat', {}, 6, -72, who => UI.say(who, has('peak')
   : ['Meh-eh-eh.', has('wood') ? 'The goat looks at your leaf, then at the ledges. Hold jump in the air to glide, it seems to say.' : 'The goat looks at the floating ledges, then at your short legs. A gliding leaf from the Wood would help, it seems to say.']), K.goat());
 
 function shop(who) {
-  const deal = (cost, fn) => () => { if (S.coins < cost) return UI.say(who, [`That is ${cost} shells, friend. You have ${UI.purse(S.coins)}. They glitter all over the island!`]); S.coins -= cost; fn(); store(); sfx('chest'); };
+  const deal = (cost, fn) => () => { if (!owner.pay(cost)) return UI.say(who, [`That is ${cost} shells, friend. You have ${S.coins}. They glitter all over the island!`]); fn(); store(); sfx('chest'); };
   const list = [];
   if (S.bought < 3) list.push([`Extra heart, ${12 + S.bought * 6} shells`, deal(12 + S.bought * 6, () => { S.bought++; S.maxhp++; S.hp = S.maxhp; UI.toast('You feel tougher. One more heart!'); })]);
   list.push(['Show me your boats', () => fun.boatShop(who, () => shop(who))]);
   const cost = [20, 90, 220][S.blade - 1]; if (cost) list.push([`Sharpen my sword, ${cost} shells`, deal(cost, () => { S.blade++; UI.toast('Your sword hums. It hits much harder!'); })]);
   if (S.hp < S.maxhp) list.push(['Hot fish soup, 3 shells', deal(3, () => { S.hp = S.maxhp; UI.toast('Delicious. All hearts restored.'); })]);
   list.push(['Just looking', null]);
-  UI.ask(who, list.length > 2 ? `Fresh catch and fine goods! You have ${UI.purse(S.coins)} golden shells. What will it be?` : 'You bought everything except the boats. I might retire!', list);
+  UI.ask(who, list.length > 2 ? `Fresh catch and fine goods! You have ${owner.purse()} golden shells. What will it be?` : 'You bought everything except the boats. I might retire!', list);
 }
 const NTH = ['first', 'second', 'third', 'last'];
 TABLET.forEach((t, i) => spots.push({ ...t, r: 2.6, label: () => 'Read the tablet', act: () => UI.say('Stone tablet', [`The ${NTH[i]} flame to wake is the ${S.order[i]}.`]) }));
@@ -974,14 +975,21 @@ function wardrobe() {
     if (key === 'who') { lastHair[S.look.who] = S.look.style; S.look.style = lastHair[value] || ''; } S.look[key] = value; dressHero(); store(); sfx(key === 'outfit' || key === 'who' ? 'heal' : 'talk'); wardrobe();
   });
 }
-// The angel outfit opens with a password. Only a scrambled form of the password is kept in the game, in secret.js.
-function secret(on) { $('secret').hidden = !on; $('secretNote').textContent = ''; $('password').value = ''; if (on) $('password').focus(); else $('w-outfit-angel')?.focus(); }
+// The angel outfit and the owner's powers open with a password. Only a scrambled form of the password is kept in the game, in secret.js.
+function secret(on) {
+  $('secret').hidden = !on; $('secretNote').textContent = ''; $('password').value = ''; if (!on) { (mode === 'pause' ? $('owner') : $('w-outfit-angel'))?.focus(); return; }
+  $('secretAbout').textContent = mode === 'pause' ? 'Paste or type the code for infinite hearts and golden shells.' : 'This outfit is a secret. Type the password to wear it.'; $('password').focus();
+}
 function trySecret() {
-  if (!opens($('password').value)) { sfx('wrong'); $('secretNote').textContent = 'That is not the password. Try again!'; $('password').select(); return; }
+  const right = mode === 'pause' ? owner.unlock($('password').value) : opens($('password').value);
+  if (!right) { sfx('wrong'); $('secretNote').textContent = 'That is not the password. Try again!'; $('password').select(); return; }
+  if (mode === 'pause') { sfx('shard'); ownerLabel(); secret(false); return; }
   if (!S.outfits.includes('angel')) S.outfits.push('angel'); S.look.outfit = 'angel'; dressHero(); store(); sfx('shard'); wardrobe(); secret(false);
 }
+const ownerLabel = () => { $('owner').textContent = owner.on() ? `Infinite hearts: ${owner.hearts() ? 'on' : 'off'}` : 'Secret code'; };
+$('owner').onclick = () => { if (!owner.on()) return secret(true); owner.setHearts(!owner.hearts()); ownerLabel(); };
 $('secretGo').onclick = trySecret; $('secretNo').onclick = () => secret(false);
-$('password').addEventListener('keydown', e => { if (e.key === 'Enter') trySecret(); });
+$('password').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); trySecret(); } }); // without this the same key press would also push the button that gets the focus next
 $('titleDress').onclick = () => dressing(true);
 $('dressDone').onclick = () => dressing(false);
 $('dressMix').onclick = () => {
@@ -1033,7 +1041,7 @@ const fade = () => { $('fade').classList.remove('go'); void $('fade').offsetWidt
 const movers = []; // floating stones inside a dungeon
 const world = {
   get friends() { return [...friends.values()]; }, get online() { return net.state !== 'off'; }, toFire,
-  P, scene, foes, solids, spots, movers, shots, keys, view, bin, burst, sfx, UI, sound, spawn, shoot, shockwave, drop, hurt, film, store, turn, angTo, dist, put, solid, scatter, person, pushOut, floorAt, fade, gain, dressHero, LOOK, dockZ,
+  P, owner, scene, foes, solids, spots, movers, shots, keys, view, bin, burst, sfx, UI, sound, spawn, shoot, shockwave, drop, hurt, film, store, turn, angTo, dist, put, solid, scatter, person, pushOut, floorAt, fade, gain, dressHero, LOOK, dockZ,
   get S() { return S; }, get clock() { return clock; }, get mode() { return mode; }, get boss() { return bossFight; }, set boss(e) { bossFight = e; },
   snap() { snapCam = true; }, quake(v) { shake = Math.max(shake, v); }, calm, next: advice, outfitName: id => outfitName([id, '']),
   home(x, z) { const q = isleAt(x, z); return q ? Math.hypot(x - q.x, z - q.z) < q.r + 20 : Math.hypot(x, z) < 165; }, // close enough to land to swim back
@@ -1059,7 +1067,7 @@ const unlock = () => { letGo = true; if (locked()) document.exitPointerLock(); }
 document.addEventListener('pointerlockchange', () => { if (!locked() && !letGo && mode === 'play') pause(true); });
 function pause(on) {
   if (on && mode !== 'play') return; mode = on ? 'pause' : 'play'; $('pause').hidden = !on; keys.clear(); pads.x = pads.z = 0;
-  if (on) { unlock(); store(); $('pauseTitle').textContent = 'Paused'; $('resume').textContent = 'Keep playing'; $('resume').focus(); } else lock();
+  if (on) { unlock(); store(); $('pauseTitle').textContent = 'Paused'; $('resume').textContent = 'Keep playing'; ownerLabel(); $('resume').focus(); } else lock();
 }
 function map(on) {
   if (on && mode !== 'play') return; mode = on ? 'map' : 'play'; $('bigMap').hidden = !on; keys.clear();
@@ -1078,7 +1086,7 @@ function book(on) {
 let near = null;
 function press(code) {
   if (!$('friends').hidden) { if (code === 'Escape') closeFriends(); return; }
-  if (mode === 'pause') { if (code === 'Escape' || code === 'KeyP') pause(false); return; }
+  if (mode === 'pause') { if (!$('secret').hidden) { if (code === 'Escape') secret(false); return; } if (code === 'Escape' || code === 'KeyP') pause(false); return; }
   if (mode === 'title') { if (code === 'Escape') { if (!$('move').hidden) moveMenu(false); else if (!$('worlds').hidden) $('worldBack').click(); else if (!$('cast').hidden) $('castBack').click(); } return; }
   if (mode === 'dress') { if (code === 'Escape') { if ($('secret').hidden) dressing(false); else secret(false); } return; }
   if (mode === 'book') { if (['Escape', 'KeyL'].includes(code)) book(false); return; }
@@ -1387,7 +1395,7 @@ function mark(mk, g) { // a floating pointer to where to go
   mk.style.transform = `translate(${(x + 1) / 2 * innerWidth}px,${(1 - y) / 2 * innerHeight}px) translate(-50%,-50%)`; mk.lastElementChild.textContent = `${g.name} ${Math.round(dist(g, P))} m`;
 }
 function hud(dt) {
-  UI.showStats(S, S.lv >= MAXLV ? 1 : S.xp / need(S.lv)); UI.showBag(S.bag, P.boost / BOOST, S.hp <= 2); UI.showQuest(...quest());
+  UI.showStats(S, S.lv >= MAXLV ? 1 : S.xp / need(S.lv), owner.on(), owner.hearts()); UI.showBag(S.bag, P.boost / BOOST, S.hp <= 2); UI.showQuest(...quest());
   UI.showPowers(P.ride ? [[fun.hull >= 0 ? 'Step ashore' : 'Jump off', fun.hull >= 0 ? 'B' : 'R'], ...(fun.hull >= 0 ? [] : [['Up', 'Space'], ['Down', 'Shift']]), ['Shoot', 'Click'], ['Map', 'M']] : [...(has('ruins') ? [['Sun bolt', 'Q']] : []), ...(has('wood') || P.angel ? [['Glide', 'Hold Space']] : []), ...(has('peak') ? [['Double jump', 'Space']] : []), ['Block', 'Right click'], ['Parry', 'C'], ['Dodge', 'Shift'], ...(S.mount ? [['Fly', 'R']] : []), ...(S.boat >= 0 ? [['Boat', 'B']] : []), ['Dungeons', 'L'], ['Map', 'M']]);
   $('swordRest').hidden = P.rest <= 0; $('swordRest').firstElementChild.style.width = `${(1 - P.rest / REST) * 100}%`; $('tHit').classList.toggle('wait', P.rest > 0); $('tParry').classList.toggle('wait', P.parryCd > 0);
   $('tBolt').classList.toggle('on', has('ruins')); $('rideBtn').hidden = S.lv < RIDE_LV || dungeons.on || !!bossFight; $('boatBtn').hidden = (S.boat < 0 && P.ride !== 'crew') || dungeons.on || !!bossFight; $('rideBtn').classList.toggle('in', !!rideInfo(P.ride)); $('boatBtn').classList.toggle('in', fun.hull >= 0);
@@ -1405,7 +1413,7 @@ function step(dt) {
   clock += dt; sky.time.value = clock;
   if (mode === 'pause' || mode === 'map' || mode === 'book') { runFriends(dt); return mouths(dt); } // friends keep moving while you are paused
   if (freeze > 0) { freeze -= dt; dt *= 0.08; }
-  if (mode === 'play') { refill(); S.time += dt; if ((saveT += dt) > 3) { saveT = 0; store(); } if (!UI.talking() && !bossFight) { checkOutfits(dt); if (newT === 0) checkRides(); calm(); runReturns(); if (askRide && !dungeons.on && !P.ride && P.grounded && !P.dead) { askRide = false; if (!S.mount) fun.pickRide(); } } }
+  if (mode === 'play') { if (owner.hearts() && !P.dead) S.hp = S.maxhp; S.time += dt; if ((saveT += dt) > 3) { saveT = 0; store(); } if (!UI.talking() && !bossFight) { checkOutfits(dt); if (newT === 0) checkRides(); calm(); runReturns(); if (askRide && !dungeons.on && !P.ride && P.grounded && !P.dead) { askRide = false; if (!S.mount) fun.pickRide(); } } }
   ROOM.m.visible = mode === 'dress';
   for (const s of movers.length ? movers : ledges) if (s.move) { const o = Math.sin(clock * 0.9 + s.ph) * s.move, nx = s.x0 + Math.cos(s.ang ?? s.ph) * o, nz = s.z0 + Math.sin(s.ang ?? s.ph) * o; s.dx = nx - s.x; s.dz = nz - s.z; s.x = nx; s.z = nz; if (mode === 'dress' && P.on === s) { P.x += s.dx; P.z += s.dz; } s.m.position.set(nx, s.y0, nz); }
   if (mode !== 'title') {
@@ -1454,7 +1462,7 @@ function boot(hot) {
     let code = ''; try { code = sessionStorage.getItem(GROUP) || ''; } catch { /* fine without */ } if (code) join(code, kept(NICK), { ...S.look }, null); // back to the same friends
   }
   fromLink();
-  if (window.__manual) window.game = { B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, speaking, loudness, clips, tutorial, near: () => near, talking: UI.talking, talkText: UI.sentence, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
+  if (window.__manual) window.game = { owner, B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, speaking, loudness, clips, tutorial, near: () => near, talking: UI.talking, talkText: UI.sentence, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
   else requestAnimationFrame(loop);
 }
 const hot = window.claude?.hot;
