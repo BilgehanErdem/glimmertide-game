@@ -1,6 +1,6 @@
 # GlimmerTide
 
-A 3D adventure game set on a low-poly island at sunset. The island lamp has gone out: find the three light shards, face the Murk and bring back the morning. Beyond the main story there are 15 dungeons with their own bosses, four more islands, levels, a dragon or owl to ride, boats to buy, and outfits, swords and gliders to collect. Built with [three.js](https://threejs.org).
+A 3D adventure game set on a low-poly island at sunset. The island lamp has gone out: find the three light shards, face the Murk and bring back the morning. Beyond the main story there are 40 dungeons with their own bosses, nine more islands, levels, nine flying creatures to ride, boats to buy, and outfits, swords and gliders to collect. Built with [three.js](https://threejs.org).
 
 ## Play
 

@@ -28,13 +28,18 @@ export const PLACE = {
   peak: { x: 0, z: -98, name: 'Frostpeak' },
 };
 // Far islands, one for each later chapter. They are out of swimming range, so you need a ride.
-const ring = (x, z) => [-90, 30, 150].map(a => ({ x: x + Math.cos(a * Math.PI / 180) * 58, z: z + Math.sin(a * Math.PI / 180) * 58 })); // where the three dungeon doors stand
+const ring = (x, z, at = [-90, 30, 150]) => at.map(a => ({ x: x + Math.cos(a * Math.PI / 180) * 58, z: z + Math.sin(a * Math.PI / 180) * 58 })); // where the three dungeon doors stand
 export const ISLES = [
   { id: 'ember', name: 'Ember Isle', x: 400, z: 260, r: 92, s: 1, bump: 5, a: '#6b4a44', b: '#52393a', sand: '#7a6a66', rock: '#3d3036', top: '#ff7a3c', line: 38 },
   { id: 'gloom', name: 'Gloomcap Isle', x: -400, z: 250, r: 90, s: 2.2, bump: 9, a: '#4d7a5e', b: '#5b5a86', sand: '#8c86a8', rock: '#4a4564', top: '#7d6fb0', line: 60 },
   { id: 'frost', name: 'Frostbell Isle', x: -390, z: -300, r: 90, s: 3.7, bump: 10, a: '#eef6fb', b: '#cfe4f2', sand: '#b9d3e4', rock: '#7f9bb8', top: '#ffffff', line: 14 },
   { id: 'star', name: 'Starfall Isle', x: 390, z: -310, r: 92, s: 5.1, bump: 7, a: '#7a6bd0', b: '#9a7fe0', sand: '#ffd9ec', rock: '#4b3f8f', top: '#ffc6e6', line: 13 },
-].map(q => ({ ...q, doors: ring(q.x, q.z), camp: { x: q.x, z: q.z + 62 } }));
+  { id: 'coral', name: 'Coral Isle', x: 0, z: 480, r: 92, s: 0.6, bump: 5, a: '#f4c9a0', b: '#ff9f9a', sand: '#ffeccc', rock: '#c46f8a', top: '#ffd9ec', line: 60 },
+  { id: 'candy', name: 'Candy Isle', x: 760, z: -20, r: 92, s: 2.9, bump: 7, a: '#ffc2e0', b: '#c2f0dc', sand: '#fff2d9', rock: '#9a5a3a', top: '#ffffff', line: 60 },
+  { id: 'sand', name: 'Sunscorch Isle', x: -760, z: -20, r: 94, s: 4.3, bump: 9, a: '#ecc07a', b: '#dca45c', sand: '#f9e2b0', rock: '#b5763f', top: '#f9e2b0', line: 60 },
+  { id: 'gear', name: 'Gearworks Isle', x: 0, z: -520, r: 92, s: 1.7, bump: 5, a: '#8f9f8a', b: '#a98d5f', sand: '#c4bda8', rock: '#6b5a48', top: '#c9a052', line: 60 },
+  { id: 'spire', name: 'Dragonspire Isle', x: 0, z: -860, r: 94, s: 3.3, bump: 9, a: '#565a70', b: '#68527c', sand: '#8a869a', rock: '#2b2836', top: '#8f5fc4', line: 26 },
+].map((q, i) => ({ ...q, doors: i < 4 ? ring(q.x, q.z) : ring(q.x, q.z, [-90, -18, 54, 126, 198]), camp: { x: q.x, z: q.z + 62 } }));
 const ISPAN = 230, IN = 104, ICELL = ISPAN / IN;
 const away = (p, x, z) => Math.hypot(x - p.x, z - p.z);
 
@@ -76,6 +81,9 @@ function isleShape(q, x, z) {
   if (q.id === 'gloom') h += land * 7 * smooth(30, 8, d);
   if (q.id === 'frost') h += land * 26 * smooth(0.5, 0.85, noise(x * 0.05 + 7, z * 0.05)) * smooth(48, 24, d);
   if (q.id === 'star') h += land * (5 * smooth(46, 42, d) + 5 * smooth(30, 26, d) + 6 * smooth(15, 11, d));
+  if (q.id === 'spire') h += land * 30 * smooth(0.62, 0.9, noise(x * 0.07 + 3, z * 0.07)) * smooth(26, 32, d) * smooth(54, 46, d);
+  if (q.id === 'sand') h += land * 6 * Math.max(0, Math.sin(d * 0.2 + noise(x * 0.04, z * 0.04) * 6)) * smooth(26, 34, d);
+  if ('coral candy sand gear spire'.includes(q.id)) h = lerp(h, 5, smooth(24, 14, d));
   for (const p of [...q.doors, q.camp]) h = lerp(h, 4.2, smooth(20, 10, away(p, x, z)));
   return h;
 }
@@ -141,7 +149,7 @@ function isleTint(q, x, z, h, s, out, j, n) {
   return out.multiplyScalar(0.94 + j * 0.1);
 }
 
-export function makeTerrain() { return group(patch(SIZE, N, 0, 0, grid), ...ISLES.map(q => patch(ISPAN, IN, q.x, q.z, q.grid))); }
+export function makeTerrain() { return group(patch(SIZE, N, 0, 0, grid), ...ISLES.map(q => (q.land = patch(ISPAN, IN, q.x, q.z, q.grid)))); }
 const group = (...kids) => { const g = new THREE.Group(); g.add(...kids); return g; };
 function patch(SIZE, N, cx, cz, grid) {
   const geo = new THREE.PlaneGeometry(SIZE, SIZE, N, N).rotateX(-Math.PI / 2).translate(cx, 0, cz);
@@ -180,13 +188,13 @@ export function makeSea() {
     vertexShader: `varying vec3 w; uniform float time;
       void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz;
         gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `varying vec3 w; uniform sampler2D map; uniform float time,size; uniform vec3 low,glow,sun; uniform vec3 isles[4];
+    fragmentShader: `varying vec3 w; uniform sampler2D map; uniform float time,size; uniform vec3 low,glow,sun; uniform vec3 isles[${ISLES.length}];
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
       void main(){
         vec2 uv=w.xz/size+.5; float inside=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
         float depth=mix(8.,8.-texture2D(map,uv).r*10.,inside);
-        for(int i=0;i<4;i++) depth=min(depth,max(.9,(length(w.xz-isles[i].xy)-isles[i].z)*.28));
+        for(int i=0;i<${ISLES.length};i++) depth=min(depth,max(.9,(length(w.xz-isles[i].xy)-isles[i].z)*.28));
         float a=n(w.xz*.35+time*.35), b=n(w.xz*.8-time*.5);
         vec3 c=mix(vec3(.10,.62,.60),vec3(.015,.21,.30),smoothstep(.2,6.5,depth+a));
         vec3 v=normalize(cameraPosition-w); vec3 nn=normalize(vec3(a-.5,3.2,b-.5));

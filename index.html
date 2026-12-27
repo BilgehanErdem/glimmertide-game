@@ -5526,7 +5526,7 @@ addEventListener('error', e => {
             r3 < 0 && (r3 = t4.length - 1);
             for (let t5 = 0, i4 = o2 + 2 * p2; t5 < i4; t5++) {
               const i5 = I2 * t5, n4 = I2 * (t5 + 1);
-              D2(e3 + s3 + i5, e3 + r3 + i5, e3 + r3 + n4, e3 + s3 + n4);
+              D3(e3 + s3 + i5, e3 + r3 + i5, e3 + r3 + n4, e3 + s3 + n4);
             }
           }
         }
@@ -5538,7 +5538,7 @@ addEventListener('error', e => {
           const n4 = s2.length / 3, a3 = y2.generateTopUV(i2, s2, n4 - 3, n4 - 2, n4 - 1);
           W4(a3[0]), W4(a3[1]), W4(a3[2]);
         }
-        function D2(t4, e3, r3, n4) {
+        function D3(t4, e3, r3, n4) {
           U2(t4), U2(e3), U2(n4), U2(e3), U2(r3), U2(n4);
           const a3 = s2.length / 3, o3 = y2.generateSideWallUV(i2, s2, a3 - 6, a3 - 3, a3 - 2, a3 - 1);
           W4(o3[0]), W4(o3[1]), W4(o3[3]), W4(o3[1]), W4(o3[2]), W4(o3[3]);
@@ -7802,10 +7802,10 @@ addEventListener('error', e => {
         A2.type = Pt, A2.needsUpdate = true;
         const R3 = 4 * E3;
         for (let C4 = 0; C4 < u2; C4++) {
-          const P3 = _2[C4], L3 = g2[C4], U2 = v2[C4], D2 = S3 * M3 * 4 * C4;
+          const P3 = _2[C4], L3 = g2[C4], U2 = v2[C4], D3 = S3 * M3 * 4 * C4;
           for (let w2 = 0; w2 < P3.count; w2++) {
             const I2 = w2 * R3;
-            true === p2 && (a2.fromBufferAttribute(P3, w2), x2[D2 + I2 + 0] = a2.x, x2[D2 + I2 + 1] = a2.y, x2[D2 + I2 + 2] = a2.z, x2[D2 + I2 + 3] = 0), true === m2 && (a2.fromBufferAttribute(L3, w2), x2[D2 + I2 + 4] = a2.x, x2[D2 + I2 + 5] = a2.y, x2[D2 + I2 + 6] = a2.z, x2[D2 + I2 + 7] = 0), true === h2 && (a2.fromBufferAttribute(U2, w2), x2[D2 + I2 + 8] = a2.x, x2[D2 + I2 + 9] = a2.y, x2[D2 + I2 + 10] = a2.z, x2[D2 + I2 + 11] = 4 === U2.itemSize ? a2.w : 1);
+            true === p2 && (a2.fromBufferAttribute(P3, w2), x2[D3 + I2 + 0] = a2.x, x2[D3 + I2 + 1] = a2.y, x2[D3 + I2 + 2] = a2.z, x2[D3 + I2 + 3] = 0), true === m2 && (a2.fromBufferAttribute(L3, w2), x2[D3 + I2 + 4] = a2.x, x2[D3 + I2 + 5] = a2.y, x2[D3 + I2 + 6] = a2.z, x2[D3 + I2 + 7] = 0), true === h2 && (a2.fromBufferAttribute(U2, w2), x2[D3 + I2 + 8] = a2.x, x2[D3 + I2 + 9] = a2.y, x2[D3 + I2 + 10] = a2.z, x2[D3 + I2 + 11] = 4 === U2.itemSize ? a2.w : 1);
           }
         }
         f2 = { count: u2, texture: A2, size: new _s(S3, M3) }, r2.set(s2, f2), s2.addEventListener("dispose", b2);
@@ -8537,7 +8537,7 @@ addEventListener('error', e => {
     return { getParameters: function(r3, s3, u3, m3, S3, T2) {
       const M3 = m3.fog, x2 = S3.geometry, A2 = r3.isMeshStandardMaterial || r3.isMeshLambertMaterial || r3.isMeshPhongMaterial ? m3.environment : null, R3 = r3.isMeshStandardMaterial || r3.isMeshLambertMaterial && !r3.envMap || r3.isMeshPhongMaterial && !r3.envMap, b2 = t2.get(r3.envMap || A2, R3), C4 = b2 && b2.mapping === pt ? b2.image.height : null, P3 = g2[r3.type];
       null !== r3.precision && (_2 = i2.getMaxPrecision(r3.precision), _2 !== r3.precision && as("WebGLProgram.getParameters:", r3.precision, "not supported, using", _2, "instead."));
-      const U2 = x2.morphAttributes.position || x2.morphAttributes.normal || x2.morphAttributes.color, D2 = void 0 !== U2 ? U2.length : 0;
+      const U2 = x2.morphAttributes.position || x2.morphAttributes.normal || x2.morphAttributes.color, D3 = void 0 !== U2 ? U2.length : 0;
       let w2, I2, N3, y2, O3 = 0;
       if (void 0 !== x2.morphAttributes.position && (O3 = 1), void 0 !== x2.morphAttributes.normal && (O3 = 2), void 0 !== x2.morphAttributes.color && (O3 = 3), P3) {
         const e3 = Hn2[P3];
@@ -8546,7 +8546,7 @@ addEventListener('error', e => {
       const F3 = e2.getRenderTarget(), B2 = e2.state.buffers.depth.getReversed(), G4 = true === S3.isInstancedMesh, H2 = true === S3.isBatchedMesh, V4 = !!r3.map, W4 = !!r3.matcap, z2 = !!b2, k2 = !!r3.aoMap, X2 = !!r3.lightMap, K3 = !!r3.bumpMap, Y3 = !!r3.normalMap, q2 = !!r3.displacementMap, j2 = !!r3.emissiveMap, Z3 = !!r3.metalnessMap, $4 = !!r3.roughnessMap, Q3 = r3.anisotropy > 0, J2 = r3.clearcoat > 0, ee2 = r3.dispersion > 0, te2 = r3.iridescence > 0, ne2 = r3.sheen > 0, ie2 = r3.transmission > 0, re2 = Q3 && !!r3.anisotropyMap, ae2 = J2 && !!r3.clearcoatMap, oe2 = J2 && !!r3.clearcoatNormalMap, se2 = J2 && !!r3.clearcoatRoughnessMap, le2 = te2 && !!r3.iridescenceMap, ce2 = te2 && !!r3.iridescenceThicknessMap, de2 = ne2 && !!r3.sheenColorMap, ue2 = ne2 && !!r3.sheenRoughnessMap, fe2 = !!r3.specularMap, pe2 = !!r3.specularColorMap, me3 = !!r3.specularIntensityMap, Ee2 = ie2 && !!r3.transmissionMap, xe2 = ie2 && !!r3.thicknessMap, Ae2 = !!r3.gradientMap, Re2 = !!r3.alphaMap, be2 = r3.alphaTest > 0, Ce2 = !!r3.alphaHash, Pe2 = !!r3.extensions;
       let Le2 = Q;
       r3.toneMapped && (null !== F3 && true !== F3.isXRRenderTarget || (Le2 = e2.toneMapping));
-      const Ue2 = { shaderID: P3, shaderType: r3.type, shaderName: r3.name, vertexShader: w2, fragmentShader: I2, defines: r3.defines, customVertexShaderID: N3, customFragmentShaderID: y2, isRawShaderMaterial: true === r3.isRawShaderMaterial, glslVersion: r3.glslVersion, precision: _2, batching: H2, batchingColor: H2 && null !== S3._colorsTexture, instancing: G4, instancingColor: G4 && null !== S3.instanceColor, instancingMorph: G4 && null !== S3.morphTexture, outputColorSpace: null === F3 ? e2.outputColorSpace : true === F3.isXRRenderTarget ? F3.texture.colorSpace : Rs.workingColorSpace, alphaToCoverage: !!r3.alphaToCoverage, map: V4, matcap: W4, envMap: z2, envMapMode: z2 && b2.mapping, envMapCubeUVHeight: C4, aoMap: k2, lightMap: X2, bumpMap: K3, normalMap: Y3, displacementMap: q2, emissiveMap: j2, normalMapObjectSpace: Y3 && r3.normalMapType === Ke, normalMapTangentSpace: Y3 && r3.normalMapType === Qe, packedNormalMap: Y3 && r3.normalMapType === Qe && (De2 = r3.normalMap.format, De2 === Yt || De2 === ce || De2 === ke), metalnessMap: Z3, roughnessMap: $4, anisotropy: Q3, anisotropyMap: re2, clearcoat: J2, clearcoatMap: ae2, clearcoatNormalMap: oe2, clearcoatRoughnessMap: se2, dispersion: ee2, iridescence: te2, iridescenceMap: le2, iridescenceThicknessMap: ce2, sheen: ne2, sheenColorMap: de2, sheenRoughnessMap: ue2, specularMap: fe2, specularColorMap: pe2, specularIntensityMap: me3, transmission: ie2, transmissionMap: Ee2, thicknessMap: xe2, gradientMap: Ae2, opaque: false === r3.transparent && r3.blending === y && false === r3.alphaToCoverage, alphaMap: Re2, alphaTest: be2, alphaHash: Ce2, combine: r3.combine, mapUv: V4 && E3(r3.map.channel), aoMapUv: k2 && E3(r3.aoMap.channel), lightMapUv: X2 && E3(r3.lightMap.channel), bumpMapUv: K3 && E3(r3.bumpMap.channel), normalMapUv: Y3 && E3(r3.normalMap.channel), displacementMapUv: q2 && E3(r3.displacementMap.channel), emissiveMapUv: j2 && E3(r3.emissiveMap.channel), metalnessMapUv: Z3 && E3(r3.metalnessMap.channel), roughnessMapUv: $4 && E3(r3.roughnessMap.channel), anisotropyMapUv: re2 && E3(r3.anisotropyMap.channel), clearcoatMapUv: ae2 && E3(r3.clearcoatMap.channel), clearcoatNormalMapUv: oe2 && E3(r3.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: se2 && E3(r3.clearcoatRoughnessMap.channel), iridescenceMapUv: le2 && E3(r3.iridescenceMap.channel), iridescenceThicknessMapUv: ce2 && E3(r3.iridescenceThicknessMap.channel), sheenColorMapUv: de2 && E3(r3.sheenColorMap.channel), sheenRoughnessMapUv: ue2 && E3(r3.sheenRoughnessMap.channel), specularMapUv: fe2 && E3(r3.specularMap.channel), specularColorMapUv: pe2 && E3(r3.specularColorMap.channel), specularIntensityMapUv: me3 && E3(r3.specularIntensityMap.channel), transmissionMapUv: Ee2 && E3(r3.transmissionMap.channel), thicknessMapUv: xe2 && E3(r3.thicknessMap.channel), alphaMapUv: Re2 && E3(r3.alphaMap.channel), vertexTangents: !!x2.attributes.tangent && (Y3 || Q3), vertexNormals: !!x2.attributes.normal, vertexColors: r3.vertexColors, vertexAlphas: true === r3.vertexColors && !!x2.attributes.color && 4 === x2.attributes.color.itemSize, pointsUvs: true === S3.isPoints && !!x2.attributes.uv && (V4 || Re2), fog: !!M3, useFog: true === r3.fog, fogExp2: !!M3 && M3.isFogExp2, flatShading: false === r3.wireframe && (true === r3.flatShading || void 0 === x2.attributes.normal && false === Y3 && (r3.isMeshLambertMaterial || r3.isMeshPhongMaterial || r3.isMeshStandardMaterial || r3.isMeshPhysicalMaterial)), sizeAttenuation: true === r3.sizeAttenuation, logarithmicDepthBuffer: h2, reversedDepthBuffer: B2, skinning: true === S3.isSkinnedMesh, morphTargets: void 0 !== x2.morphAttributes.position, morphNormals: void 0 !== x2.morphAttributes.normal, morphColors: void 0 !== x2.morphAttributes.color, morphTargetsCount: D2, morphTextureStride: O3, numDirLights: s3.directional.length, numPointLights: s3.point.length, numSpotLights: s3.spot.length, numSpotLightMaps: s3.spotLightMap.length, numRectAreaLights: s3.rectArea.length, numHemiLights: s3.hemi.length, numDirLightShadows: s3.directionalShadowMap.length, numPointLightShadows: s3.pointShadowMap.length, numSpotLightShadows: s3.spotShadowMap.length, numSpotLightShadowsWithMaps: s3.numSpotLightShadowsWithMaps, numLightProbes: s3.numLightProbes, numLightProbeGrids: T2.length, numClippingPlanes: o2.numPlanes, numClipIntersection: o2.numIntersection, dithering: r3.dithering, shadowMapEnabled: e2.shadowMap.enabled && u3.length > 0, shadowMapType: e2.shadowMap.type, toneMapping: Le2, decodeVideoTexture: V4 && true === r3.map.isVideoTexture && Rs.getTransfer(r3.map.colorSpace) === ri, decodeVideoTextureEmissive: j2 && true === r3.emissiveMap.isVideoTexture && Rs.getTransfer(r3.emissiveMap.colorSpace) === ri, premultipliedAlpha: r3.premultipliedAlpha, doubleSided: r3.side === p, flipSided: r3.side === d, useDepthPacking: r3.depthPacking >= 0, depthPacking: r3.depthPacking || 0, index0AttributeName: r3.index0AttributeName, extensionClipCullDistance: Pe2 && true === r3.extensions.clipCullDistance && n2.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (Pe2 && true === r3.extensions.multiDraw || H2) && n2.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: n2.has("KHR_parallel_shader_compile"), customProgramCacheKey: r3.customProgramCacheKey() };
+      const Ue2 = { shaderID: P3, shaderType: r3.type, shaderName: r3.name, vertexShader: w2, fragmentShader: I2, defines: r3.defines, customVertexShaderID: N3, customFragmentShaderID: y2, isRawShaderMaterial: true === r3.isRawShaderMaterial, glslVersion: r3.glslVersion, precision: _2, batching: H2, batchingColor: H2 && null !== S3._colorsTexture, instancing: G4, instancingColor: G4 && null !== S3.instanceColor, instancingMorph: G4 && null !== S3.morphTexture, outputColorSpace: null === F3 ? e2.outputColorSpace : true === F3.isXRRenderTarget ? F3.texture.colorSpace : Rs.workingColorSpace, alphaToCoverage: !!r3.alphaToCoverage, map: V4, matcap: W4, envMap: z2, envMapMode: z2 && b2.mapping, envMapCubeUVHeight: C4, aoMap: k2, lightMap: X2, bumpMap: K3, normalMap: Y3, displacementMap: q2, emissiveMap: j2, normalMapObjectSpace: Y3 && r3.normalMapType === Ke, normalMapTangentSpace: Y3 && r3.normalMapType === Qe, packedNormalMap: Y3 && r3.normalMapType === Qe && (De2 = r3.normalMap.format, De2 === Yt || De2 === ce || De2 === ke), metalnessMap: Z3, roughnessMap: $4, anisotropy: Q3, anisotropyMap: re2, clearcoat: J2, clearcoatMap: ae2, clearcoatNormalMap: oe2, clearcoatRoughnessMap: se2, dispersion: ee2, iridescence: te2, iridescenceMap: le2, iridescenceThicknessMap: ce2, sheen: ne2, sheenColorMap: de2, sheenRoughnessMap: ue2, specularMap: fe2, specularColorMap: pe2, specularIntensityMap: me3, transmission: ie2, transmissionMap: Ee2, thicknessMap: xe2, gradientMap: Ae2, opaque: false === r3.transparent && r3.blending === y && false === r3.alphaToCoverage, alphaMap: Re2, alphaTest: be2, alphaHash: Ce2, combine: r3.combine, mapUv: V4 && E3(r3.map.channel), aoMapUv: k2 && E3(r3.aoMap.channel), lightMapUv: X2 && E3(r3.lightMap.channel), bumpMapUv: K3 && E3(r3.bumpMap.channel), normalMapUv: Y3 && E3(r3.normalMap.channel), displacementMapUv: q2 && E3(r3.displacementMap.channel), emissiveMapUv: j2 && E3(r3.emissiveMap.channel), metalnessMapUv: Z3 && E3(r3.metalnessMap.channel), roughnessMapUv: $4 && E3(r3.roughnessMap.channel), anisotropyMapUv: re2 && E3(r3.anisotropyMap.channel), clearcoatMapUv: ae2 && E3(r3.clearcoatMap.channel), clearcoatNormalMapUv: oe2 && E3(r3.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: se2 && E3(r3.clearcoatRoughnessMap.channel), iridescenceMapUv: le2 && E3(r3.iridescenceMap.channel), iridescenceThicknessMapUv: ce2 && E3(r3.iridescenceThicknessMap.channel), sheenColorMapUv: de2 && E3(r3.sheenColorMap.channel), sheenRoughnessMapUv: ue2 && E3(r3.sheenRoughnessMap.channel), specularMapUv: fe2 && E3(r3.specularMap.channel), specularColorMapUv: pe2 && E3(r3.specularColorMap.channel), specularIntensityMapUv: me3 && E3(r3.specularIntensityMap.channel), transmissionMapUv: Ee2 && E3(r3.transmissionMap.channel), thicknessMapUv: xe2 && E3(r3.thicknessMap.channel), alphaMapUv: Re2 && E3(r3.alphaMap.channel), vertexTangents: !!x2.attributes.tangent && (Y3 || Q3), vertexNormals: !!x2.attributes.normal, vertexColors: r3.vertexColors, vertexAlphas: true === r3.vertexColors && !!x2.attributes.color && 4 === x2.attributes.color.itemSize, pointsUvs: true === S3.isPoints && !!x2.attributes.uv && (V4 || Re2), fog: !!M3, useFog: true === r3.fog, fogExp2: !!M3 && M3.isFogExp2, flatShading: false === r3.wireframe && (true === r3.flatShading || void 0 === x2.attributes.normal && false === Y3 && (r3.isMeshLambertMaterial || r3.isMeshPhongMaterial || r3.isMeshStandardMaterial || r3.isMeshPhysicalMaterial)), sizeAttenuation: true === r3.sizeAttenuation, logarithmicDepthBuffer: h2, reversedDepthBuffer: B2, skinning: true === S3.isSkinnedMesh, morphTargets: void 0 !== x2.morphAttributes.position, morphNormals: void 0 !== x2.morphAttributes.normal, morphColors: void 0 !== x2.morphAttributes.color, morphTargetsCount: D3, morphTextureStride: O3, numDirLights: s3.directional.length, numPointLights: s3.point.length, numSpotLights: s3.spot.length, numSpotLightMaps: s3.spotLightMap.length, numRectAreaLights: s3.rectArea.length, numHemiLights: s3.hemi.length, numDirLightShadows: s3.directionalShadowMap.length, numPointLightShadows: s3.pointShadowMap.length, numSpotLightShadows: s3.spotShadowMap.length, numSpotLightShadowsWithMaps: s3.numSpotLightShadowsWithMaps, numLightProbes: s3.numLightProbes, numLightProbeGrids: T2.length, numClippingPlanes: o2.numPlanes, numClipIntersection: o2.numIntersection, dithering: r3.dithering, shadowMapEnabled: e2.shadowMap.enabled && u3.length > 0, shadowMapType: e2.shadowMap.type, toneMapping: Le2, decodeVideoTexture: V4 && true === r3.map.isVideoTexture && Rs.getTransfer(r3.map.colorSpace) === ri, decodeVideoTextureEmissive: j2 && true === r3.emissiveMap.isVideoTexture && Rs.getTransfer(r3.emissiveMap.colorSpace) === ri, premultipliedAlpha: r3.premultipliedAlpha, doubleSided: r3.side === p, flipSided: r3.side === d, useDepthPacking: r3.depthPacking >= 0, depthPacking: r3.depthPacking || 0, index0AttributeName: r3.index0AttributeName, extensionClipCullDistance: Pe2 && true === r3.extensions.clipCullDistance && n2.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (Pe2 && true === r3.extensions.multiDraw || H2) && n2.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: n2.has("KHR_parallel_shader_compile"), customProgramCacheKey: r3.customProgramCacheKey() };
       var De2;
       return Ue2.vertexUv1s = d2.has(1), Ue2.vertexUv2s = d2.has(2), Ue2.vertexUv3s = d2.has(3), d2.clear(), Ue2;
     }, getProgramCacheKey: function(t3) {
@@ -9595,9 +9595,9 @@ addEventListener('error', e => {
           const p2 = n4.isCompressedTexture || n4.image[0].isCompressedTexture, m3 = n4.image[0] && n4.image[0].isDataTexture, h3 = [];
           for (let e3 = 0; e3 < 6; e3++) h3[e3] = p2 || m3 ? m3 ? n4.image[e3].image : n4.image[e3] : x2(n4.image[e3], true, a2.maxCubemapSize), h3[e3] = ee2(n4, h3[e3]);
           const _3 = h3[0], g3 = o2.convert(n4.format, n4.colorSpace), E4 = o2.convert(n4.type), S3 = C4(n4.internalFormat, g3, E4, n4.normalized, n4.colorSpace), T2 = true !== n4.isVideoTexture, b3 = void 0 === d3.__version || true === l3, P4 = c3.dataReady;
-          let U3, D2 = L3(n4, _3);
+          let U3, D3 = L3(n4, _3);
           if (W4(e2.TEXTURE_CUBE_MAP, n4), p2) {
-            T2 && b3 && i2.texStorage2D(e2.TEXTURE_CUBE_MAP, D2, S3, _3.width, _3.height);
+            T2 && b3 && i2.texStorage2D(e2.TEXTURE_CUBE_MAP, D3, S3, _3.width, _3.height);
             for (let t5 = 0; t5 < 6; t5++) {
               U3 = h3[t5].mipmaps;
               for (let r4 = 0; r4 < U3.length; r4++) {
@@ -9607,9 +9607,9 @@ addEventListener('error', e => {
             }
           } else {
             if (U3 = n4.mipmaps, T2 && b3) {
-              U3.length > 0 && D2++;
+              U3.length > 0 && D3++;
               const t5 = te2(h3[0]);
-              i2.texStorage2D(e2.TEXTURE_CUBE_MAP, D2, S3, t5.width, t5.height);
+              i2.texStorage2D(e2.TEXTURE_CUBE_MAP, D3, S3, t5.width, t5.height);
             }
             for (let t5 = 0; t5 < 6; t5++) if (m3) {
               T2 ? P4 && i2.texSubImage2D(e2.TEXTURE_CUBE_MAP_POSITIVE_X + t5, 0, 0, 0, h3[t5].width, h3[t5].height, g3, E4, h3[t5].data) : i2.texImage2D(e2.TEXTURE_CUBE_MAP_POSITIVE_X + t5, 0, S3, h3[t5].width, h3[t5].height, 0, g3, E4, h3[t5].data);
@@ -9846,9 +9846,9 @@ addEventListener('error', e => {
       let L3 = null;
       const U2 = new iu();
       U2.viewport = new Js();
-      const D2 = new iu();
-      D2.viewport = new Js();
-      const w2 = [U2, D2], N3 = new Ru();
+      const D3 = new iu();
+      D3.viewport = new Js();
+      const w2 = [U2, D3], N3 = new Ru();
       let y2 = null, O3 = null;
       function F3(e3) {
         const t2 = b2.indexOf(e3.inputSource);
@@ -9942,7 +9942,7 @@ addEventListener('error', e => {
       this.updateCamera = function(e3) {
         if (null === a2) return;
         let t2 = e3.near, n3 = e3.far;
-        null !== g2.texture && (g2.depthNear > 0 && (t2 = g2.depthNear), g2.depthFar > 0 && (n3 = g2.depthFar)), N3.near = D2.near = U2.near = t2, N3.far = D2.far = U2.far = n3, y2 === N3.near && O3 === N3.far || (a2.updateRenderState({ depthNear: N3.near, depthFar: N3.far }), y2 = N3.near, O3 = N3.far), N3.layers.mask = 6 | e3.layers.mask, U2.layers.mask = -5 & N3.layers.mask, D2.layers.mask = -3 & N3.layers.mask;
+        null !== g2.texture && (g2.depthNear > 0 && (t2 = g2.depthNear), g2.depthFar > 0 && (n3 = g2.depthFar)), N3.near = D3.near = U2.near = t2, N3.far = D3.far = U2.far = n3, y2 === N3.near && O3 === N3.far || (a2.updateRenderState({ depthNear: N3.near, depthFar: N3.far }), y2 = N3.near, O3 = N3.far), N3.layers.mask = 6 | e3.layers.mask, U2.layers.mask = -5 & N3.layers.mask, D3.layers.mask = -3 & N3.layers.mask;
         const i2 = e3.parent, r3 = N3.cameras;
         W4(N3, i2);
         for (let e4 = 0; e4 < r3.length; e4++) W4(r3[e4], i2);
@@ -9954,7 +9954,7 @@ addEventListener('error', e => {
             const t4 = o3 + m3, n5 = s3 + m3, r5 = f3 - h3, a4 = p3 + (i3 - h3), d4 = l3 * s3 / n5 * t4, u4 = c3 * s3 / n5 * t4;
             e4.projectionMatrix.makePerspective(r5, a4, d4, u4, t4, n5), e4.projectionMatrixInverse.copy(e4.projectionMatrix).invert();
           }
-        })(N3, U2, D2) : N3.projectionMatrix.copy(U2.projectionMatrix), (function(e4, t3, n4) {
+        })(N3, U2, D3) : N3.projectionMatrix.copy(U2.projectionMatrix), (function(e4, t3, n4) {
           null === n4 ? e4.matrix.copy(t3.matrixWorld) : (e4.matrix.copy(n4.matrixWorld), e4.matrix.invert(), e4.matrix.multiply(t3.matrixWorld));
           e4.matrix.decompose(e4.position, e4.quaternion, e4.scale), e4.updateMatrixWorld(true), e4.projectionMatrix.copy(t3.projectionMatrix), e4.projectionMatrixInverse.copy(t3.projectionMatrixInverse), e4.isPerspectiveCamera && (e4.fov = 2 * gs * Math.atan(1 / e4.projectionMatrix.elements[5]), e4.zoom = 1);
         })(e3, N3, i2);
@@ -10361,8 +10361,8 @@ addEventListener('error', e => {
             e5 && (null === e5.boneTexture && e5.computeBoneTexture(), C5.setValue(ze2, "boneTexture", e5.boneTexture, xe2));
           }
           r4.isBatchedMesh && (C5.setOptional(ze2, r4, "batchingTexture"), C5.setValue(ze2, "batchingTexture", r4._matricesTexture, xe2), C5.setOptional(ze2, r4, "batchingIdTexture"), C5.setValue(ze2, "batchingIdTexture", r4._indirectTexture, xe2), C5.setOptional(ze2, r4, "batchingColorTexture"), null !== r4._colorsTexture && C5.setValue(ze2, "batchingColorTexture", r4._colorsTexture, xe2));
-          const D2 = n3.morphAttributes;
-          void 0 === D2.position && void 0 === D2.normal && void 0 === D2.color || Fe2.update(r4, n3, x3);
+          const D3 = n3.morphAttributes;
+          void 0 === D3.position && void 0 === D3.normal && void 0 === D3.color || Fe2.update(r4, n3, x3);
           (R4 || S3.receiveShadow !== r4.receiveShadow) && (S3.receiveShadow = r4.receiveShadow, C5.setValue(ze2, "receiveShadow", r4.receiveShadow));
           (i3.isMeshStandardMaterial || i3.isMeshLambertMaterial || i3.isMeshPhongMaterial) && null === i3.envMap && null !== t4.environment && (U3.envMapIntensity.value = t4.environmentIntensity);
           void 0 !== U3.dfgLUT && (U3.dfgLUT.value = (null === Ca2 && (Ca2 = new Ya(ba2, 16, 16, Yt, Rt), Ca2.name = "DFG_LUT", Ca2.minFilter = Mt, Ca2.magFilter = Mt, Ca2.wrapS = yt, Ca2.wrapT = yt, Ca2.generateMipmaps = false, Ca2.needsUpdate = true), Ca2));
@@ -10741,13 +10741,18 @@ addEventListener('error', e => {
     ruins: { x: 92, z: 4, name: "Sun Ruins" },
     peak: { x: 0, z: -98, name: "Frostpeak" }
   };
-  var ring = (x2, z2) => [-90, 30, 150].map((a2) => ({ x: x2 + Math.cos(a2 * Math.PI / 180) * 58, z: z2 + Math.sin(a2 * Math.PI / 180) * 58 }));
+  var ring = (x2, z2, at3 = [-90, 30, 150]) => at3.map((a2) => ({ x: x2 + Math.cos(a2 * Math.PI / 180) * 58, z: z2 + Math.sin(a2 * Math.PI / 180) * 58 }));
   var ISLES = [
     { id: "ember", name: "Ember Isle", x: 400, z: 260, r: 92, s: 1, bump: 5, a: "#6b4a44", b: "#52393a", sand: "#7a6a66", rock: "#3d3036", top: "#ff7a3c", line: 38 },
     { id: "gloom", name: "Gloomcap Isle", x: -400, z: 250, r: 90, s: 2.2, bump: 9, a: "#4d7a5e", b: "#5b5a86", sand: "#8c86a8", rock: "#4a4564", top: "#7d6fb0", line: 60 },
     { id: "frost", name: "Frostbell Isle", x: -390, z: -300, r: 90, s: 3.7, bump: 10, a: "#eef6fb", b: "#cfe4f2", sand: "#b9d3e4", rock: "#7f9bb8", top: "#ffffff", line: 14 },
-    { id: "star", name: "Starfall Isle", x: 390, z: -310, r: 92, s: 5.1, bump: 7, a: "#7a6bd0", b: "#9a7fe0", sand: "#ffd9ec", rock: "#4b3f8f", top: "#ffc6e6", line: 13 }
-  ].map((q2) => ({ ...q2, doors: ring(q2.x, q2.z), camp: { x: q2.x, z: q2.z + 62 } }));
+    { id: "star", name: "Starfall Isle", x: 390, z: -310, r: 92, s: 5.1, bump: 7, a: "#7a6bd0", b: "#9a7fe0", sand: "#ffd9ec", rock: "#4b3f8f", top: "#ffc6e6", line: 13 },
+    { id: "coral", name: "Coral Isle", x: 0, z: 480, r: 92, s: 0.6, bump: 5, a: "#f4c9a0", b: "#ff9f9a", sand: "#ffeccc", rock: "#c46f8a", top: "#ffd9ec", line: 60 },
+    { id: "candy", name: "Candy Isle", x: 760, z: -20, r: 92, s: 2.9, bump: 7, a: "#ffc2e0", b: "#c2f0dc", sand: "#fff2d9", rock: "#9a5a3a", top: "#ffffff", line: 60 },
+    { id: "sand", name: "Sunscorch Isle", x: -760, z: -20, r: 94, s: 4.3, bump: 9, a: "#ecc07a", b: "#dca45c", sand: "#f9e2b0", rock: "#b5763f", top: "#f9e2b0", line: 60 },
+    { id: "gear", name: "Gearworks Isle", x: 0, z: -520, r: 92, s: 1.7, bump: 5, a: "#8f9f8a", b: "#a98d5f", sand: "#c4bda8", rock: "#6b5a48", top: "#c9a052", line: 60 },
+    { id: "spire", name: "Dragonspire Isle", x: 0, z: -860, r: 94, s: 3.3, bump: 9, a: "#565a70", b: "#68527c", sand: "#8a869a", rock: "#2b2836", top: "#8f5fc4", line: 26 }
+  ].map((q2, i2) => ({ ...q2, doors: i2 < 4 ? ring(q2.x, q2.z) : ring(q2.x, q2.z, [-90, -18, 54, 126, 198]), camp: { x: q2.x, z: q2.z + 62 } }));
   var ISPAN = 230;
   var IN = 104;
   var ICELL = ISPAN / IN;
@@ -10793,6 +10798,9 @@ addEventListener('error', e => {
     if (q2.id === "gloom") h2 += land2 * 7 * smooth(30, 8, d2);
     if (q2.id === "frost") h2 += land2 * 26 * smooth(0.5, 0.85, noise(x2 * 0.05 + 7, z2 * 0.05)) * smooth(48, 24, d2);
     if (q2.id === "star") h2 += land2 * (5 * smooth(46, 42, d2) + 5 * smooth(30, 26, d2) + 6 * smooth(15, 11, d2));
+    if (q2.id === "spire") h2 += land2 * 30 * smooth(0.62, 0.9, noise(x2 * 0.07 + 3, z2 * 0.07)) * smooth(26, 32, d2) * smooth(54, 46, d2);
+    if (q2.id === "sand") h2 += land2 * 6 * Math.max(0, Math.sin(d2 * 0.2 + noise(x2 * 0.04, z2 * 0.04) * 6)) * smooth(26, 34, d2);
+    if ("coral candy sand gear spire".includes(q2.id)) h2 = lerp(h2, 5, smooth(24, 14, d2));
     for (const p2 of [...q2.doors, q2.camp]) h2 = lerp(h2, 4.2, smooth(20, 10, away(p2, x2, z2)));
     return h2;
   }
@@ -10877,7 +10885,7 @@ addEventListener('error', e => {
     return out2.multiplyScalar(0.94 + j2 * 0.1);
   }
   function makeTerrain() {
-    return group(patch(SIZE, N2, 0, 0, grid), ...ISLES.map((q2) => patch(ISPAN, IN, q2.x, q2.z, q2.grid)));
+    return group(patch(SIZE, N2, 0, 0, grid), ...ISLES.map((q2) => q2.land = patch(ISPAN, IN, q2.x, q2.z, q2.grid)));
   }
   var group = (...kids) => {
     const g2 = new Tr();
@@ -10925,13 +10933,13 @@ addEventListener('error', e => {
       vertexShader: `varying vec3 w; uniform float time;
       void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz;
         gl_Position=projectionMatrix*viewMatrix*p; }`,
-      fragmentShader: `varying vec3 w; uniform sampler2D map; uniform float time,size; uniform vec3 low,glow,sun; uniform vec3 isles[4];
+      fragmentShader: `varying vec3 w; uniform sampler2D map; uniform float time,size; uniform vec3 low,glow,sun; uniform vec3 isles[${ISLES.length}];
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
       void main(){
         vec2 uv=w.xz/size+.5; float inside=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
         float depth=mix(8.,8.-texture2D(map,uv).r*10.,inside);
-        for(int i=0;i<4;i++) depth=min(depth,max(.9,(length(w.xz-isles[i].xy)-isles[i].z)*.28));
+        for(int i=0;i<${ISLES.length};i++) depth=min(depth,max(.9,(length(w.xz-isles[i].xy)-isles[i].z)*.28));
         float a=n(w.xz*.35+time*.35), b=n(w.xz*.8-time*.5);
         vec3 c=mix(vec3(.10,.62,.60),vec3(.015,.21,.30),smoothstep(.2,6.5,depth+a));
         vec3 v=normalize(cameraPosition-w); vec3 nn=normalize(vec3(a-.5,3.2,b-.5));
@@ -11000,12 +11008,29 @@ addEventListener('error', e => {
   var power = (lv) => 1 + (lv - 1) * 0.1;
   var hearts = (lv) => Math.floor(lv / 5);
   var RIDE_LV = 10;
+  var RIDES = [
+    { id: "dragon", name: "Dragon", lv: 10, speed: 27, shot: "#ff8a3c", text: "who breathes fire" },
+    { id: "owl", name: "Owl", lv: 10, speed: 27, shot: "#bfe6ff", text: "who throws moonlight" },
+    { id: "bee", name: "Giant Bee", lv: 15, speed: 28, shot: "#ffd166", text: "who shoots honey" },
+    { id: "pegasus", name: "Pegasus", lv: 20, speed: 31, shot: "#ff9fe4", text: "who gallops on air" },
+    { id: "ray", name: "Sky Ray", lv: 26, speed: 32, shot: "#7fe0ff", text: "who glides like a kite" },
+    { id: "griffin", name: "Griffin", lv: 32, speed: 34, shot: "#ffe45c", text: "half eagle, half lion" },
+    { id: "phoenix", name: "Phoenix", lv: 38, speed: 36, shot: "#ff5a2c", shots: 2, text: "who throws two fireballs" },
+    { id: "whale", name: "Cloud Whale", lv: 45, speed: 33, shot: "#e4f6ff", shots: 3, text: "who blows three bubbles at once" },
+    { id: "serpent", name: "Sky Serpent", lv: 52, speed: 42, shot: "#7dffa8", shots: 3, text: "the fastest of them all" }
+  ];
+  var rideOf = (id2) => RIDES.find((r2) => r2.id === id2);
   var CHAPTERS = [
     { name: "Under Pebble Island", place: "Pebble Island", theme: "under" },
     { name: "The Fire Below", place: "Ember Isle", theme: "fire" },
     { name: "Things That Go Bump", place: "Gloomcap Isle", theme: "gloom" },
     { name: "The Long Winter", place: "Frostbell Isle", theme: "ice" },
-    { name: "The Falling Stars", place: "Starfall Isle", theme: "star" }
+    { name: "The Falling Stars", place: "Starfall Isle", theme: "star" },
+    { name: "The Drowned Reef", place: "Coral Isle", theme: "sea" },
+    { name: "Sugar Trouble", place: "Candy Isle", theme: "candy" },
+    { name: "Secrets in the Sand", place: "Sunscorch Isle", theme: "sand" },
+    { name: "The Runaway Machines", place: "Gearworks Isle", theme: "gear" },
+    { name: "The Last Dragon", place: "Dragonspire Isle", theme: "spire" }
   ];
   var DUNGEONS = [
     { id: "slime", name: "Slime Cellar", boss: "King Gloop", title: "Ruler of the Slime Cellar", need: 1, gives: 5, rooms: "fcf", path: "NEN", foes: ["gloop", "gloop", "bat"], moves: ["leap", "summon", "goo", "fan"], hp: 60, r: 2.4, colour: "#b45cc6" },
@@ -11022,8 +11047,34 @@ addEventListener('error', e => {
     { id: "crystal", name: "Crystal Deep", boss: "Prisma", title: "The Serpent of Glass", need: 36, gives: 40, rooms: "fcbgf", path: "NWNWN", foes: ["wisp", "shroom", "crab"], moves: ["burrow", "beam", "nova", "march"], hp: 176, r: 2.2, colour: "#7dffd6" },
     { id: "storm", name: "Storm Temple", boss: "Stormhorn", title: "Thunder on Four Hooves", need: 40, gives: 45, rooms: "fgsbf", path: "NENNE", foes: ["imp", "wisp", "bones"], moves: ["charge", "rain", "quake", "nova"], hp: 188, r: 2.5, colour: "#8fb8ff" },
     { id: "moon", name: "Moonlit Burrow", boss: "Sir Hopsalot", title: "Hammer of the Moon", need: 45, gives: 50, rooms: "ftcsf", path: "NWNNN", foes: ["bat", "gloop", "shroom"], moves: ["leap", "swipe", "spiral", "burrow"], hp: 200, r: 2, colour: "#fff0b0" },
-    { id: "throne", name: "Star Throne", boss: "The Star Eater", title: "He Is Still Hungry", need: 50, gives: 55, rooms: "fgbstf", path: "NENWNN", foes: ["imp", "bones", "wisp", "bat"], moves: ["pull", "beam", "rain", "quake", "spiral"], hp: 220, r: 2.6, colour: "#ff8fe0" }
-  ].map((d2, n2) => ({ ...d2, n: n2, ch: Math.floor(n2 / 3) }));
+    { id: "throne", name: "Star Throne", boss: "The Star Eater", title: "He Is Still Hungry", need: 50, gives: 55, rooms: "fgbstf", path: "NENWNN", foes: ["imp", "bones", "wisp", "bat"], moves: ["pull", "beam", "rain", "quake", "spiral"], hp: 220, r: 2.6, colour: "#ff8fe0" },
+    // The five outer islands: five dungeons each.
+    { id: "jelly", name: "Jellyfish Grotto", boss: "Madame Wobble", title: "She Stings When She Laughs", need: 12, gives: 15, rooms: "foc", path: "NEN", foes: ["fish", "urchin", "fish"], moves: ["spiral", "hunt", "nova", "rain"], hp: 102, r: 2, colour: "#ff8fd0" },
+    { id: "octo", name: "Sunken Galleon", boss: "Captain Inky", title: "Eight Arms, Eight Grudges", need: 14, gives: 17, rooms: "fgof", path: "NWNN", foes: ["bones", "fish", "crab"], moves: ["swipe", "goo", "bowl", "summon"], hp: 109, r: 2.2, colour: "#8f66d8" },
+    { id: "puffer", name: "Bubble Caves", boss: "Professor Puff", title: "He Knows Everything, Loudly", need: 17, gives: 20, rooms: "fbrf", path: "NNNE", foes: ["urchin", "fish", "crab"], moves: ["stomp", "nova", "boomerang", "fan"], hp: 118, r: 2.1, colour: "#ffcf5a" },
+    { id: "eel", name: "Lightning Trench", boss: "Voltina", title: "The Living Lightning", need: 20, gives: 23, rooms: "fstf", path: "NNEN", foes: ["fish", "wisp", "urchin"], moves: ["beam", "charge", "burrow", "hunt"], hp: 128, r: 1.9, colour: "#4fb0ff" },
+    { id: "turtle", name: "Turtle Temple", boss: "Grandpa Shellby", title: "Nine Hundred Years Grumpy", need: 23, gives: 26, rooms: "fogcf", path: "NENWN", foes: ["crab", "urchin", "fish"], moves: ["quake", "stomp", "bowl", "march"], hp: 138, r: 2.5, colour: "#7fd08a" },
+    { id: "ginger", name: "Gingerbread House", boss: "Big Crumbs", title: "Nobody Eats Him Twice", need: 21, gives: 24, rooms: "frof", path: "NNEN", foes: ["cookie", "gumdrop", "cookie"], moves: ["leap", "boomerang", "summon", "charge"], hp: 131, r: 2, colour: "#d9964a" },
+    { id: "cupcake", name: "Runaway Bakery", boss: "Lady Frosting", title: "Sweet on the Outside", need: 24, gives: 27, rooms: "ftbf", path: "NENN", foes: ["gumdrop", "cookie", "gumdrop"], moves: ["rain", "goo", "stomp", "fan"], hp: 141, r: 2.2, colour: "#ff9fcb" },
+    { id: "gummy", name: "Gummy Swamp", boss: "Gummo", title: "The Bear Who Bounces Back", need: 27, gives: 30, rooms: "fgcf", path: "NWNN", foes: ["gumdrop", "gumdrop", "shroom"], moves: ["stomp", "leap", "bowl", "goo"], hp: 150, r: 2.2, colour: "#7fe05f" },
+    { id: "lolly", name: "Lollipop Circus", boss: "Twirly Pop", title: "The Clown Prince of Sugar", need: 30, gives: 33, rooms: "fosf", path: "NNNW", foes: ["cookie", "bat", "gumdrop"], moves: ["boomerang", "blink", "spiral", "bowl"], hp: 160, r: 1.9, colour: "#ff5fa8" },
+    { id: "choco", name: "Chocolate Castle", boss: "Count Cocoa", title: "He Only Bites After Midnight", need: 33, gives: 36, rooms: "fcrgf", path: "NNNEN", foes: ["bat", "cookie", "gumdrop"], moves: ["blink", "hunt", "swipe", "summon"], hp: 170, r: 2, colour: "#b5672f" },
+    { id: "scorp", name: "Scorpion Pit", boss: "King Stinger", title: "Lord of the Long Tail", need: 31, gives: 34, rooms: "fsof", path: "NNEN", foes: ["scarab", "bat", "scarab"], moves: ["burrow", "swipe", "goo", "charge"], hp: 163, r: 2.3, colour: "#ffa03c" },
+    { id: "mummy", name: "Mummy's Tomb", boss: "King Wraps", title: "Asleep for Too Long", need: 34, gives: 37, rooms: "ftrf", path: "NNNN", foes: ["wrapped", "scarab", "wrapped"], moves: ["summon", "hunt", "pull", "march"], hp: 173, r: 1.8, colour: "#e8dcaa" },
+    { id: "cactus", name: "Cactus Canyon", boss: "Sheriff Spike", title: "This Desert Is Not Big Enough", need: 37, gives: 40, rooms: "frbf", path: "NNEN", foes: ["scarab", "imp", "wrapped"], moves: ["fan", "boomerang", "charge", "nova"], hp: 182, r: 1.9, colour: "#8fd05a" },
+    { id: "sphinx", name: "Riddle Pyramid", boss: "Riddlepaws", title: "The Cat With All the Questions", need: 39, gives: 42, rooms: "fbtcf", path: "NENWN", foes: ["wrapped", "scarab", "wisp"], moves: ["quake", "beam", "leap", "rain"], hp: 189, r: 2.4, colour: "#ffd166" },
+    { id: "genie", name: "Lamp of Wishes", boss: "Jinx", title: "Your Wish Is His Lunch", need: 42, gives: 45, rooms: "fogof", path: "NWNEN", foes: ["wisp", "wrapped", "imp"], moves: ["blink", "spiral", "hunt", "pull"], hp: 198, r: 1.8, colour: "#5fc8ff" },
+    { id: "jack", name: "The Toy Box", boss: "Jack Boing", title: "Guess When He Pops", need: 41, gives: 44, rooms: "focf", path: "NENN", foes: ["windup", "drone", "windup"], moves: ["stomp", "blink", "boomerang", "bowl"], hp: 195, r: 2, colour: "#ff5f5f" },
+    { id: "tin", name: "Tin Barracks", boss: "Colonel Tin", title: "Forward, March!", need: 43, gives: 46, rooms: "frtf", path: "NNEN", foes: ["windup", "bones", "windup"], moves: ["march", "swipe", "charge", "summon"], hp: 202, r: 1.8, colour: "#ff6a5c" },
+    { id: "train", name: "Runaway Railway", boss: "Big Chuff", title: "He Has Never Once Stopped", need: 46, gives: 49, rooms: "fsrgf", path: "NNNEN", foes: ["drone", "windup", "imp"], moves: ["charge", "bowl", "rain", "stomp"], hp: 211, r: 2.4, colour: "#5fd08a" },
+    { id: "scrap", name: "Robot Scrapyard", boss: "Scrapjaw", title: "Built From Everything You Lost", need: 48, gives: 51, rooms: "fobcf", path: "NWNEN", foes: ["drone", "windup", "drone"], moves: ["swipe", "fan", "quake", "hunt"], hp: 218, r: 2.2, colour: "#ff9a4a" },
+    { id: "zero", name: "Laser Lab", boss: "Unit Zero", title: "It Is Watching You", need: 51, gives: 54, rooms: "fotgf", path: "NENWN", foes: ["drone", "drone", "windup"], moves: ["beam", "hunt", "spiral", "bowl", "nova"], hp: 227, r: 2.1, colour: "#ff4f5f" },
+    { id: "griffin", name: "Griffin Roost", boss: "Goldbeak", title: "Shadow Over the Mountain", need: 52, gives: 55, rooms: "fgof", path: "NENN", foes: ["drakeling", "bat", "armour"], moves: ["charge", "leap", "rain", "fan"], hp: 230, r: 2.2, colour: "#ffd98a" },
+    { id: "hollow", name: "Haunted Armory", boss: "Sir Hollow", title: "There Is Nobody Inside", need: 54, gives: 57, rooms: "frcsf", path: "NNNNE", foes: ["armour", "wisp", "armour"], moves: ["swipe", "blink", "march", "boomerang"], hp: 237, r: 2, colour: "#b985ff" },
+    { id: "hydra", name: "Hydra Swamp", boss: "Triple Trouble", title: "Three Heads, No Manners", need: 56, gives: 59, rooms: "fbogf", path: "NWNEN", foes: ["shroom", "drakeling", "urchin"], moves: ["fan", "goo", "hunt", "stomp"], hp: 243, r: 2.6, colour: "#4fe0a0" },
+    { id: "snap", name: "Midnight Garden", boss: "Madame Snapdragon", title: "Do Not Smell the Flowers", need: 58, gives: 60, rooms: "ftosf", path: "NENNN", foes: ["shroom", "drakeling", "wisp"], moves: ["march", "pull", "goo", "spiral"], hp: 250, r: 2, colour: "#ff5f9f" },
+    { id: "dusk", name: "The Last Lair", boss: "Duskfang", title: "The Last Dragon", need: 60, gives: 60, rooms: "frobgf", path: "NNNENN", foes: ["drakeling", "armour", "drakeling", "wisp"], moves: ["stomp", "beam", "charge", "hunt", "rain", "quake"], hp: 256, r: 2.7, colour: "#c79bff" }
+  ].map((d2, n2) => ({ ...d2, n: n2, ch: n2 < 15 ? Math.floor(n2 / 3) : 2 + Math.floor(n2 / 5), k: n2 < 15 ? n2 % 3 : n2 % 5 })).map((d2) => ({ ...d2, hard: [0, 1, 2, 3, 4, 1, 2, 3, 3, 4][d2.ch] }));
   var BOATS = [
     { id: "row", name: "Rowboat", cost: 10, speed: 9, size: 1, guns: 0, text: "Small, slow and yours." },
     { id: "sail", name: "Sailboat", cost: 50, speed: 15, size: 1.35, guns: 0, text: "Twice as fast, with a real sail." },
@@ -11032,6 +11083,75 @@ addEventListener('error', e => {
   ];
   var LEVEL_OUTFITS = { ace: 10, ninja: 20, wizard: 30, dino: 40, robot: 50, legend: 60 };
   var SHOP_OUTFITS = { cat: 15, bunny: 25, flower: 30, candy: 40, astro: 70, disco: 100 };
+
+  // js/bosses.js
+  var bosses_exports = {};
+  __export(bosses_exports, {
+    PROP: () => PROP,
+    SKIN: () => SKIN,
+    ball: () => ball,
+    bobber: () => bobber,
+    boss: () => boss,
+    cannon: () => cannon,
+    crateFloat: () => crateFloat,
+    doorway: () => doorway,
+    foe: () => foe,
+    goalNet: () => goalNet,
+    hoop: () => hoop,
+    landmark: () => landmark,
+    mount: () => mount,
+    pad: () => pad,
+    ship: () => ship
+  });
+
+  // js/models.js
+  var models_exports = {};
+  __export(models_exports, {
+    BOY: () => BOY,
+    BOY_HAIR: () => BOY_HAIR,
+    G: () => G2,
+    GEAR_NAMES: () => GEAR_NAMES,
+    GLIDERS: () => GLIDERS,
+    HAIR: () => HAIR,
+    OUTFIT: () => OUTFIT,
+    PLANT: () => PLANT,
+    SWORDS: () => SWORDS,
+    altar: () => altar,
+    boat: () => boat,
+    bouncer: () => bouncer,
+    brazier: () => brazier,
+    cage: () => cage,
+    campfire: () => campfire,
+    chest: () => chest,
+    closet: () => closet,
+    column: () => column,
+    crate: () => crate,
+    creature: () => creature,
+    dock: () => dock,
+    dressingRoom: () => dressingRoom,
+    flame: () => flame,
+    flat: () => flat,
+    food: () => food,
+    glow: () => glow,
+    glyph: () => glyph,
+    goat: () => goat,
+    heart: () => heart,
+    house: () => house,
+    kit: () => kit,
+    ledge: () => ledge,
+    lighthouse: () => lighthouse,
+    mesh: () => mesh,
+    nameTag: () => nameTag,
+    person: () => person,
+    shard: () => shard,
+    shellGeo: () => shellGeo,
+    signBoard: () => signBoard,
+    soft: () => soft,
+    tablet: () => tablet,
+    tentacle: () => tentacle,
+    wall: () => wall,
+    windy: () => windy
+  });
 
   // js/gear.js
   var { PI } = Math;
@@ -11111,6 +11231,31 @@ addEventListener('error', e => {
       storm: ["Storm Singer", "#3a4f9e", "#ffe45c", "#25305f", "#6f8fe0", [...H2.band("#ffe45c"), ...H2.stars("#ffe45c")], [...B2.star("#ffe45c"), ...B2.frill("#8fb8ff")], "Thunder Lord", "#2c3a78", "#ffe45c", "#1c2450", "#ffe45c", [...H2.helm("#5f7fd8", "#ffe45c"), ...H2.horns("#fff4e2")], [...B2.pads("#ffe45c", "#2c3a78"), ...B2.star("#ffe45c")]],
       moon: ["Moon Bunny", "#e9e4ff", "#ffe28a", "#b7a8ea", 0, H2.bunny("#ffffff", "#ffb3d1"), [...B2.fur("#ffffff"), ...B2.star("#ffe28a")], "Moon Rider", "#3d3a6e", "#ffe28a", "#262447", "#6f68b8", [...H2.bunny("#dcd6ff", "#8f86d8"), ...H2.goggles("#ffe28a", "#7fe0ee")], [...B2.star("#ffe28a"), ...B2.pads("#8f86d8", "#ffe28a")]],
       throne: ["Galaxy Empress", "#2a1650", "#ff8fe0", "#170b30", "#5a2f9e", [...H2.crown("#ffd166", "#ff8fe0"), ...H2.halo("#ff8fe0")], [...B2.wings("#9a7fe0", "#ff8fe0"), ...B2.star("#ffd166")], "Galaxy Emperor", "#1a1440", "#7fe0ee", "#0e0a26", "#4a2f9e", [...H2.crown("#ffd166", "#7fe0ee"), ...H2.stars("#fff0b0")], [...B2.pads("#ffd166", "#7fe0ee"), ...B2.spikes("#ffd166"), ...B2.star("#7fe0ee")]],
+      jelly: ["Jelly Dancer", "#ff9fd8", "#ffffff", "#c47fe0", 0, [...H2.cap2("#ff8fd0", "#ffd9f2")], [...B2.frill("#ffd9f2"), ...B2.dots("#ffffff")], "Reef Diver", "#7a3fae", "#ff8fd0", "#3a2a5e", 0, [...H2.goggles("#ff8fd0", "#7fe0ee")], [...B2.stripes("#ff8fd0", 1), ...B2.gem("#ff8fd0")]],
+      octo: ["Pirate Queen", "#5a2f8a", "#ffd166", "#2f1f4a", "#c4312a", [...H2.top("#1f2a4a", "#ffd166")], [...B2.sash("#c4312a"), ...B2.frill("#ffffff")], "Kraken Captain", "#1f2a4a", "#ffd166", "#4a2f8a", "#7a4fc4", [...H2.top("#1f2a4a", "#7a4fc4")], [...B2.pads("#ffd166", "#7a4fc4"), ...B2.buttons("#ffd166")]],
+      puffer: ["Bubble Scholar", "#ffcf5a", "#fff4d9", "#e8953a", 0, [...H2.goggles("#3a2a20", "#bfe6ff"), ...H2.bow("#ff8f3c")], [...B2.belly("#fff4d9"), ...B2.dots("#e8953a")], "Puffer Boy", "#e8a53a", "#fff4d9", "#8a5a1f", 0, [...H2.hood("#ffcf5a"), ...H2.eyes("#1d1826"), ...H2.crest("#e8953a")], [...B2.belly("#fff4d9"), ...B2.spikes("#e8953a")]],
+      eel: ["Lightning Diva", "#256bb8", "#ffe45c", "#143f78", "#4fb0ff", [...H2.band("#ffe45c"), ...H2.antenna("#ffe45c")], [...B2.star("#ffe45c"), ...B2.frill("#bfe6ff")], "Volt Ranger", "#1f4f9e", "#ffe45c", "#122a5a", 0, [...H2.helm("#256bb8", "#ffe45c"), ...H2.crest("#ffe45c")], [...B2.pads("#ffe45c", "#256bb8"), ...B2.stripes("#ffe45c", 1)]],
+      turtle: ["Turtle Maiden", "#5fae6a", "#e0c98a", "#3f7a4a", 0, [...H2.flowers(["#ff8fa3", "#fff4e2", "#7dffd6"])], [...B2.pack("#4f8f5a", "#e0c98a"), ...B2.belly("#f4e8c4")], "Shell Warrior", "#3f7a4a", "#e0c98a", "#2f5a3a", 0, [...H2.helm("#4f8f5a", "#e0c98a")], [...B2.pack("#4f8f5a", "#e0c98a"), ...B2.pads("#6faa6a", "#e0c98a")]],
+      ginger: ["Gingerbread Girl", "#b5743a", "#ffffff", "#8a4f22", 0, [...H2.bow("#ff6fa8")], [...B2.buttons("#ff6fa8"), ...B2.frill("#ffffff")], "Gingerbread Boy", "#b5743a", "#ffffff", "#8a4f22", 0, [...H2.hood("#b5743a"), ...H2.eyes("#1d1826")], [...B2.buttons("#5fd08a"), ...B2.stripes("#ffffff", 1)]],
+      cupcake: ["Cupcake Princess", "#ff9fcb", "#7fd8e8", "#ffffff", 0, [...H2.cap2("#ffb8da", "#ffffff")], [...B2.frill("#ffb8da"), ...B2.dots("#ffd166")], "Cake Baker", "#7fd8e8", "#ffffff", "#3f8fa8", 0, H2.chef("#ffb8da"), [...B2.apron("#ffffff"), ...B2.dots("#ff6fa8")]],
+      gummy: ["Gummy Bear", "#7fe05f", "#d8ffc0", "#4fb030", 0, [...H2.cat("#7fe05f", "#d8ffc0")], [...B2.belly("#c9f7a8"), ...B2.dots("#e4ffd0")], "Gummy Bouncer", "#e0393c", "#ff9fa0", "#a8242a", 0, [...H2.hood("#e0393c"), ...H2.cat("#e0393c", "#ff9fa0")], [...B2.belly("#ff9fa0")]],
+      lolly: ["Circus Star", "#ff5fa8", "#ffd166", "#8f4fd0", 0, [...H2.top("#8f4fd0", "#ffd166"), ...H2.stars("#ffd166")], [...B2.frill("#5fd08a"), ...B2.star("#ffd166")], "Jester", "#8f4fd0", "#ffd166", "#ff5fa8", 0, [...H2.antenna("#ffd166"), ...H2.hood("#ff5fa8")], [...B2.dots("#ffd166"), ...B2.buttons("#5fd08a")]],
+      choco: ["Cocoa Countess", "#6b3a1f", "#ffd9a0", "#3a1c0c", "#c4243c", [...H2.crown("#ffd166", "#c4243c")], [...B2.frill("#ffd9a0"), ...B2.gem("#c4243c")], "Cocoa Count", "#4a2512", "#c4243c", "#2b1220", "#c4243c", [...H2.top("#3a1c0c", "#c4243c")], [...B2.front("#ffffff"), ...B2.gem("#c4243c")]],
+      scorp: ["Desert Dancer", "#ffa03c", "#ffe6b0", "#c4762c", "#ffd9a0", [...H2.band("#ffd166", 1), ...H2.crown("#ffd166", "#c4123c")], [...B2.sash("#c4123c"), ...B2.gem("#ffd166")], "Scorpion Rider", "#a85f20", "#ffd166", "#6b3a14", 0, [...H2.hood("#c4762c"), ...H2.mask("#6b3a14")], [...B2.pads("#d98f3c", "#6b3a14"), ...B2.tail("#d98f3c", "#c4123c")]],
+      mummy: ["Pharaoh Queen", "#fff4e2", "#ffd166", "#2f6fc4", "#2f6fc4", [...H2.crown("#ffd166", "#2f6fc4"), ...H2.band("#2f6fc4")], [...B2.gem("#7dffa0"), ...B2.sash("#ffd166")], "Mummy Boy", "#e8dcc0", "#c9b88f", "#d9caa4", 0, [...H2.hood("#e8dcc0"), ...H2.band("#c9b88f", 1)], [...B2.stripes("#c9b88f", 1)]],
+      cactus: ["Cowgirl", "#c4683c", "#ffd9a0", "#3f5f9e", 0, [...H2.witch("#8a5a2c", "#c4312a")], [...B2.fur("#ffd9a0"), ...B2.star("#ffd166")], "Sheriff", "#8a5a2c", "#ffd166", "#3a4a6e", 0, [...H2.top("#8a5a2c", "#c4312a")], [...B2.star("#ffd166"), ...B2.front("#fff4e2")]],
+      sphinx: ["Sphinx Princess", "#eac878", "#2f6fc4", "#c99f4c", "#2f8fc4", [...H2.cat("#eac878", "#ff9fb8"), ...H2.band("#2f6fc4")], [...B2.wings("#ffd166", "#2f8fc4"), ...B2.tail("#e0b45c", "#8a5a2c")], "Sphinx Guard", "#2f6fc4", "#ffd166", "#1f3f7a", "#ffd166", [...H2.helm("#ffd166", "#2f6fc4"), ...H2.crest("#2f6fc4")], [...B2.pads("#ffd166", "#2f6fc4"), ...B2.gem("#ff5a4d")]],
+      genie: ["Wish Maker", "#5fc8ff", "#ffd166", "#7a2f9e", "#ff9fe4", [...H2.crown("#ffd166", "#ff9fe4"), ...H2.stars("#ffffff")], [...B2.gem("#ff9fe4"), ...B2.frill("#ffd166")], "Lamp Prince", "#7a2f9e", "#ffd166", "#f4ead2", "#5fc8ff", [...H2.band("#ffffff", 1), ...H2.cap2("#ffffff", "#ffd166")], [...B2.sash("#ffd166"), ...B2.pads("#ffd166", "#7a2f9e")]],
+      jack: ["Toy Doll", "#ff6f8f", "#ffffff", "#3f8fc4", 0, [...H2.bow("#3f8fc4")], [...B2.apron("#ffffff"), ...B2.buttons("#ffd166")], "Prankster", "#e0393c", "#5fd08a", "#3f8fc4", 0, [...H2.witch("#7a4fc4", "#ffd166")], [...B2.frill("#ffffff"), ...B2.buttons("#ffd166")]],
+      tin: ["Drum Major", "#d8342c", "#ffd166", "#ffffff", 0, [...H2.top("#ffffff", "#d8342c")], [...B2.buttons("#ffd166"), ...B2.pads("#ffd166", "#ffffff")], "Tin Soldier", "#d8342c", "#ffffff", "#2a3f7a", 0, [...H2.chef("#1f1c26")], [...B2.front("#ffffff", 0.2), ...B2.buttons("#ffd166"), ...B2.pads("#ffd166", "#ffffff")]],
+      train: ["Station Master", "#2f7a4a", "#ffd166", "#2b2f36", 0, [...H2.cap("#c4312a", "#ffd166")], [...B2.buttons("#ffd166"), ...B2.sash("#c4312a")], "Train Driver", "#3f5f9e", "#ffffff", "#2f4a7a", 0, [...H2.cap("#3f5f9e", "#2b2f36"), ...H2.goggles("#2b2f36", "#ffb13d")], [...B2.apron("#2f4a7a"), ...B2.buttons("#ffd166")]],
+      zero: ["Laser Agent", "#eef3f8", "#ff4f5f", "#3f4f6e", 0, [...H2.visor("#ff4f5f"), ...H2.halo("#7fe0ff")], [...B2.gem("#ff4f5f"), ...B2.stripes("#7fe0ff", 1)], "Cyber Hero", "#2b3346", "#7fe0ff", "#1a2030", 0, [...H2.helm("#3f4f6e", "#7fe0ff"), ...H2.visor("#ff4f5f")], [...B2.pads("#7fe0ff", "#ff4f5f"), ...B2.gem("#7fe0ff")]],
+      griffin: ["Griffin Lady", "#fff0d0", "#c98f3c", "#b8843a", 0, [...H2.crown("#ffd166", "#c4312a")], [...B2.wings("#ffffff", "#c98f3c"), ...B2.fur("#ffffff")], "Griffin Knight", "#b8843a", "#ffffff", "#6b4a1f", "#c4312a", [...H2.helm("#ffd166", "#ffffff"), ...H2.horns("#ffffff", 0.8)], [...B2.wings("#c98f3c", "#fff0d0"), ...B2.pads("#ffd166", "#c4312a")]],
+      hollow: ["Shadow Knight", "#4a5068", "#b985ff", "#2b2f40", "#5a2f9e", [...H2.crown("#b985ff", "#ffffff"), ...H2.mask("#2b2f40")], [...B2.pads("#5f6680", "#b985ff"), ...B2.gem("#b985ff")], "Black Knight", "#2b2f40", "#b985ff", "#1a1c28", "#5a2f9e", [...H2.helm("#3a3f52", "#b985ff"), ...H2.horns("#f3ead2"), ...H2.mask("#1a1c28")], [...B2.pads("#4a5068", "#b985ff"), ...B2.spikes("#c2ccd8")]],
+      hydra: ["Swamp Witch", "#2f8f6a", "#c9e89a", "#1f5a44", "#37a07a", H2.witch("#1f5a44", "#c9e89a"), [...B2.gem("#ffb13d"), ...B2.frill("#c9e89a")], "Hydra Hunter", "#26785a", "#ffb13d", "#1a4a3a", 0, [...H2.hood("#2f8f6a"), ...H2.crest("#ffb13d"), ...H2.many("#ffe45c")], [...B2.tail("#2f8f6a", "#ffb13d"), ...B2.belly("#c9e89a")]],
+      snap: ["Snapdragon", "#ff6fb0", "#5fae45", "#4f9a3a", 0, [...H2.flowers(["#ff6fb0", "#ff9fd0", "#d8345f"])], [...B2.wings("#8fd05a", "#ff9fd0"), ...B2.frill("#5fae45")], "Vine Warden", "#4f9a3a", "#ff6fb0", "#2f5a24", 0, [...H2.leaves("#5fae45"), ...H2.twigs("#8f1f3f")], [...B2.pads("#5fae45", "#ff6fb0"), ...B2.spikes("#8fd05a")]],
+      dusk: ["Dragon Empress", "#5f46a8", "#ffd166", "#3a2a5e", "#ff5fc4", [...H2.crown("#ffd166", "#ff5fc4"), ...H2.horns("#ffd166")], [...B2.wings("#7a5fc4", "#ff5fc4"), ...B2.tail("#5f46a8", "#ff5fc4"), ...B2.gem("#ff5fc4")], "Dragon Emperor", "#2a1c4a", "#ffd166", "#1a1030", "#c4123c", [...H2.helm("#3a2a5e", "#ffd166"), ...H2.horns("#ffd166", 1.2), ...H2.crest("#ff5fc4")], [...B2.wings("#5f46a8", "#c79bff"), ...B2.tail("#3a2a5e", "#ffd166"), ...B2.pads("#ffd166", "#ff5fc4")]],
+      scrap: ["Scrap Tinkerer", "#c4762c", "#8a98a8", "#5a6676", 0, [...H2.goggles("#5a6676", "#ff4a3d"), ...H2.gear("#8a98a8")], [...B2.apron("#5a6676"), ...B2.pack("#8a98a8", "#ff8a3c")], "Scrap Knight", "#8a98a8", "#ff8a3c", "#4a5666", 0, [...H2.helm("#c4762c", "#8a98a8"), ...H2.antenna("#ff4a3d")], [...B2.pads("#c4762c", "#ffd166"), ...B2.pack("#5a6676", "#ff4a3d")]],
       ace: ["Sky Pilot", "#8a5a3a", "#fff4e2", "#5a4632", 0, [...H2.helm("#7a4b2c", "#fff4e2"), ...H2.goggles("#3a2a20", "#7fe0ee")], [...B2.fur("#fff4e2")], "Flying Ace", "#4f6a3a", "#d9b36a", "#3a4a2c", 0, [...H2.helm("#5a3a24", "#d9b36a"), ...H2.goggles("#2b2230", "#ffb13d")], [...B2.fur("#e9d2a4"), ...B2.star("#ffd166")]],
       ninja: ["Shadow Blossom", "#2a2434", "#ff7fa8", "#1b1724", 0, [...H2.mask("#2a2434"), ...H2.band("#ff7fa8", 1)], [...B2.sash("#ff7fa8")], "Ninja", "#22283a", "#e0393c", "#161a26", 0, [...H2.hood("#22283a"), ...H2.mask("#22283a"), ...H2.band("#e0393c", 1)], [...B2.sash("#e0393c")]],
       wizard: ["Star Witch", "#4a2f8a", "#ffd166", "#2c1c58", "#6a48b8", H2.witch("#4a2f8a", "#ffd166"), B2.star("#ffd166"), "Grand Wizard", "#2f4fa8", "#ffd166", "#1f3370", "#4a70d0", H2.witch("#2f4fa8", "#ffd166"), [...B2.star("#ffd166"), ...B2.pads("#4a70d0")]],
@@ -11125,7 +11270,7 @@ addEventListener('error', e => {
       disco: ["Pop Star", "#ff5fd0", "#ffe45c", "#7a3fe0", 0, [...H2.phones("#ffe45c"), ...H2.stars("#7fe0ee")], [...B2.dots("#ffe45c"), ...B2.frill("#7fe0ee")], "Rock Star", "#1c1a26", "#ff5fd0", "#3a2f6e", 0, [...H2.phones("#ff5fd0"), ...H2.visor("#ffe45c")], [...B2.star("#ffe45c"), ...B2.spikes("#c2ccd8")]]
     };
     const girl = {}, boy = {}, names = {};
-    const bare = /* @__PURE__ */ new Set(["crab", "root", "heart", "manor", "clock", "palace", "storm", "moon", "throne", "ninja", "legend", "cat", "bunny", "flower", "candy", "astro", "disco", "robot"]), bareBoy = /* @__PURE__ */ new Set(["root", "palace", "moon", "throne", "cat", "bunny", "candy", "astro", "disco"]);
+    const bare = /* @__PURE__ */ new Set(["jelly", "octo", "eel", "ginger", "puffer", "turtle", "choco", "lolly", "scorp", "mummy", "cactus", "sphinx", "genie", "jack", "train", "zero", "griffin", "hollow", "snap", "dusk", "scrap", "tin", "crab", "root", "heart", "manor", "clock", "palace", "storm", "moon", "throne", "ninja", "legend", "cat", "bunny", "flower", "candy", "astro", "disco", "robot"]), bareBoy = /* @__PURE__ */ new Set(["jelly", "snap", "genie", "root", "palace", "moon", "throne", "cat", "bunny", "candy", "astro", "disco"]);
     for (const [id2, a2] of Object.entries(T2)) {
       const suit = (o2, i2, top) => ({ coat: o2[i2], trim: o2[i2 + 1], legs: o2[i2 + 2], ...o2[i2 + 3] ? { cape: o2[i2 + 3] } : {}, headGear: o2[i2 + 4], bodyGear: o2[i2 + 5], hairTop: top });
       girl[id2] = suit(a2, 1, bare.has(id2));
@@ -11987,7 +12132,7 @@ addEventListener('error', e => {
     return g2;
   }
 
-  // js/bosses.js
+  // js/parts.js
   var { PI: PI3 } = Math;
   var GOLD3 = "#ffd166";
   var BONE2 = "#f3ead2";
@@ -12002,6 +12147,416 @@ addEventListener('error', e => {
   };
   var eye2 = (x2, y2, z2, s2 = 1, iris = INK, white = "#ffffff") => [[G2.ball(0.3 * s2, 12, 9), white, [x2, y2, z2]], [G2.ball(0.17 * s2, 9, 7), iris, [x2 * 1.02, y2, z2 + 0.19 * s2]]];
   var brow = (x2, y2, z2, w2, c2, s2) => [G2.box(w2, 0.14, 0.16), c2, [x2, y2, z2], [0, 0, s2 * 0.35]];
+
+  // js/bosses2.js
+  var D2 = PI3 / 2;
+  var legs4 = (p2, x2, y2, z2, parts) => [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([s2, f2]) => p2(s2 * x2, y2, f2 * z2, parts(s2, f2)));
+  var BOSS2 = {
+    /* ---------- Coral Isle ---------- */
+    jelly: (p2) => ({
+      float: 1.1,
+      main: [
+        [G2.ball(2, 22, 14), "#ff8fd0", [0, 3.6, 0], Z2, [1, 0.8, 1]],
+        [G2.ball(1.5, 14, 10), "#ffc4ea", [0, 4.2, 0], Z2, [0.8, 0.75, 0.8]],
+        ...spin3(12, (a2) => [G2.ball(0.45, 9, 7), "#ffd9f2", [Math.sin(a2) * 1.75, 3, Math.cos(a2) * 1.75]]),
+        ...eye2(-0.65, 3.6, 1.7, 1.25, "#7a2f9e"),
+        ...eye2(0.65, 3.6, 1.7, 1.25, "#7a2f9e"),
+        ...two2((s2) => [[G2.ball(0.24, 8, 6), "#ff5fa8", [s2 * 1.15, 3.1, 1.6], Z2, [1, 0.6, 0.5]], brow(s2 * 0.65, 4.2, 1.65, 0.7, "#c4408f", s2)]),
+        [G2.cyl(0.7, 0.6, 0.3, 14), GOLD3, [0, 5.15, 0]],
+        ...spin3(5, (a2) => [G2.cone(0.18, 0.6, 5), GOLD3, [Math.sin(a2) * 0.55, 5.5, Math.cos(a2) * 0.55]])
+      ],
+      jaw: p2(0, 2.95, 1.75, [[G2.ball(0.35, 10, 8), "#7a2f5a", Z2, Z2, [1.2, 0.6, 0.5]]]),
+      legs: spin3(8, (a2, i2) => p2(Math.sin(a2) * 1.2, 2.9, Math.cos(a2) * 1.2, [0, 1, 2, 3, 4].map((j2) => [G2.ball(0.3 - j2 * 0.04, 8, 6), j2 % 2 ? "#ffb3e0" : "#e87fd0", [Math.sin(j2 * 1.4 + i2) * 0.18, -0.35 - j2 * 0.45, 0]])))
+    }),
+    octo: (p2) => ({
+      main: [
+        [G2.ball(1.75, 20, 14), "#7a4fc4", [0, 3.5, -0.1], Z2, [1, 1.1, 1]],
+        [G2.ball(1.5, 14, 10), "#7a4fc4", [0, 1.6, 0], Z2, [1.1, 0.7, 1.1]],
+        ...[[-1, 4.6, 0.9], [1.2, 4.3, 0.7], [0.1, 5.1, 0.6]].map((q2) => [G2.ball(0.25, 8, 6), "#a985e8", q2]),
+        ...eye2(-0.65, 3.3, 1.45, 1.3, "#ff8a3c"),
+        ...eye2(0.65, 3.3, 1.45, 1.3, "#ff8a3c"),
+        ...two2((s2) => [brow(s2 * 0.7, 3.9, 1.6, 0.9, "#4a2f8a", s2)]),
+        [G2.cyl(1.9, 1.5, 0.35, 22), "#1f2a4a", [0, 4.75, 0], [-0.06, 0, 0]],
+        [G2.ball(1.25, 14, 9), "#1f2a4a", [0, 4.95, -0.1], Z2, [1, 0.7, 1]],
+        [G2.ring(1.6, 0.09, 24), GOLD3, [0, 4.8, 0], [D2 - 0.06, 0, 0]],
+        [G2.ball(0.3, 8, 6), GOLD3, [0, 5.1, 1.15]],
+        [G2.cone(0.35, 0.7, 5), GOLD3, [0, 2.45, 1.6], [D2 + 0.5, 0, 0]]
+      ],
+      legs: spin3(6, (a2, i2) => {
+        const q2 = a2 + 0.5;
+        return p2(Math.sin(q2) * 1.1, 1.2, Math.cos(q2) * 1.1, [0, 1, 2, 3, 4].map((j2) => [G2.ball(0.55 - j2 * 0.09, 9, 7), j2 % 2 ? "#8f66d8" : "#7a4fc4", [Math.sin(q2) * (0.4 + j2 * 0.5), -0.55 - Math.sin(j2 * 0.9) * 0.35 + (j2 > 3 ? 0.2 : 0), Math.cos(q2) * (0.4 + j2 * 0.5)]]));
+      }),
+      arms: [-1, 1].map((s2) => p2(s2 * 1.5, 2.1, 0.5, [...[0, 1, 2, 3].map((j2) => [G2.ball(0.46 - j2 * 0.07, 9, 7), j2 % 2 ? "#8f66d8" : "#7a4fc4", [s2 * j2 * 0.18, 0.05 * j2, 0.3 + j2 * 0.45]]), [G2.box(0.1, 0.32, 2.2), "#e8f3f7", [s2 * 0.55, 0.25, 2.9]], [G2.ring(0.32, 0.08, 12), GOLD3, [s2 * 0.55, 0.2, 1.75]]]))
+    }),
+    puffer: (p2) => ({
+      float: 0.7,
+      main: [
+        [G2.ball(2, 22, 16), "#ffcf5a", [0, 2.7, 0]],
+        [G2.ball(1.75, 16, 12), "#fff4d9", [0, 2.35, 0.35]],
+        ...spin3(26, (a2, i2) => {
+          const y2 = 1 - (i2 + 0.5) / 13, r2 = Math.sqrt(1 - y2 * y2), q2 = i2 * 2.4;
+          return Math.cos(q2) * r2 > 0.72 ? [G2.ball(0.1, 6, 5), "#e8a53a", [Math.sin(q2) * r2 * 1.9, 2.7 + y2 * 1.9, Math.cos(q2) * r2 * 1.9]] : [G2.cone(0.17, 0.8, 5), "#e8953a", [Math.sin(q2) * r2 * 2.2, 2.7 + y2 * 2.2, Math.cos(q2) * r2 * 2.2], [Math.acos(y2) * Math.cos(q2), 0, -Math.acos(y2) * Math.sin(q2)]];
+        }),
+        ...eye2(-0.72, 3.2, 1.65, 1.3),
+        ...eye2(0.72, 3.2, 1.65, 1.3),
+        ...two2((s2) => [[G2.ring(0.55, 0.08, 20), "#3a2a20", [s2 * 0.72, 3.2, 1.95]]]),
+        [G2.box(0.4, 0.09, 0.09), "#3a2a20", [0, 3.25, 2.05]],
+        [G2.box(2.1, 0.12, 2.1), "#2b2f4a", [0, 5.05, 0], [0, 0.7, 0]],
+        [G2.cyl(0.8, 0.9, 0.5, 14), "#2b2f4a", [0, 4.75, 0]],
+        [G2.cyl(0.03, 0.03, 0.8, 5), GOLD3, [1.2, 4.7, 0.6]],
+        [G2.ball(0.16, 7, 5), GOLD3, [1.2, 4.25, 0.6]]
+      ],
+      jaw: p2(0, 2.3, 2, [[G2.ring(0.3, 0.14, 14), "#ff8f7a", [0, 0, 0.1]], [G2.ball(0.28, 9, 7), "#6b2a20", Z2, Z2, [1, 1, 0.4]]]),
+      wings: [-1, 1].map((s2) => p2(s2 * 1.9, 2.7, 0, [0, 1, 2].map((i2) => [G2.cone(0.32, 1.1, 4), i2 % 2 ? "#ffb13d" : "#ff8f3c", [s2 * 0.55, (i2 - 1) * 0.35, 0], [0, 0, -s2 * (D2 - (i2 - 1) * 0.4)], [1, 1, 0.3]]))),
+      tails: [p2(0, 2.7, -1.9, [[G2.cone(0.7, 1.3, 4), "#ff8f3c", [0, 0, -0.6], [D2, 0, 0], [0.3, 1, 1.4]]])]
+    }),
+    eel: (p2) => ({
+      main: [...[0, 1, 2, 3, 4, 5].map((i2) => [G2.ball(1.05 - i2 * 0.05, 14, 10), i2 % 2 ? "#2f7fd0" : "#256bb8", [Math.sin(i2 * 1.25) * 0.75, 0.9 + i2 * 0.75, -1 + i2 * 0.32]]), ...[0, 1, 2, 3, 4].map((i2) => [G2.cone(0.28, 0.9, 4), "#ffe45c", [Math.sin(i2 * 1.25) * 0.75, 1.9 + i2 * 0.75, -1.75 + i2 * 0.32], [-0.9, 0, 0]]), [G2.ball(1.25, 16, 12), "#2f7fd0", [0, 5.1, 1.1], Z2, [1, 0.85, 1.3]], [G2.ball(0.9, 12, 9), "#bfe6ff", [0, 4.8, 1.6], Z2, [1, 0.6, 1.2]], ...eye2(-0.75, 5.5, 1.85, 1.1, "#1c2450", "#ffe45c"), ...eye2(0.75, 5.5, 1.85, 1.1, "#1c2450", "#ffe45c"), ...two2((s2) => [brow(s2 * 0.75, 6, 1.9, 0.8, "#143f78", s2), [G2.cone(0.3, 1.5, 4), "#ffe45c", [s2 * 1.25, 5.6, 0.5], [-0.5, 0, -s2 * 1]]]), [G2.cone(0.25, 1.2, 4), "#ffe45c", [0, 6.4, 0.7], [-0.5, 0, 0]]],
+      jaw: p2(0, 4.5, 1.6, [[G2.ball(0.8, 12, 8), "#7fb8e8", [0, -0.05, 0.5], Z2, [0.9, 0.35, 1.1]], ...spin3(7, (a2) => [G2.cone(0.09, 0.35, 4), "#ffffff", [Math.sin(a2) * 0.5, 0.25, 0.6 + Math.cos(a2) * 0.6]])]),
+      tails: [p2(0, 0.7, -1.4, [[G2.ball(0.85, 12, 9), "#256bb8", [0.5, 0, -0.6]], [G2.ball(0.65, 10, 8), "#2f7fd0", [1.3, -0.1, -1.1]], [G2.ball(0.45, 9, 7), "#256bb8", [2, -0.2, -1.1]], [G2.cone(0.35, 1.1, 4), "#ffe45c", [2.7, 0, -1], [0, 0, -1.4]]])]
+    }),
+    turtle: (p2) => ({
+      main: [
+        [G2.ball(2.4, 20, 12), "#4f8f5a", [0, 1.7, -0.3], Z2, [1.05, 0.72, 1.1]],
+        [G2.cyl(2.55, 2.4, 0.4, 20), "#e0c98a", [0, 1.35, -0.3], Z2, [1, 1, 1.05]],
+        ...spin3(7, (a2) => [G2.rock(0.75), "#6faa6a", [Math.sin(a2) * 1.6, 2.45, Math.cos(a2) * 1.65 - 0.3], [0, a2, 0], [1, 0.4, 1]]),
+        [G2.box(2.3, 0.25, 2.1), "#e9dcc0", [0, 3.5, -0.3]],
+        ...[-1, 1].flatMap((x2) => [-1, 1].map((z2) => [G2.cyl(0.17, 0.2, 1.3, 9), "#fff4e2", [x2 * 0.85, 4.2, z2 * 0.75 - 0.3]])),
+        [G2.box(2.5, 0.25, 2.3), "#e9dcc0", [0, 4.95, -0.3]],
+        [G2.cone(1.75, 0.9, 4), "#e8603f", [0, 5.5, -0.3], [0, PI3 / 4, 0]],
+        [G2.ball(0.35, 10, 8), "#7dffd6", [0, 4.1, -0.3]],
+        [G2.cyl(0.55, 0.7, 1.3, 10), "#8fbf7a", [0, 1.9, 2], [0.8, 0, 0]],
+        [G2.ball(0.9, 14, 10), "#9fcf8a", [0, 2.6, 2.6], Z2, [1, 0.9, 1.05]],
+        ...eye2(-0.42, 2.9, 3.25, 0.8),
+        ...eye2(0.42, 2.9, 3.25, 0.8),
+        ...two2((s2) => [[G2.box(0.75, 0.2, 0.2), "#ffffff", [s2 * 0.44, 3.28, 3.35], [0, 0, -s2 * 0.3]], [G2.cone(0.2, 0.9, 6), "#ffffff", [s2 * 0.35, 2.2, 3.4], [PI3, 0, s2 * 0.5]]]),
+        [G2.cone(0.4, 1.5, 7), "#ffffff", [0, 1.75, 3.1], [PI3 + 0.15, 0, 0]]
+      ],
+      legs: legs4(p2, 1.7, 1.1, 1.3, () => [[G2.cyl(0.55, 0.7, 1.1, 9), "#8fbf7a", [0, -0.5, 0]], ...[-0.3, 0, 0.3].map((x2) => [G2.cone(0.12, 0.3, 5), BONE2, [x2, -0.95, 0.6], [D2, 0, 0]])])
+    }),
+    /* ---------- Candy Isle ---------- */
+    ginger: (p2) => ({
+      main: [[G2.cyl(1.3, 1.3, 0.8, 22), "#b5743a", [0, 4.6, 0], [D2, 0, 0]], [G2.cyl(1.35, 1.35, 0.8, 22), "#b5743a", [0, 2.6, 0], [D2, 0, 0], [1, 1, 1.05]], [G2.ring(1.15, 0.09, 26), "#ffffff", [0, 4.6, 0.42]], ...two2((s2) => [[G2.pill(0.6, 1), "#b5743a", [s2 * 0.75, 0.95, 0], Z2, [1, 1, 0.7]], [G2.box(0.9, 0.12, 0.1), "#ffffff", [s2 * 0.75, 0.7, 0.45]], [G2.box(0.9, 0.12, 0.1), "#ffffff", [s2 * 0.75, 0.45, 0.45]], [G2.ball(0.24, 9, 7), INK, [s2 * 0.45, 4.85, 0.45], Z2, [1, 1.2, 0.6]], [G2.ball(0.08, 6, 5), "#ffffff", [s2 * 0.42, 4.95, 0.58]], brow(s2 * 0.48, 5.3, 0.45, 0.6, "#ffffff", s2), [G2.ball(0.2, 8, 6), "#ff8fa3", [s2 * 0.8, 4.4, 0.42], Z2, [1, 0.7, 0.4]]]), ...[3.2, 2.6, 2].map((y2, i2) => [G2.ball(0.24, 9, 7), ["#e0393c", "#5fd08a", "#ffd166"][i2], [0, y2, 0.5]]), ...two2((s2) => [[G2.cone(0.35, 0.7, 4), "#e0393c", [s2 * 0.4, 3.65, 0.5], [0, 0, s2 * D2], [1, 1, 0.5]]])],
+      jaw: p2(0, 4.1, 0.42, [[G2.ball(0.45, 10, 8), "#5a2f14", Z2, Z2, [1.3, 0.55, 0.35]]]),
+      arms: [p2(-1.5, 3.2, 0, [[G2.pill(0.48, 1), "#b5743a", [-0.2, 0, 0.6], [D2, 0, 0]], [G2.ring(0.45, 0.09, 14), "#ffffff", [-0.2, 0, 1.1]]]), p2(1.5, 3.2, 0, [[G2.pill(0.48, 1), "#b5743a", [0.2, 0, 0.6], [D2, 0, 0]], [G2.ring(0.45, 0.09, 14), "#ffffff", [0.2, 0, 1.1]], ...[0, 1, 2, 3, 4, 5].map((i2) => [G2.cyl(0.2, 0.2, 0.42, 10), i2 % 2 ? "#ffffff" : "#e0393c", [0.2, i2 * 0.42 - 0.6, 1.5]]), ...[0, 1, 2, 3].map((i2) => [G2.ball(0.22, 8, 6), i2 % 2 ? "#ffffff" : "#e0393c", [0.2, 1.95 + Math.sin(i2) * 0.35, 1.5 + (1 - Math.cos(i2)) * 0.5]])])]
+    }),
+    cupcake: (p2) => ({
+      main: [
+        [G2.cyl(2, 1.4, 2, 22), "#7fd8e8", [0, 1, 0]],
+        ...spin3(14, (a2) => [G2.box(0.22, 2, 0.12), "#ffffff", [Math.sin(a2) * 1.72, 1, Math.cos(a2) * 1.72], [0.29, a2, 0]].map((v2, i2) => i2 === 3 ? [Math.cos(a2) * 0.29, a2, -Math.sin(a2) * 0.29] : v2)),
+        [G2.ball(2.15, 20, 12), "#ff9fcb", [0, 2.5, 0], Z2, [1, 0.55, 1]],
+        [G2.ball(1.65, 18, 12), "#ffb8da", [0, 3.5, 0], Z2, [1, 0.6, 1]],
+        [G2.ball(1.05, 16, 10), "#ff9fcb", [0, 4.4, 0], Z2, [1, 0.7, 1]],
+        [G2.ball(0.55, 14, 10), "#e0243c", [0, 5.3, 0]],
+        [G2.cyl(0.04, 0.04, 0.8, 5), "#4f8f3f", [0.15, 5.95, 0], [0, 0, -0.35]],
+        ...spin3(16, (a2, i2) => [G2.pill(0.07, 0.25), ["#ffd166", "#5fd08a", "#7a5fe0", "#ffffff"][i2 % 4], [Math.sin(a2 * 3 + i2) * (1.9 - i2 % 3 * 0.4), 3 + i2 % 3 * 0.75, Math.cos(a2 * 3 + i2) * (1.9 - i2 % 3 * 0.4)], [i2, i2 * 2, 0]]),
+        ...eye2(-0.65, 2.75, 1.9, 1.3, "#8f2f6a"),
+        ...eye2(0.65, 2.75, 1.9, 1.3, "#8f2f6a"),
+        ...two2((s2) => [brow(s2 * 0.7, 3.3, 1.9, 0.8, "#c4508f", s2)])
+      ],
+      jaw: p2(0, 1.85, 1.85, [[G2.ball(0.55, 12, 8), "#7a1f3a", Z2, Z2, [1.4, 0.6, 0.45]], ...[-0.45, -0.15, 0.15, 0.45].map((x2) => [G2.cone(0.11, 0.28, 4), "#ffffff", [x2, 0.2, 0.22], [PI3, 0, 0]])]),
+      arms: [p2(-2, 2, 0, [[G2.pill(0.22, 0.8), "#ff9fcb", [-0.15, 0, 0.5], [D2, 0, 0]], [G2.ball(0.5, 10, 8), "#ffffff", [-0.15, 0, 1.2]]]), p2(2, 2, 0, [[G2.pill(0.22, 0.8), "#ff9fcb", [0.15, 0, 0.5], [D2, 0, 0]], [G2.ball(0.5, 10, 8), "#ffffff", [0.15, 0, 1.2]], [G2.cyl(0.42, 0.42, 2.2, 14), "#d9a86a", [0.15, 0.1, 1.6], [0, 0, D2]], ...two2((s2) => [[G2.cyl(0.14, 0.14, 0.6, 8), "#e0393c", [0.15 + s2 * 1.35, 0.1, 1.6], [0, 0, D2]]])])]
+    }),
+    gummy: (p2) => ({
+      main: [[G2.ball(1.8, 20, 14), "#5fc83f", [0, 2.2, 0], Z2, [1, 1.05, 0.9]], [G2.ball(1.25, 14, 10), "#a2ec7a", [0, 2, 0.75], Z2, [1, 1.05, 0.7]], [G2.ball(1.35, 18, 13), "#5fc83f", [0, 4.5, 0.15]], [G2.ball(0.65, 12, 9), "#a2ec7a", [0, 4.2, 1.2], Z2, [1.1, 0.8, 0.8]], [G2.ball(0.22, 8, 6), "#2f6b1f", [0, 4.45, 1.7]], ...eye2(-0.52, 4.9, 1.1, 0.95), ...eye2(0.52, 4.9, 1.1, 0.95), ...two2((s2) => [[G2.ball(0.55, 12, 9), "#5fc83f", [s2 * 1, 5.6, 0]], [G2.ball(0.32, 9, 7), "#a2ec7a", [s2 * 1, 5.6, 0.32]], [G2.ball(0.85, 12, 9), "#4fb030", [s2 * 1, 0.6, 0.3], Z2, [1, 0.8, 1.2]], [G2.ball(0.4, 9, 7), "#a2ec7a", [s2 * 1, 0.6, 1.15], Z2, [1, 0.9, 0.5]], brow(s2 * 0.55, 5.35, 1.15, 0.65, "#2f6b1f", s2)]), ...spin3(6, (a2) => [G2.ball(0.13, 6, 5), "#e4ffd0", [Math.sin(a2) * 1.2, 3 + Math.sin(a2 * 2) * 0.7, Math.cos(a2) * 1.35 - 0.2]])],
+      jaw: p2(0, 3.85, 1.45, [[G2.ball(0.36, 10, 8), "#1f4a14", Z2, Z2, [1.2, 0.6, 0.5]]]),
+      arms: [-1, 1].map((s2) => p2(s2 * 1.6, 3, 0.2, [[G2.pill(0.58, 0.9), "#5fc83f", [s2 * 0.25, -0.2, 0.6], [1.2, 0, 0]], [G2.ball(0.65, 12, 9), "#4fb030", [s2 * 0.3, -0.3, 1.4]], [G2.ball(0.3, 8, 6), "#a2ec7a", [s2 * 0.3, -0.3, 1.95], Z2, [1, 1, 0.5]]]))
+    }),
+    lolly: (p2) => ({
+      main: [
+        [G2.cyl(0.95, 1.5, 2, 16), "#8f4fd0", [0, 2.2, 0]],
+        ...spin3(8, (a2, i2) => [G2.cone(0.42, 1, 4), i2 % 2 ? "#ffd166" : "#ff5fa8", [Math.sin(a2) * 1.4, 1.1, Math.cos(a2) * 1.4], [PI3, a2, 0], [1, 1, 0.4]]),
+        ...spin3(8, (a2, i2) => [G2.cone(0.38, 0.9, 4), i2 % 2 ? "#5fd08a" : "#ffd166", [Math.sin(a2) * 1, 3.05, Math.cos(a2) * 1], [PI3 + Math.cos(a2) * 0.6, 0, Math.sin(a2) * -0.6]]),
+        ...two2((s2) => [[G2.cyl(0.25, 0.3, 1.2, 8), s2 > 0 ? "#ff5fa8" : "#ffd166", [s2 * 0.5, 0.7, 0]], [G2.ball(0.42, 9, 7), "#5fd08a", [s2 * 0.5, 0.25, 0.3], Z2, [1, 0.6, 1.8]], [G2.ball(0.13, 7, 5), GOLD3, [s2 * 0.5, 0.45, 1.05]]]),
+        [G2.ball(1.15, 18, 13), "#fff0f6", [0, 4.1, 0.1]],
+        ...eye2(-0.42, 4.3, 1, 0.95, "#8f4fd0"),
+        ...eye2(0.42, 4.3, 1, 0.95, "#8f4fd0"),
+        [G2.ball(0.22, 9, 7), "#ff3f5f", [0, 4, 1.3]],
+        ...two2((s2) => [[G2.ball(0.25, 8, 6), "#ff9fcb", [s2 * 0.75, 3.85, 0.95], Z2, [1, 0.7, 0.5]], brow(s2 * 0.45, 4.75, 1.05, 0.5, "#8f4fd0", s2), [G2.cone(0.6, 1.9, 8), s2 > 0 ? "#ff5fa8" : "#5fd08a", [s2 * 0.95, 5.2, 0], [0, 0, -s2 * 1.05]], [G2.ball(0.25, 9, 7), GOLD3, [s2 * 1.75, 5.65, 0]]]),
+        [G2.cone(0.6, 1.8, 8), GOLD3, [0, 5.75, -0.1]],
+        [G2.ball(0.25, 9, 7), "#ffffff", [0, 6.7, -0.1]],
+        [G2.ring(1, 0.16, 20), "#8f4fd0", [0, 4.75, 0], [D2, 0, 0]]
+      ],
+      jaw: p2(0, 3.65, 1, [[G2.ball(0.4, 10, 8), "#7a1f4a", Z2, Z2, [1.3, 0.55, 0.5]]]),
+      arms: [-1, 1].map((s2) => p2(s2 * 1.15, 2.95, 0, [[G2.pill(0.24, 0.9), s2 > 0 ? "#ffd166" : "#ff5fa8", [s2 * 0.2, 0, 0.55], [D2, 0, 0]], [G2.ball(0.32, 9, 7), "#ffffff", [s2 * 0.2, 0, 1.25]], [G2.cyl(0.08, 0.08, 2.4, 6), "#ffffff", [s2 * 0.2, 0.4, 1.4]], [G2.cyl(0.95, 0.95, 0.3, 22), s2 > 0 ? "#ff5fa8" : "#5fc8ff", [s2 * 0.2, 2.1, 1.4], [D2, 0, 0]], [G2.ring(0.65, 0.1, 20), "#ffffff", [s2 * 0.2, 2.1, 1.56]], [G2.ring(0.3, 0.1, 14), "#ffffff", [s2 * 0.2, 2.1, 1.56]]]))
+    }),
+    choco: (p2) => ({
+      main: [[G2.box(2.8, 3.6, 1.1), "#6b3a1f", [0, 2.9, 0]], ...[-0.68, 0.68].flatMap((x2) => [1.7, 2.6].map((y2) => [G2.box(1.15, 0.72, 0.3), "#854a28", [x2, y2, 0.55]])), [G2.box(3, 1.1, 1.3), "#e0393c", [0, 1.35, 0]], [G2.box(3.02, 0.2, 1.32), GOLD3, [0, 1.9, 0]], ...two2((s2) => [...eye2(s2 * 0.62, 3.9, 0.6, 1.1, "#c4123c", "#fff0a8"), brow(s2 * 0.65, 4.4, 0.75, 0.85, "#2f170a", s2), [G2.cyl(0.4, 0.45, 0.9, 9), "#4a2512", [s2 * 0.75, 0.45, 0]], [G2.cone(0.13, 0.42, 5), "#ffffff", [s2 * 0.3, 2.98, 0.72], [PI3, 0, 0]], [G2.box(0.12, 4.4, 2), "#2b1220", [s2 * 1.75, 2.7, -0.6], [0, s2 * 0.45, 0]], [G2.cone(0.75, 1.5, 4), "#c4243c", [s2 * 1.35, 5, -0.5], [0, 0, -s2 * 0.3], [1, 1, 0.35]], [G2.cone(0.35, 0.65, 4), "#c4243c", [s2 * 0.38, 2.45, 0.85], [0, 0, s2 * D2], [1, 1, 0.5]]]), [G2.box(3.6, 4.3, 0.12), "#c4243c", [0, 2.7, -1.2]], ...[-0.9, -0.3, 0.3, 0.9].map((x2) => [G2.cone(0.32, 0.6, 4), "#ffd9a0", [x2, 4.9, 0]]), [G2.ball(0.4, 9, 7), "#fff4e2", [0, 5.05, 0], Z2, [2.4, 0.5, 1.1]]],
+      jaw: p2(0, 3.15, 0.6, [[G2.ball(0.55, 10, 8), "#1f0c04", Z2, Z2, [1.3, 0.5, 0.3]]]),
+      arms: [-1, 1].map((s2) => p2(s2 * 1.65, 3.2, 0.1, [[G2.box(0.55, 0.55, 1.3), "#6b3a1f", [s2 * 0.15, 0, 0.6]], [G2.box(0.75, 0.75, 0.75), "#ffffff", [s2 * 0.15, 0, 1.5]], ...[-0.22, 0, 0.22].map((x2) => [G2.cone(0.1, 0.5, 5), "#4a2512", [s2 * 0.15 + x2, 0, 2.1], [D2, 0, 0]])]))
+    }),
+    /* ---------- Sunscorch Isle ---------- */
+    scorp: (p2) => ({
+      main: [[G2.ball(1.6, 18, 12), "#c4762c", [0, 1.4, 0], Z2, [1.15, 0.65, 1.35]], ...[0.9, 0.2, -0.5, -1.2].map((z2, i2) => [G2.ball(1.35 - i2 * 0.1, 14, 9), i2 % 2 ? "#a85f20" : "#d98f3c", [0, 1.75, z2], Z2, [1.1, 0.55, 0.45]]), [G2.ball(0.95, 14, 10), "#d98f3c", [0, 1.7, 1.9], Z2, [1.1, 0.8, 0.9]], ...eye2(-0.45, 2.2, 2.4, 0.9, "#c4123c", "#ffe45c"), ...eye2(0.45, 2.2, 2.4, 0.9, "#c4123c", "#ffe45c"), ...two2((s2) => [brow(s2 * 0.48, 2.6, 2.5, 0.65, "#6b3a14", s2), [G2.cone(0.16, 0.5, 5), BONE2, [s2 * 0.3, 1.2, 2.65], [PI3 - 0.4, 0, 0]]]), [G2.cyl(0.65, 0.6, 0.3, 12), GOLD3, [0, 2.6, 1.6]], ...spin3(5, (a2) => [G2.cone(0.16, 0.5, 4), GOLD3, [Math.sin(a2) * 0.5, 2.95, 1.6 + Math.cos(a2) * 0.5]])],
+      legs: [-1, 1].flatMap((s2) => [0.8, 0, -0.8].map((z2) => p2(s2 * 1.5, 1.3, z2, [[G2.cyl(0.14, 0.18, 1.4, 6), "#a85f20", [s2 * 0.55, 0.25, 0], [0, 0, -s2 * 1.1]], [G2.cone(0.16, 1.7, 6), "#6b3a14", [s2 * 1.25, -0.4, 0], [PI3, 0, -s2 * 0.25]]]))),
+      arms: [-1, 1].map((s2) => p2(s2 * 1.5, 1.6, 1.5, [[G2.cyl(0.25, 0.3, 1.3, 8), "#a85f20", [s2 * 0.35, 0, 0.5], [D2, 0, -s2 * 0.4]], [G2.ball(0.8, 12, 9), "#d98f3c", [s2 * 0.65, 0.1, 1.5], Z2, [0.9, 0.7, 1.15]], [G2.cone(0.32, 1.3, 6), "#6b3a14", [s2 * 0.95, 0.1, 2.6], [D2, 0, s2 * 0.25]], [G2.cone(0.26, 1.1, 6), "#6b3a14", [s2 * 0.35, 0.1, 2.5], [D2, 0, -s2 * 0.25]]])),
+      tails: [p2(0, 1.6, -1.7, [...[[0.3, -0.5, 0.6], [1.2, -0.9, 0.55], [2.2, -0.8, 0.5], [3.05, -0.25, 0.45], [3.5, 0.6, 0.42]].map(([y2, z2, r2], i2) => [G2.ball(r2, 10, 8), i2 % 2 ? "#a85f20" : "#d98f3c", [0, y2, z2]]), [G2.cone(0.35, 1.3, 7), "#c4123c", [0, 3.2, 1.35], [PI3 - 0.7, 0, 0]]])]
+    }),
+    mummy: (p2) => ({
+      main: [
+        [G2.cyl(1.1, 0.95, 2.4, 14), "#e8dcc0", [0, 2.7, 0]],
+        ...[1.7, 2.2, 2.7, 3.2, 3.7].map((y2, i2) => [G2.ring(1.04, 0.13, 20), i2 % 2 ? "#c9b88f" : "#f7eeda", [0, y2, 0], [D2 + (i2 % 2 ? 0.14 : -0.12), i2 % 2 ? 0.1 : -0.1, 0]]),
+        [G2.ball(1, 16, 12), "#e8dcc0", [0, 4.6, 0.1]],
+        ...[4.2, 4.95].map((y2, i2) => [G2.ring(0.95, 0.1, 18), "#c9b88f", [0, y2, 0.1], [D2 + (i2 ? 0.2 : -0.15), 0, 0]]),
+        ...two2((s2) => [[G2.ball(0.28, 9, 7), "#1a1408", [s2 * 0.4, 4.65, 0.95]], [G2.ball(0.15, 8, 6), "#7dffa0", [s2 * 0.4, 4.65, 1.12]], [G2.cyl(0.42, 0.48, 1.5, 9), "#d9caa4", [s2 * 0.55, 0.75, 0]], [G2.ring(0.45, 0.1, 12), "#f7eeda", [s2 * 0.55, 0.9, 0], [D2, 0.2, 0]], [G2.box(0.7, 2, 0.35), "#2f6fc4", [s2 * 0.98, 4, 0.1], [0, 0, s2 * 0.14]], ...[3.4, 3.9, 4.4].map((y2) => [G2.box(0.72, 0.2, 0.4), GOLD3, [s2 * (1.05 - (y2 - 3.4) * 0.12), y2, 0.1], [0, 0, s2 * 0.14]])]),
+        [G2.ball(1.18, 16, 9), "#2f6fc4", [0, 5, -0.1], Z2, [1.05, 0.75, 0.95]],
+        [G2.ring(1.1, 0.14, 20), GOLD3, [0, 5.05, 0], [D2 - 0.15, 0, 0]],
+        [G2.cone(0.2, 0.8, 6), GOLD3, [0, 5.5, 1.05], [0.3, 0, 0]],
+        [G2.ball(0.14, 7, 5), "#e0393c", [0, 5.9, 1.2]],
+        [G2.cyl(1.35, 1.15, 0.25, 18), GOLD3, [0, 3.75, 0]]
+      ],
+      jaw: p2(0, 4.1, 0.95, [[G2.ball(0.35, 9, 7), "#1a1408", Z2, Z2, [1.2, 0.5, 0.5]]]),
+      arms: [-1, 1].map((s2) => p2(s2 * 1.3, 3.4, 0, [[G2.cyl(0.32, 0.36, 1.7, 9), "#e8dcc0", [s2 * 0.1, 0, 0.9], [D2, 0, 0]], ...[0.4, 0.9, 1.4].map((z2) => [G2.ring(0.36, 0.09, 12), "#c9b88f", [s2 * 0.1, 0, z2]]), [G2.ball(0.42, 9, 7), "#d9caa4", [s2 * 0.1, 0, 1.9]], [G2.box(0.3, 1.3, 0.06), "#f7eeda", [s2 * 0.15, -0.7, 1.5], [0.15, 0, 0]]]))
+    }),
+    cactus: (p2) => ({
+      main: [
+        [G2.pill(1.3, 2.4), "#4f9f4a", [0, 2.5, 0]],
+        ...spin3(9, (a2) => [G2.pill(0.16, 2.6), "#3d8038", [Math.sin(a2) * 1.22, 2.5, Math.cos(a2) * 1.22]]),
+        ...spin3(22, (a2, i2) => [G2.cone(0.05, 0.4, 4), "#fff4e2", [Math.sin(i2 * 2.1) * 1.4, 0.9 + i2 % 8 * 0.42, Math.cos(i2 * 2.1) * 1.4], [Math.cos(i2 * 2.1) * D2, 0, -Math.sin(i2 * 2.1) * D2]]),
+        ...eye2(-0.5, 3.6, 1.15, 1),
+        ...eye2(0.5, 3.6, 1.15, 1),
+        ...two2((s2) => [brow(s2 * 0.52, 4.1, 1.2, 0.75, "#2f1f14", s2), [G2.cone(0.28, 1.1, 6), "#2f1f14", [s2 * 0.48, 2.88, 1.35], [0, 0, s2 * 1.35]], [G2.ball(0.62, 10, 8), "#6b4a2c", [s2 * 0.65, 0.3, 0.3], Z2, [0.9, 0.6, 1.4]]]),
+        [G2.ball(0.24, 9, 7), "#ff8fa3", [0, 3.2, 1.45]],
+        [G2.cyl(2.1, 2.1, 0.16, 24), "#8a5a2c", [0, 4.75, 0], [0.04, 0, 0]],
+        [G2.cyl(0.95, 1.15, 1.2, 14), "#8a5a2c", [0, 5.35, 0]],
+        [G2.cyl(1.17, 1.17, 0.25, 14), "#c4312a", [0, 4.98, 0]],
+        [G2.cyl(0.42, 0.42, 0.14, 5), GOLD3, [-0.55, 2.1, 1.3], [D2, 0, 0]],
+        ...spin3(5, (a2) => [G2.cone(0.2, 0.42, 3), GOLD3, [-0.55 + Math.sin(a2) * 0.45, 2.1 + Math.cos(a2) * 0.45, 1.35], [0, 0, -a2], [1, 1, 0.4]]),
+        [G2.ring(1.25, 0.16, 20), "#c4312a", [0, 2.75, 0], [D2, 0, 0]]
+      ],
+      arms: [-1, 1].map((s2) => p2(s2 * 1.35, 2.7, 0, [[G2.pill(0.45, 0.7), "#4f9f4a", [s2 * 0.4, 0, 0.15], [0, 0, D2]], [G2.pill(0.45, 1), "#4f9f4a", [s2 * 0.95, 0.65, 0.3]], ...s2 > 0 ? [[G2.ring(0.9, 0.09, 22), "#e0b06a", [s2 * 1, 1.9, 0.9], [0.5, 0, 0]]] : [[G2.ball(0.35, 9, 7), "#ff6f9f", [s2 * 0.95, 1.6, 0.3]]]]))
+    }),
+    sphinx: (p2) => ({
+      main: [
+        [G2.ball(1.7, 18, 12), "#e0b45c", [0, 1.7, -0.8], Z2, [1, 0.9, 1.5]],
+        [G2.ball(1.3, 14, 10), "#eac878", [0, 2.4, 0.9]],
+        [G2.ball(1.05, 16, 12), "#d9995c", [0, 4, 1.2]],
+        ...eye2(-0.4, 4.15, 2.05, 0.85, "#2f6fc4"),
+        ...eye2(0.4, 4.15, 2.05, 0.85, "#2f6fc4"),
+        ...two2((s2) => [brow(s2 * 0.42, 4.55, 2.1, 0.6, "#2b1a10", s2), [G2.box(0.55, 0.07, 0.07), "#2b1a10", [s2 * 0.75, 4.1, 2.02], [0, 0, 0]], [G2.box(0.75, 2.2, 0.5), "#2f6fc4", [s2 * 1.05, 3.6, 0.85], [0, 0, s2 * 0.2]], ...[2.85, 3.35, 3.85].map((y2) => [G2.box(0.78, 0.2, 0.55), GOLD3, [s2 * (1.2 - (y2 - 2.85) * 0.2), y2, 0.85], [0, 0, s2 * 0.2]]), [G2.ball(0.9, 12, 9), "#e0b45c", [s2 * 1.1, 0.9, -1.8], Z2, [0.8, 1, 1.1]]]),
+        [G2.cone(0.18, 0.5, 5), "#c98448", [0, 3.85, 2.25], [0.4, 0, 0]],
+        [G2.cone(0.2, 0.9, 6), "#2f6fc4", [0, 2.85, 2], [PI3, 0, 0]],
+        [G2.ball(1.25, 16, 9), "#2f6fc4", [0, 4.6, 0.95], Z2, [1, 0.8, 0.95]],
+        [G2.ring(1.12, 0.14, 20), GOLD3, [0, 4.6, 1.05], [D2 - 0.2, 0, 0]],
+        [G2.cone(0.2, 0.8, 6), GOLD3, [0, 5.25, 2]],
+        [G2.cyl(1.35, 1.2, 0.25, 18), GOLD3, [0, 3, 1]]
+      ],
+      jaw: p2(0, 3.5, 2.05, [[G2.ball(0.28, 9, 7), "#6b2a20", Z2, Z2, [1.3, 0.5, 0.5]]]),
+      arms: [-1, 1].map((s2) => p2(s2 * 0.95, 1.4, 1.2, [[G2.cyl(0.42, 0.45, 2, 9), "#e0b45c", [0, -0.6, 0.9], [D2 - 0.1, 0, 0]], [G2.ball(0.6, 10, 8), "#eac878", [0, -0.7, 2.1], Z2, [1, 0.75, 1.1]], [G2.ring(0.48, 0.1, 12), GOLD3, [0, -0.6, 1.3]]])),
+      wings: [-1, 1].map((s2) => p2(s2 * 1.1, 2.7, -0.6, [0, 1, 2, 3].map((i2) => [G2.cone(0.45, 2.8 - i2 * 0.4, 4), i2 % 2 ? GOLD3 : "#2f8fc4", [s2 * 1.2, 0.3 - i2 * 0.25, -0.2 - i2 * 0.35], [0, s2 * i2 * 0.18, -s2 * (D2 - 0.35)], [1, 1, 0.22]]))),
+      tails: [p2(0, 1.7, -2.9, [[G2.cyl(0.13, 0.16, 1.8, 7), "#e0b45c", [0, 0.5, -0.6], [-0.7, 0, 0]], [G2.ball(0.35, 9, 7), "#8a5a2c", [0, 1.2, -1.2]]])]
+    }),
+    genie: (p2) => ({
+      float: 1,
+      main: [
+        [G2.cone(1.1, 3, 14), "#3fa8e8", [0, 1.4, 0], [PI3, 0, 0]],
+        [G2.ball(0.6, 10, 8), "#bfe6ff", [0.35, 0.35, 0.1]],
+        [G2.ball(0.4, 9, 7), "#ffffff", [-0.3, 0.1, 0]],
+        [G2.ball(1.35, 18, 12), "#3fa8e8", [0, 3.2, 0], Z2, [1.1, 0.85, 0.8]],
+        [G2.ring(1.05, 0.2, 20), GOLD3, [0, 2.45, 0], [D2, 0, 0]],
+        [G2.ball(0.95, 16, 12), "#5fbef4", [0, 4.65, 0.15]],
+        ...eye2(-0.36, 4.8, 0.9, 0.8, "#7a2f9e"),
+        ...eye2(0.36, 4.8, 0.9, 0.8, "#7a2f9e"),
+        ...two2((s2) => [brow(s2 * 0.38, 5.15, 0.98, 0.6, INK, s2), [G2.cone(0.13, 0.7, 6), INK, [s2 * 0.38, 4.38, 1.08], [0, 0, s2 * 1.2]], [G2.ring(0.2, 0.05, 12), GOLD3, [s2 * 0.98, 4.35, 0.1]], [G2.cone(0.2, 0.5, 5), "#5fbef4", [s2 * 1, 4.75, 0], [0, 0, -s2 * 1.2]], [G2.cone(0.6, 1.2, 4), "#7a2f9e", [s2 * 0.75, 3.35, 0.35], [0.2, 0, s2 * 0.5], [1, 1, 0.5]]]),
+        [G2.cone(0.22, 0.9, 6), INK, [0, 3.75, 0.95], [PI3 - 0.15, 0, 0]],
+        [G2.ball(1.1, 16, 10), "#ffffff", [0, 5.4, 0.05], Z2, [1.05, 0.65, 1.05]],
+        [G2.ball(0.7, 12, 9), "#f0e0ff", [0, 5.95, 0]],
+        [G2.ball(0.26, 9, 7), "#e0393c", [0, 5.55, 1.15]],
+        [G2.cone(0.2, 1, 5), "#ffd166", [0, 6.4, 0.7], [0.3, 0, 0]]
+      ],
+      jaw: p2(0, 4.2, 1, [[G2.ball(0.3, 9, 7), "#1a2a4a", Z2, Z2, [1.2, 0.5, 0.5]]]),
+      arms: [-1, 1].map((s2) => p2(s2 * 1.45, 3.5, 0, [[G2.ball(0.55, 11, 8), "#3fa8e8", Z2], [G2.pill(0.36, 0.9), "#3fa8e8", [s2 * 0.15, -0.15, 0.65], [1.3, 0, 0]], [G2.cyl(0.42, 0.42, 0.4, 12), GOLD3, [s2 * 0.18, -0.25, 1.15], [D2, 0, 0]], [G2.ball(0.42, 10, 8), "#5fbef4", [s2 * 0.18, -0.25, 1.6]], [G2.rock(0.3), s2 > 0 ? "#ffd166" : "#ff8fe0", [s2 * 0.18, 0.5, 1.7]]]))
+    }),
+    /* ---------- Gearworks Isle ---------- */
+    jack: (p2) => ({
+      main: [
+        [G2.box(3.2, 2, 3.2), "#e0393c", [0, 1, 0]],
+        ...spin3(4, (a2) => [G2.cyl(0.75, 0.75, 0.12, 5), GOLD3, [Math.sin(a2) * 1.62, 1, Math.cos(a2) * 1.62], [Math.cos(a2) * D2, 0, -Math.sin(a2) * D2]]),
+        ...[-1, 1].flatMap((x2) => [-1, 1].map((z2) => [G2.box(0.35, 2.1, 0.35), "#3f8fc4", [x2 * 1.5, 1, z2 * 1.5]])),
+        [G2.box(3.3, 0.2, 3.3), "#3f8fc4", [0, 2.95, -1.7], [1.25, 0, 0]],
+        ...[2.2, 2.5, 2.8, 3.1, 3.4].map((y2, i2) => [G2.ring(0.65, 0.1, 18), "#c2ccd8", [0, y2, 0], [D2 + (i2 % 2 ? 0.12 : -0.12), 0, 0]]),
+        [G2.ball(1, 14, 10), "#5fd08a", [0, 3.9, 0], Z2, [1.1, 0.7, 0.9]],
+        ...spin3(9, (a2, i2) => [G2.cone(0.32, 0.8, 4), i2 % 2 ? "#ffffff" : "#ff8fc4", [Math.sin(a2) * 0.85, 4.3, Math.cos(a2) * 0.85], [Math.cos(a2) * 1.9, 0, -Math.sin(a2) * 1.9]]),
+        [G2.ball(1.1, 18, 13), "#fff4ea", [0, 5.2, 0.1]],
+        ...eye2(-0.42, 5.4, 0.95, 1, "#3f8fc4"),
+        ...eye2(0.42, 5.4, 0.95, 1, "#3f8fc4"),
+        [G2.ball(0.28, 10, 8), "#ff3f3f", [0, 5.1, 1.25]],
+        ...two2((s2) => [[G2.ball(0.25, 8, 6), "#ff9fa8", [s2 * 0.78, 4.95, 0.85], Z2, [1, 0.8, 0.5]], brow(s2 * 0.45, 5.85, 0.95, 0.5, "#3f5fc4", s2), ...[0, 1, 2].map((i2) => [G2.ball(0.36, 9, 7), "#ff8a3c", [s2 * (1.05 + i2 * 0.05), 5.05 + i2 * 0.4, -0.1]])]),
+        [G2.cone(0.65, 1.7, 12), "#7a4fc4", [0.1, 6.85, 0], [0, 0, -0.12]],
+        [G2.ball(0.28, 9, 7), GOLD3, [0.22, 7.7, 0]]
+      ],
+      jaw: p2(0, 4.65, 0.95, [[G2.ball(0.45, 10, 8), "#7a1420", Z2, Z2, [1.3, 0.6, 0.5]], [G2.box(0.7, 0.14, 0.12), "#ffffff", [0, 0.16, 0.2]]]),
+      arms: [-1, 1].map((s2) => p2(s2 * 1.05, 4, 0, [...[0.3, 0.6, 0.9, 1.2].map((z2) => [G2.ring(0.24, 0.07, 12), "#c2ccd8", [s2 * 0.3, 0, z2]]), [G2.ball(0.62, 12, 9), "#ffffff", [s2 * 0.3, 0, 1.8]], [G2.ball(0.25, 8, 6), "#ffffff", [s2 * -0.15, 0.35, 1.7]]]))
+    }),
+    tin: (p2) => ({
+      main: [
+        [G2.cyl(1.05, 1.25, 2.2, 16), "#d8342c", [0, 2.8, 0]],
+        [G2.cyl(1.28, 1.28, 0.3, 16), "#ffffff", [0, 1.85, 0]],
+        [G2.box(0.5, 0.36, 0.2), GOLD3, [0, 1.85, 1.25]],
+        ...two2((s2) => [[G2.box(0.28, 2.4, 0.1), "#ffffff", [s2 * 0.05, 2.8, 1.17], [-0.08, 0, s2 * 0.75]], [G2.cyl(0.42, 0.46, 1.7, 10), "#2a3f7a", [s2 * 0.58, 0.95, 0]], [G2.ball(0.55, 10, 7), INK, [s2 * 0.58, 0.25, 0.2], Z2, [0.9, 0.6, 1.4]], [G2.cyl(0.55, 0.55, 0.2, 12), GOLD3, [s2 * 1.25, 3.85, 0]], ...spin3(6, (a2) => [G2.cone(0.07, 0.35, 4), GOLD3, [s2 * 1.25 + Math.sin(a2) * 0.45, 3.6, Math.cos(a2) * 0.45], [PI3, 0, 0]]), [G2.ball(0.24, 9, 7), "#ff8f7a", [s2 * 0.6, 4.35, 0.72], Z2, [1, 1, 0.5]], [G2.ball(0.15, 8, 6), INK, [s2 * 0.34, 4.7, 0.88]], [G2.cone(0.14, 0.6, 6), INK, [s2 * 0.33, 4.35, 0.95], [0, 0, s2 * 1.3]], brow(s2 * 0.36, 5, 0.88, 0.45, INK, s2)]),
+        [G2.ball(0.95, 16, 12), "#f7cfa8", [0, 4.6, 0]],
+        [G2.ball(0.13, 8, 6), "#ff8f7a", [0, 4.55, 0.98]],
+        [G2.cyl(1.05, 0.98, 1.7, 16), "#1f1c26", [0, 5.9, 0]],
+        [G2.ball(1.05, 14, 8), "#1f1c26", [0, 6.75, 0], Z2, [1, 0.5, 1]],
+        [G2.cyl(1.02, 1.02, 0.2, 16), GOLD3, [0, 5.15, 0]],
+        [G2.cone(0.2, 1.1, 6), "#e0393c", [0.8, 6.6, 0.4], [0, 0, -0.15]],
+        [G2.ball(0.3, 8, 6), GOLD3, [0, 5.9, 1]]
+      ],
+      jaw: p2(0, 4.18, 0.8, [[G2.box(0.6, 0.35, 0.3), "#6b2a20", Z2]]),
+      spin: [p2(0, 2.9, -1.4, [[G2.cyl(0.12, 0.12, 0.8, 8), "#c2ccd8", Z2, [D2, 0, 0]], ...two2((s2) => [[G2.ring(0.5, 0.14, 16), GOLD3, [s2 * 0.6, 0, -0.4]]])])],
+      arms: [p2(-1.4, 3.6, 0, [[G2.pill(0.32, 1), "#d8342c", [-0.1, -0.2, 0.55], [1.25, 0, 0]], [G2.ball(0.36, 9, 7), "#ffffff", [-0.1, -0.35, 1.25]], [G2.cyl(0.95, 0.95, 0.8, 16), "#3f6fc4", [0.1, -0.6, 1.9]], [G2.cyl(0.97, 0.97, 0.12, 16), "#fff4e2", [0.1, -0.2, 1.9]]]), p2(1.4, 3.6, 0, [[G2.pill(0.32, 1), "#d8342c", [0.1, -0.2, 0.55], [1.25, 0, 0]], [G2.ball(0.36, 9, 7), "#ffffff", [0.1, -0.35, 1.25]], [G2.box(0.12, 0.3, 2.8), "#dfe6ee", [0.1, -0.2, 2.8]], [G2.ring(0.35, 0.09, 12), GOLD3, [0.1, -0.3, 1.45]]])]
+    }),
+    train: (p2) => ({
+      main: [
+        [G2.cyl(1.35, 1.35, 3.2, 20), "#2f7a4a", [0, 2.3, 0.4], [D2, 0, 0]],
+        ...[-0.8, 0.4, 1.6].map((z2) => [G2.ring(1.38, 0.1, 22), GOLD3, [0, 2.3, z2]]),
+        [G2.cyl(1.25, 1.25, 0.3, 22), "#c2ccd8", [0, 2.3, 2.1], [D2, 0, 0]],
+        ...eye2(-0.5, 2.7, 2.25, 1.15),
+        ...eye2(0.5, 2.7, 2.25, 1.15),
+        ...two2((s2) => [brow(s2 * 0.52, 3.2, 2.35, 0.7, "#2b2f36", s2), [G2.ball(0.22, 8, 6), "#ff8f7a", [s2 * 0.9, 2.15, 2.15], Z2, [1, 0.7, 0.5]], ...[1.4, 0.2, -1].map((z2) => [G2.cyl(0.75, 0.75, 0.3, 16), "#c4312a", [s2 * 1.3, 0.8, z2], [0, 0, D2]]), ...[1.4, 0.2, -1].map((z2) => [G2.cyl(0.25, 0.25, 0.36, 10), GOLD3, [s2 * 1.32, 0.8, z2], [0, 0, D2]]), [G2.box(0.14, 0.2, 2.9), "#c2ccd8", [s2 * 1.55, 0.8, 0.2]]]),
+        [G2.box(2.2, 0.5, 4.8), "#2b2f36", [0, 1.05, -0.1]],
+        [G2.box(2.7, 2.6, 1.7), "#2f7a4a", [0, 3, -1.9]],
+        [G2.box(3.1, 0.25, 2.1), "#c4312a", [0, 4.4, -1.9]],
+        ...two2((s2) => [[G2.box(0.1, 0.9, 0.9), "#ffe28a", [s2 * 1.36, 3.5, -1.9]]]),
+        [G2.cyl(0.65, 0.4, 1.3, 14), "#2b2f36", [0, 4.2, 1.3]],
+        [G2.ring(0.62, 0.1, 16), GOLD3, [0, 4.85, 1.3], [D2, 0, 0]],
+        [G2.ball(0.45, 10, 8), GOLD3, [0, 3.75, 0.1]],
+        ...[[0, 5.4, 1.2, 0.5], [0.4, 6, 0.8, 0.65], [0, 6.7, 0.3, 0.8]].map(([x2, y2, z2, r2]) => [G2.ball(r2, 9, 7), "#e8eef4", [x2, y2, z2]]),
+        ...[-0.9, -0.45, 0, 0.45, 0.9].map((x2) => [G2.box(0.16, 1, 0.16), "#c4312a", [x2, 0.55, 2.6], [-0.5, 0, 0]]),
+        [G2.box(2.3, 0.22, 0.25), GOLD3, [0, 0.95, 2.45]]
+      ],
+      jaw: p2(0, 1.85, 2.25, [[G2.ball(0.55, 12, 8), "#14181c", Z2, Z2, [1.3, 0.5, 0.35]], ...[-0.4, -0.13, 0.13, 0.4].map((x2) => [G2.box(0.22, 0.2, 0.1), "#ffffff", [x2, 0.16, 0.2]])])
+    }),
+    scrap: (p2) => ({
+      main: [[G2.box(2.6, 2.4, 1.9), "#8a98a8", [0, 3.1, 0]], [G2.box(2.2, 1.1, 0.2), "#5a6676", [0, 3.4, 0.98]], ...[-0.65, 0, 0.65].map((x2, i2) => [G2.cyl(0.28, 0.28, 0.14, 12), ["#e0393c", "#ffd166", "#5fd08a"][i2], [x2, 3.55, 1.1], [D2, 0, 0]]), [G2.box(1.6, 0.3, 0.1), "#ff8a3c", [0, 2.35, 0.98]], ...[-1.1, 1.1].flatMap((x2) => [2.1, 4.1].map((y2) => [G2.ball(0.14, 6, 5), "#c2ccd8", [x2, y2, 0.96]])), [G2.cyl(0.4, 0.4, 0.5, 10), "#5a6676", [0, 4.5, 0]], [G2.box(2, 1.3, 1.5), "#c4762c", [0, 5.3, 0]], ...two2((s2) => [[G2.cyl(0.42, 0.42, 0.25, 16), "#2b2f36", [s2 * 0.5, 5.5, 0.78], [D2, 0, 0]], [G2.cyl(0.3, 0.3, 0.3, 14), s2 > 0 ? "#ff4a3d" : "#ffe45c", [s2 * 0.5, 5.5, 0.8], [D2, 0, 0]], [G2.cyl(0.25, 0.25, 0.3, 10), "#5a6676", [s2 * 1.12, 5.3, 0], [0, 0, D2]], [G2.box(0.95, 1, 3), "#2b2f36", [s2 * 0.95, 0.6, 0]], ...[-1, -0.35, 0.35, 1].map((z2) => [G2.cyl(0.36, 0.36, 1.02, 12), "#8a98a8", [s2 * 0.95, 0.55, z2], [0, 0, D2]])]), [G2.box(1.4, 0.8, 1), "#5a6676", [0, 1.5, 0]], [G2.cyl(0.05, 0.05, 0.9, 5), "#c2ccd8", [0.6, 6.3, 0]], [G2.ball(0.2, 8, 6), "#ff4a3d", [0.6, 6.8, 0]], [G2.box(0.7, 0.5, 0.06), "#e8c04a", [-0.9, 3.9, 1], [0, 0, 0.3]]],
+      jaw: p2(0, 4.85, 0.78, [[G2.box(1.5, 0.35, 0.3), "#2b2f36", Z2], ...[-0.5, -0.17, 0.17, 0.5].map((x2) => [G2.box(0.2, 0.26, 0.1), "#e8eef4", [x2, 0, 0.16]])]),
+      arms: [p2(-1.75, 3.9, 0, [[G2.ball(0.6, 10, 8), "#c4762c", Z2], [G2.cyl(0.28, 0.28, 1.6, 9), "#5a6676", [-0.15, -0.3, 0.8], [1.25, 0, 0]], [G2.cyl(0.55, 0.55, 0.5, 12), "#8a98a8", [-0.15, -0.5, 1.7], [D2, 0, 0]], ...spin3(3, (a2) => [G2.cone(0.24, 1.2, 4), "#c2ccd8", [-0.15 + Math.sin(a2) * 0.5, -0.5 + Math.cos(a2) * 0.5, 2.4], [D2, 0, 0]])]), p2(1.75, 3.9, 0, [[G2.ball(0.6, 10, 8), "#c4762c", Z2], [G2.cyl(0.28, 0.28, 1.6, 9), "#5a6676", [0.15, -0.3, 0.8], [1.25, 0, 0]], [G2.cyl(1, 1, 0.18, 18), "#c2ccd8", [0.15, -0.5, 2.2], [0, 0, D2]], ...spin3(10, (a2) => [G2.cone(0.18, 0.4, 3), "#e8eef4", [0.15, -0.5 + Math.cos(a2) * 1.1, 2.2 + Math.sin(a2) * 1.1], [a2, 0, 0]])])]
+    }),
+    zero: (p2) => ({
+      float: 1.3,
+      main: [[G2.ball(1.75, 24, 18), "#eef3f8", [0, 2.7, 0]], [G2.cyl(1.15, 1.3, 0.35, 24), "#2b3346", [0, 2.7, 1.45], [D2, 0, 0]], [G2.ball(0.95, 18, 13), "#ff3f4f", [0, 2.7, 1.45], Z2, [1, 1, 0.55]], [G2.ball(0.45, 12, 9), "#3a0510", [0, 2.7, 1.85], Z2, [1, 1, 0.5]], [G2.ball(0.16, 7, 5), "#ffffff", [0.35, 3.1, 1.95]], [G2.ball(1.8, 20, 9), "#3f4f6e", [0, 3.05, -0.1], [-0.35, 0, 0], [1.02, 0.85, 1.02]], ...two2((s2) => [[G2.cyl(0.55, 0.55, 0.5, 14), "#3f4f6e", [s2 * 1.75, 2.7, 0], [0, 0, D2]], [G2.cone(0.3, 1.5, 6), "#ffd166", [s2 * 1.1, 4.9, -0.2], [0, 0, -s2 * 0.4]]]), ...spin3(8, (a2) => [G2.ball(0.12, 7, 5), "#7fe0ff", [Math.sin(a2) * 1.25, 2.7 + Math.cos(a2) * 1.25, 1.4]]), [G2.cone(0.6, 1.2, 8), "#3f4f6e", [0, 0.85, 0], [PI3, 0, 0]], [G2.ball(0.3, 9, 7), "#7fe0ff", [0, 0.25, 0]]],
+      spin: [p2(0, 2.7, 0, [[G2.ring(2.6, 0.12, 44), "#7fe0ff", Z2, [D2 + 0.2, 0, 0]], ...spin3(4, (a2) => [G2.box(0.7, 0.4, 0.7), "#3f4f6e", [Math.sin(a2) * 2.6, -Math.cos(a2) * 0.5, Math.cos(a2) * 2.55]]), ...spin3(4, (a2) => [G2.ball(0.2, 8, 6), "#ff3f4f", [Math.sin(a2) * 2.95, -Math.cos(a2) * 0.56, Math.cos(a2) * 2.9]])], "y"), p2(0, 2.7, 0, [[G2.ring(2.1, 0.07, 36), "#ffd166", Z2]], "y")],
+      tails: spin3(3, (a2) => p2(Math.sin(a2) * 0.8, 1.2, Math.cos(a2) * 0.8, [0, 1, 2].map((j2) => [G2.ball(0.2 - j2 * 0.03, 7, 5), j2 % 2 ? "#7fe0ff" : "#3f4f6e", [Math.sin(a2) * 0.15 * j2, -0.3 - j2 * 0.35, Math.cos(a2) * 0.15 * j2]])))
+    }),
+    /* ---------- Dragonspire Isle ---------- */
+    griffin: (p2) => ({
+      main: [[G2.ball(1.55, 18, 12), "#c98f3c", [0, 2.3, -0.6], Z2, [1, 0.95, 1.45]], [G2.ball(1.25, 14, 10), "#ffffff", [0, 2.8, 0.8]], ...spin3(9, (a2) => [G2.cone(0.4, 1.1, 5), "#f4ead2", [Math.sin(a2) * 1.05, 3.4, 0.75 + Math.cos(a2) * 0.9], [PI3 - Math.cos(a2) * 0.5, 0, Math.sin(a2) * -0.5]]), [G2.ball(1, 16, 12), "#ffffff", [0, 4.4, 1.2]], [G2.cone(0.42, 1.2, 6), GOLD3, [0, 4.25, 2.35], [D2 + 0.25, 0, 0]], [G2.cone(0.22, 0.6, 5), "#e0953a", [0, 4, 2.75], [PI3 - 0.3, 0, 0]], ...eye2(-0.5, 4.65, 1.85, 0.9, INK, "#ffe45c"), ...eye2(0.5, 4.65, 1.85, 0.9, INK, "#ffe45c"), ...two2((s2) => [brow(s2 * 0.52, 5.05, 1.95, 0.7, "#8a5a1f", s2), [G2.cone(0.28, 1.1, 5), "#c98f3c", [s2 * 0.6, 5.5, 0.7], [-0.5, 0, -s2 * 0.35]]]), [G2.ring(0.95, 0.15, 20), "#c4312a", [0, 3.6, 0.95], [D2 - 0.3, 0, 0]], [G2.ball(0.28, 9, 7), GOLD3, [0, 3.15, 2]]],
+      legs: legs4(p2, 0.95, 1.7, 1.1, (s2, f2) => [[G2.cyl(0.36, 0.3, 1.5, 8), f2 > 0 ? GOLD3 : "#b07a2c", [0, -0.75, 0]], ...[-0.25, 0, 0.25].map((x2) => [G2.cone(0.13, 0.55, 5), f2 > 0 ? "#3a2a14" : "#f4ead2", [x2, -1.5, 0.35], [D2, 0, 0]])]),
+      wings: [-1, 1].map((s2) => p2(s2 * 1.1, 3.4, -0.3, [0, 1, 2, 3, 4].map((i2) => [G2.cone(0.55, 3.6 - i2 * 0.45, 4), i2 % 2 ? "#f4ead2" : "#c98f3c", [s2 * (1.6 - i2 * 0.12), 0.4 - i2 * 0.2, -0.2 - i2 * 0.42], [0, s2 * i2 * 0.16, -s2 * (D2 - 0.25)], [1, 1, 0.2]]))),
+      tails: [p2(0, 2.4, -2.6, [[G2.cyl(0.12, 0.16, 1.9, 7), "#c98f3c", [0, 0.2, -0.8], [-1.1, 0, 0]], [G2.ball(0.42, 9, 7), "#8a5a1f", [0, 0.7, -1.7]]])]
+    }),
+    hollow: (p2) => ({
+      float: 0.5,
+      main: [[G2.cyl(1.25, 0.8, 2, 14), "#3a3f52", [0, 3, 0]], [G2.ball(1.3, 16, 10), "#4a5068", [0, 3.6, 0], Z2, [1.1, 0.7, 0.85]], [G2.cone(0.6, 1, 4), "#8f5fe0", [0, 3.35, 0.95], [PI3, 0, 0], [1, 1, 0.4]], ...spin3(8, (a2) => [G2.cone(0.5, 1.7, 4), "#2b2f40", [Math.sin(a2) * 0.75, 1.5, Math.cos(a2) * 0.75], [PI3, a2, 0], [1, 1, 0.4]]), [G2.ring(0.9, 0.16, 18), GOLD3, [0, 2.15, 0], [D2, 0, 0]], [G2.cyl(0.85, 0.75, 1.5, 14), "#4a5068", [0, 4.95, 0]], [G2.ball(0.86, 14, 9), "#4a5068", [0, 5.65, 0], Z2, [1, 0.65, 1]], [G2.box(1.25, 0.3, 0.3), "#0a0612", [0, 5.1, 0.7]], [G2.box(0.14, 1.2, 0.2), GOLD3, [0, 4.85, 0.82]], ...two2((s2) => [[G2.ball(0.16, 8, 6), "#b985ff", [s2 * 0.32, 5.1, 0.87]], [G2.ball(0.75, 12, 9), "#4a5068", [s2 * 1.5, 3.95, 0], Z2, [1, 0.8, 1]], [G2.cone(0.25, 1, 5), "#c2ccd8", [s2 * 1.75, 4.7, 0], [0, 0, -s2 * 0.35]], [G2.cone(0.22, 1.3, 6), BONE2, [s2 * 1, 5.9, 0], [0, 0, -s2 * 0.75]]]), ...[0, 1, 2, 3].map((i2) => [G2.cone(0.3, 1.2, 5), "#8f5fe0", [0, 6.4 - i2 * 0.2, -0.1 - i2 * 0.4], [-0.5 - i2 * 0.3, 0, 0]]), [G2.box(2.6, 3.8, 0.12), "#5a2f9e", [0, 2.6, -1.1], [0.14, 0, 0]], ...[-0.9, 0, 0.9].map((x2) => [G2.cone(0.45, 0.9, 3), "#5a2f9e", [x2, 0.5, -1.4], [PI3, 0, 0], [1, 1, 0.15]])],
+      arms: [p2(-1.6, 3.6, 0, [[G2.cyl(0.3, 0.34, 1.3, 9), "#3a3f52", [-0.1, -0.3, 0.6], [1.1, 0, 0]], [G2.cyl(1.25, 1.25, 0.2, 6), "#4a5068", [-0.2, -0.4, 1.5], [D2, 0, 0]], [G2.cyl(0.7, 0.7, 0.26, 6), "#8f5fe0", [-0.2, -0.4, 1.52], [D2, 0, 0]], [G2.cone(0.25, 0.6, 5), GOLD3, [-0.2, -0.4, 1.9], [D2, 0, 0]]]), p2(1.6, 3.6, 0, [[G2.cyl(0.3, 0.34, 1.3, 9), "#3a3f52", [0.1, -0.3, 0.6], [1.1, 0, 0]], [G2.ball(0.4, 9, 7), "#2b2f40", [0.1, -0.5, 1.25]], [G2.box(0.18, 0.6, 3.6), "#b9a0ff", [0.1, -0.4, 3.3]], [G2.cone(0.42, 0.9, 4), "#b9a0ff", [0.1, -0.4, 5.4], [D2, 0, 0], [0.3, 1, 1]], [G2.box(0.3, 1.5, 0.3), GOLD3, [0.1, -0.4, 1.6]]])]
+    }),
+    hydra: (p2) => ({
+      main: [[G2.ball(2, 20, 14), "#2f8f6a", [0, 2, -0.7], Z2, [1.1, 0.9, 1.25]], [G2.ball(1.6, 16, 11), "#c9e89a", [0, 1.75, 0.2], Z2, [1, 0.9, 1]], ...[0.4, -0.5, -1.4, -2.2].map((z2) => [G2.cone(0.35, 1, 4), "#ffb13d", [0, 3.85 - Math.abs(z2 + 0.6) * 0.35, z2], [-0.35, 0, 0]])],
+      legs: legs4(p2, 1.55, 1.3, 1.2, () => [[G2.cyl(0.55, 0.65, 1.3, 9), "#26785a", [0, -0.6, 0]], ...[-0.3, 0, 0.3].map((x2) => [G2.cone(0.13, 0.4, 5), BONE2, [x2, -1.1, 0.65], [D2, 0, 0]])]),
+      tails: [
+        ...[[-1.15, 0.55, -0.45, "#ff5a4d"], [0, 1.25, 0, "#ffe45c"], [1.15, 0.55, 0.45, "#7fd0ff"]].map(([x2, up2, lean, c2]) => p2(x2, 2.9, 0.4, [...[0, 1, 2, 3].map((i2) => [G2.ball(0.62 - i2 * 0.05, 11, 8), i2 % 2 ? "#37a07a" : "#2f8f6a", [lean * i2 * 0.45, i2 * (0.45 + up2 * 0.25), 0.2 + Math.sin(i2 * 0.9) * 0.5]]), [G2.ball(0.78, 14, 10), "#37a07a", [lean * 1.9, 1.7 + up2, 0.9], Z2, [1, 0.8, 1.25]], [G2.ball(0.5, 10, 8), "#c9e89a", [lean * 1.9, 1.45 + up2, 1.35], Z2, [1, 0.6, 1.1]], ...[-1, 1].flatMap((s2) => [[G2.ball(0.24, 9, 7), c2, [lean * 1.9 + s2 * 0.42, 1.98 + up2, 1.35]], [G2.ball(0.11, 7, 5), INK, [lean * 1.9 + s2 * 0.44, 1.98 + up2, 1.54]], [G2.cone(0.17, 0.8, 5), "#ffb13d", [lean * 1.9 + s2 * 0.4, 2.45 + up2, 0.5], [-0.6, 0, -s2 * 0.3]], [G2.cone(0.08, 0.3, 4), "#ffffff", [lean * 1.9 + s2 * 0.25, 1.3 + up2, 1.75], [PI3, 0, 0]]])])),
+        p2(0, 1.6, -2.8, [[G2.cone(0.8, 3, 8), "#2f8f6a", [0, -0.2, -1.2], [-D2, 0, 0]], [G2.cone(0.4, 0.9, 4), "#ffb13d", [0, -0.1, -2.7], [-D2, 0, 0]]])
+      ]
+    }),
+    snap: (p2) => ({
+      main: [[G2.cyl(1.7, 1.2, 1.4, 14), "#c4683c", [0, 0.8, 0]], [G2.cyl(1.9, 1.9, 0.35, 16), "#d97f4f", [0, 1.5, 0]], [G2.cyl(1.55, 1.55, 0.1, 14), "#3a2418", [0, 1.7, 0]], ...[0, 1, 2, 3, 4].map((i2) => [G2.cyl(0.4, 0.46, 0.75, 9), i2 % 2 ? "#5fae45" : "#4f9a3a", [Math.sin(i2 * 0.9) * 0.3, 1.95 + i2 * 0.55, Math.sin(i2 * 0.8) * -0.35]]), ...spin3(10, (a2, i2) => [G2.ball(0.75, 10, 7), i2 % 2 ? "#ff6fb0" : "#ff9fd0", [Math.sin(a2) * 1.45, 4.9 + Math.cos(a2) * 1.45, 0], [0, 0, -a2], [0.55, 1.15, 0.25]]), [G2.ball(1.35, 18, 12), "#d8345f", [0, 5.2, 0.55], [0.25, 0, 0], [1.1, 0.75, 1.1]], [G2.ball(1.1, 14, 9), "#6b0f2a", [0, 4.85, 0.95], Z2, [1, 0.45, 1]], ...spin3(9, (a2, i2) => {
+        const q2 = (i2 - 4) * 0.35;
+        return [G2.cone(0.14, 0.6, 5), "#fff4e2", [Math.sin(q2) * 1.35, 4.75, 0.65 + Math.cos(q2) * 1.25], [PI3, 0, 0]];
+      }), ...eye2(-0.6, 5.95, 1.2, 1, "#2f6b1f", "#fff0a8"), ...eye2(0.6, 5.95, 1.2, 1, "#2f6b1f", "#fff0a8"), ...two2((s2) => [brow(s2 * 0.62, 6.4, 1.2, 0.7, "#8f1f3f", s2)])],
+      jaw: p2(0, 4.25, 0.55, [[G2.ball(1.2, 16, 10), "#d8345f", [0, -0.15, 0.1], Z2, [1.1, 0.45, 1.1]], ...spin3(9, (a2, i2) => {
+        const q2 = (i2 - 4) * 0.35;
+        return [G2.cone(0.13, 0.55, 5), "#fff4e2", [Math.sin(q2) * 1.25, 0.35, 0.1 + Math.cos(q2) * 1.2]];
+      })]),
+      arms: [-1, 1].map((s2) => p2(s2 * 0.4, 2.9, 0, [[G2.cyl(0.15, 0.2, 1.6, 7), "#4f9a3a", [s2 * 0.7, 0, 0.5], [0.7, 0, -s2 * 1]], [G2.ball(0.8, 11, 7), "#5fae45", [s2 * 1.5, 0.3, 1.3], [0.3, 0, 0], [0.7, 0.25, 1.5]], [G2.cone(0.2, 0.7, 5), "#8fd05a", [s2 * 1.5, 0.3, 2.6], [D2, 0, 0]]])),
+      legs: spin3(6, (a2) => p2(Math.sin(a2) * 1.2, 0.6, Math.cos(a2) * 1.2, [[G2.cone(0.25, 1.7, 6), "#4f9a3a", [Math.sin(a2) * 0.7, -0.25, Math.cos(a2) * 0.7], [Math.cos(a2) * 1.8, 0, -Math.sin(a2) * 1.8]]]))
+    }),
+    dusk: (p2) => ({
+      main: [[G2.ball(1.9, 20, 14), "#3a2a5e", [0, 2.4, -0.9], Z2, [1.05, 0.95, 1.45]], [G2.ball(1.5, 16, 11), "#8f6fd0", [0, 2.2, 0.1], Z2, [1, 1, 1.15]], ...[0, 1, 2, 3].map((i2) => [G2.ball(0.85 - i2 * 0.05, 13, 10), i2 % 2 ? "#46336e" : "#3a2a5e", [0, 3.2 + i2 * 0.65, 0.8 + i2 * 0.28]]), [G2.ball(1.05, 16, 12), "#3a2a5e", [0, 5.8, 2], Z2, [1, 0.85, 1.15]], [G2.ball(0.75, 14, 10), "#46336e", [0, 5.6, 2.95], Z2, [1, 0.65, 1.2]], ...eye2(-0.62, 6.15, 2.65, 0.95, "#c4123c", "#ffe45c"), ...eye2(0.62, 6.15, 2.65, 0.95, "#c4123c", "#ffe45c"), ...two2((s2) => [brow(s2 * 0.62, 6.55, 2.75, 0.75, "#1f1538", s2), [G2.cone(0.32, 2, 7), GOLD3, [s2 * 0.65, 6.9, 1.2], [-0.7, 0, -s2 * 0.35]], [G2.cone(0.2, 1, 6), GOLD3, [s2 * 1.05, 6.2, 1.4], [-0.6, 0, -s2 * 1.1]], [G2.ball(0.12, 7, 5), "#ff8a3c", [s2 * 0.3, 5.85, 3.75]], ...[0, 1, 2].map((i2) => [G2.cone(0.1, 0.35, 4), "#ffffff", [s2 * (0.55 - i2 * 0.12), 5.3, 3 + i2 * 0.35], [PI3, 0, 0]])]), ...[0, 1, 2, 3, 4, 5].map((i2) => [G2.cone(0.3, 0.95, 4), "#ff5fc4", [0, i2 < 3 ? 6.1 - i2 * 0.95 : 4.3 - (i2 - 3) * 0.2, i2 < 3 ? 0.6 - i2 * 0.35 : -0.9 - (i2 - 3) * 0.8], [-0.6, 0, 0]]), [G2.ring(0.85, 0.15, 20), GOLD3, [0, 3.7, 1.05], [D2 - 0.35, 0, 0]], [G2.rock(0.35), "#ff5fc4", [0, 3.2, 1.9]]],
+      jaw: p2(0, 5.15, 2.3, [[G2.ball(0.7, 12, 9), "#46336e", [0, -0.1, 0.55], Z2, [0.9, 0.4, 1.25]], [G2.ball(0.4, 9, 7), "#ff8a3c", [0, 0.05, 0.6], Z2, [1, 0.4, 1.4]], ...two2((s2) => [[G2.cone(0.09, 0.32, 4), "#ffffff", [s2 * 0.4, 0.2, 1.1]]])]),
+      legs: legs4(p2, 1.35, 1.7, 1.2, () => [[G2.cyl(0.5, 0.42, 1.5, 9), "#3a2a5e", [0, -0.75, 0]], ...[-0.3, 0, 0.3].map((x2) => [G2.cone(0.14, 0.55, 5), GOLD3, [x2, -1.5, 0.5], [D2, 0, 0]])]),
+      wings: [-1, 1].map((s2) => p2(s2 * 1.2, 3.6, -0.7, [[G2.cyl(0.12, 0.2, 3.6, 7), "#1f1538", [s2 * 1.6, 0.6, 0.2], [0, 0, -s2 * 1.2]], ...[0, 1, 2, 3].map((i2) => [G2.cone(0.75, 3.6 - i2 * 0.55, 3), i2 % 2 ? "#7a5fc4" : "#5f46a8", [s2 * (1.75 - i2 * 0.2), 0.45 - i2 * 0.12, -0.35 - i2 * 0.55], [0, s2 * i2 * 0.15, -s2 * (D2 - 0.3)], [1, 1, 0.14]]), [G2.cone(0.14, 0.6, 5), GOLD3, [s2 * 3.3, 1.4, 0.2]]])),
+      tails: [p2(0, 2.2, -3.2, [[G2.cone(0.95, 3.4, 9), "#3a2a5e", [0, -0.3, -1.3], [-D2, 0, 0]], [G2.cone(0.6, 1.2, 4), "#ff5fc4", [0, -0.25, -3.2], [-D2, 0, 0], [1, 1, 0.35]]])]
+    })
+  };
+  var SKIN = { fish: "bat", urchin: "gloop", gumdrop: "gloop", cookie: "bones", scarab: "crab", wrapped: "bones", drone: "wisp", windup: "crab", drakeling: "imp", armour: "bones" };
+  var FOE2 = {
+    fish: () => ({ main: [[G2.ball(0.55, 13, 9), "#ff8a3c", Z2, Z2, [0.7, 0.9, 1.2]], ...[-0.15, 0.3].map((z2) => [G2.ball(0.52, 12, 8), "#fff4e2", [0, 0, z2], Z2, [0.72, 0.9, 0.18]]), ...eye2(-0.27, 0.15, 0.42, 0.5), ...eye2(0.27, 0.15, 0.42, 0.5), [G2.cone(0.4, 0.6, 4), "#ff6f2c", [0, 0, -0.85], [D2, 0, 0], [0.3, 1, 1]], [G2.cone(0.25, 0.5, 4), "#ff6f2c", [0, 0.55, -0.1], [-0.5, 0, 0], [0.3, 1, 1]]], wings: (s2) => [[G2.cone(0.25, 0.7, 4), "#ffb13d", [s2 * 0.4, 0, 0], [0, 0, -s2 * D2], [1, 1, 0.2]]] }),
+    urchin: () => ({ main: [[G2.ball(0.55, 12, 9), "#5a2f8a", [0, 0.65, 0]], ...spin3(22, (a2, i2) => {
+      const y2 = 1 - (i2 + 0.5) / 11, r2 = Math.sqrt(1 - y2 * y2), q2 = i2 * 2.4;
+      return [G2.cone(0.08, 0.55, 5), i2 % 2 ? "#8f5fd0" : "#b985ff", [Math.sin(q2) * r2 * 0.7, 0.65 + y2 * 0.7, Math.cos(q2) * r2 * 0.7], [Math.acos(y2) * Math.cos(q2), 0, -Math.acos(y2) * Math.sin(q2)]];
+    }), ...eye2(-0.22, 0.75, 0.5, 0.55), ...eye2(0.22, 0.75, 0.5, 0.55)] }),
+    gumdrop: () => ({ main: [[G2.ball(0.72, 14, 10), "#ff6fa8", [0, 0.65, 0], Z2, [1, 1.1, 1]], [G2.cyl(0.74, 0.82, 0.4, 14), "#ff6fa8", [0, 0.25, 0]], ...spin3(14, (a2, i2) => [G2.ball(0.06, 5, 4), "#ffffff", [Math.sin(i2 * 2.4) * 0.66, 0.4 + i2 % 5 * 0.2, Math.cos(i2 * 2.4) * 0.66]]), ...eye2(-0.25, 0.8, 0.58, 0.7), ...eye2(0.25, 0.8, 0.58, 0.7), [G2.box(0.26, 0.06, 0.06), "#7a1f4a", [0, 0.48, 0.74]]] }),
+    cookie: () => ({ main: [[G2.cyl(0.55, 0.55, 0.3, 16), "#c98f4a", [0, 1.6, 0], [D2, 0, 0]], [G2.cyl(0.42, 0.42, 0.3, 14), "#c98f4a", [0, 0.85, 0], [D2, 0, 0], [1, 1, 1.15]], ...two2((s2) => [[G2.pill(0.16, 0.3), "#c98f4a", [s2 * 0.22, 0.25, 0]], [G2.ball(0.11, 7, 5), INK, [s2 * 0.2, 1.7, 0.17]]]), ...[[0.3, 1.9], [-0.35, 1.4], [0.1, 1.3], [0.15, 1], [-0.15, 0.7]].map(([x2, y2]) => [G2.ball(0.08, 6, 5), "#5a2f14", [x2, y2, 0.16]]), [G2.box(0.3, 0.06, 0.05), "#5a2f14", [0, 1.48, 0.17]]], arm: [[G2.pill(0.13, 0.4), "#c98f4a", [0, -0.15, 0.25], [1.2, 0, 0]], ...[0, 1, 2, 3].map((i2) => [G2.cyl(0.07, 0.07, 0.3, 7), i2 % 2 ? "#ffffff" : "#e0393c", [0, -0.25, 0.65 + i2 * 0.3], [D2, 0, 0]])] }),
+    scarab: () => ({ main: [[G2.ball(0.75, 14, 10), "#1f8f8a", [0, 0.6, -0.1], Z2, [1.05, 0.7, 1.15]], [G2.box(0.06, 0.1, 1.5), GOLD3, [0, 1.12, -0.15]], [G2.ball(0.42, 11, 8), "#166a68", [0, 0.6, 0.75]], ...eye2(-0.2, 0.78, 1, 0.5, "#c4123c", "#ffe45c"), ...eye2(0.2, 0.78, 1, 0.5, "#c4123c", "#ffe45c"), [G2.cone(0.13, 0.6, 5), GOLD3, [0, 0.75, 1.3], [1, 0, 0]], ...two2((s2) => [-0.45, 0, 0.45].map((z2) => [G2.cone(0.08, 0.7, 5), "#0f4a50", [s2 * 0.95, 0.3, z2], [0, 0, PI3 + s2 * 0.7]]))] }),
+    wrapped: () => ({ main: [[G2.ball(0.4, 13, 10), "#e8dcc0", [0, 1.65, 0]], [G2.cyl(0.32, 0.36, 0.9, 11), "#e8dcc0", [0, 0.95, 0]], ...[0.65, 0.85, 1.05, 1.25].map((y2, i2) => [G2.ring(0.35, 0.05, 14), "#bfae84", [0, y2, 0], [D2 + (i2 % 2 ? 0.18 : -0.18), 0, 0]]), [G2.ring(0.39, 0.06, 14), "#bfae84", [0, 1.8, 0], [D2 + 0.2, 0, 0]], ...two2((s2) => [[G2.ball(0.1, 7, 5), "#1a1408", [s2 * 0.16, 1.66, 0.33]], [G2.ball(0.055, 6, 5), "#7dffa0", [s2 * 0.16, 1.66, 0.42]], [G2.cyl(0.14, 0.15, 0.55, 8), "#d9caa4", [s2 * 0.18, 0.28, 0]]])], arm: [[G2.cyl(0.1, 0.12, 0.7, 7), "#e8dcc0", [0, -0.1, 0.35], [D2, 0, 0]], [G2.box(0.08, 0.05, 0.9), GOLD3, [0, -0.1, 1.1]], [G2.ring(0.2, 0.05, 10, PI3), GOLD3, [0, -0.1, 1.55], [D2, 0, 0]]] }),
+    drone: () => ({ main: [[G2.ball(0.45, 14, 10), "#dfe6ee", Z2], [G2.ball(0.25, 11, 8), "#ff3f4f", [0, 0, 0.3]], [G2.ball(0.11, 7, 5), "#3a0510", [0, 0, 0.5]], [G2.ring(0.6, 0.06, 20), GOLD3, Z2, [D2, 0, 0]], ...spin3(4, (a2) => [G2.cyl(0.24, 0.24, 0.05, 12), "#5a6676", [Math.sin(a2 + 0.78) * 0.72, 0.25, Math.cos(a2 + 0.78) * 0.72]]), [G2.cone(0.12, 0.4, 5), "#5a6676", [0, -0.55, 0], [PI3, 0, 0]]] }),
+    windup: () => ({ main: [[G2.ball(0.75, 14, 9), "#e0393c", [0, 0.5, 0], Z2, [1, 0.75, 1.15]], [G2.ball(0.35, 10, 8), "#2b2f36", [0, 0.5, 0.8]], ...eye2(-0.17, 0.68, 1, 0.5), ...eye2(0.17, 0.68, 1, 0.5), ...[[-0.35, 0.95, 0.2], [0.35, 0.95, 0.2], [-0.4, 0.88, -0.4], [0.4, 0.88, -0.4]].map((q2) => [G2.ball(0.15, 7, 5), "#2b2f36", q2]), [G2.cyl(0.06, 0.06, 0.5, 6), "#c2ccd8", [0, 1.2, -0.1]], ...two2((s2) => [[G2.ring(0.2, 0.06, 12), GOLD3, [s2 * 0.22, 1.5, -0.1]], [G2.cyl(0.25, 0.25, 0.15, 12), "#5a6676", [s2 * 0.75, 0.25, 0.35], [0, 0, D2]], [G2.cyl(0.25, 0.25, 0.15, 12), "#5a6676", [s2 * 0.75, 0.25, -0.4], [0, 0, D2]]])] }),
+    drakeling: () => ({ main: [[G2.ball(0.52, 13, 10), "#7a5fc4", [0, 0.65, 0]], [G2.ball(0.36, 10, 8), "#c9b0ff", [0, 0.55, 0.25], Z2, [1, 1, 0.75]], [G2.ball(0.4, 12, 9), "#7a5fc4", [0, 1.25, 0.25]], [G2.ball(0.24, 9, 7), "#c9b0ff", [0, 1.15, 0.58], Z2, [1, 0.7, 1]], ...eye2(-0.2, 1.42, 0.5, 0.5, INK, "#fff0a8"), ...eye2(0.2, 1.42, 0.5, 0.5, INK, "#fff0a8"), ...two2((s2) => [[G2.cone(0.08, 0.4, 5), GOLD3, [s2 * 0.2, 1.7, 0.1], [-0.4, 0, -s2 * 0.3]], [G2.cone(0.35, 0.9, 3), "#ff5fc4", [s2 * 0.7, 1, -0.25], [0, 0, -s2 * 1.1], [1, 1, 0.15]], [G2.ball(0.17, 8, 6), "#5f46a8", [s2 * 0.27, 0.13, 0.12], Z2, [1, 0.7, 1.4]]]), [G2.cone(0.2, 0.9, 6), "#7a5fc4", [0, 0.4, -0.75], [-1.8, 0, 0]]] }),
+    armour: () => ({ main: [[G2.cyl(0.4, 0.28, 0.75, 11), "#4a5068", [0, 1, 0]], [G2.cyl(0.33, 0.3, 0.5, 11), "#5f6680", [0, 1.7, 0]], [G2.ball(0.33, 11, 7), "#5f6680", [0, 1.95, 0], Z2, [1, 0.6, 1]], [G2.box(0.48, 0.12, 0.12), "#0a0612", [0, 1.75, 0.28]], ...two2((s2) => [[G2.ball(0.06, 6, 5), "#b985ff", [s2 * 0.13, 1.75, 0.35]], [G2.ball(0.22, 9, 7), "#5f6680", [s2 * 0.42, 1.3, 0]], [G2.cyl(0.11, 0.14, 0.6, 7), "#3a3f52", [s2 * 0.18, 0.32, 0]]]), [G2.cone(0.1, 0.55, 5), "#8f5fe0", [0, 2.35, -0.1], [-0.4, 0, 0]]], arm: [[G2.cyl(0.09, 0.1, 0.6, 7), "#4a5068", [0, -0.15, 0.25], [1.1, 0, 0]], [G2.cyl(0.05, 0.05, 1.5, 6), "#6b4a2c", [0, -0.25, 1], [D2, 0, 0]], [G2.cone(0.16, 0.5, 4), "#c2ccd8", [0, -0.25, 1.95], [D2, 0, 0]]] })
+  };
+  var PROP2 = {
+    coral: [[G2.cyl(0.25, 0.4, 1.6, 7), "#ff7f8f", [0, 0.8, 0]], ...spin3(5, (a2, i2) => [G2.cyl(0.13, 0.2, 1.8, 6), i2 % 2 ? "#ff9fa8" : "#ff6f7f", [Math.sin(a2) * 0.6, 1.9, Math.cos(a2) * 0.6], [Math.cos(a2) * 0.6, 0, -Math.sin(a2) * 0.6]]), ...spin3(5, (a2) => [G2.ball(0.24, 7, 5), "#ffd1c4", [Math.sin(a2) * 1.05, 2.7, Math.cos(a2) * 1.05]])],
+    shellrock: [[G2.rock(0.9), "#8fd0d8", [0, 0.35, 0], Z2, [1, 0.7, 1]], [G2.cone(0.4, 1.1, 7), "#ffd9a8", [0.55, 0.45, 0.4], [0.9, 0, 0.5]], [G2.ball(0.25, 8, 6), "#fff4ff", [-0.5, 0.85, 0.3]]],
+    lollytree: [[G2.cyl(0.13, 0.13, 3.8, 7), "#ffffff", [0, 1.9, 0]], [G2.cyl(1.3, 1.3, 0.35, 20), "#ff6fb0", [0, 4.6, 0], [D2, 0, 0]], ...[1, 0.6, 0.25].map((r2) => [G2.ring(r2, 0.1, 18), "#ffffff", [0, 4.6, 0.2]]), ...[1, 0.6, 0.25].map((r2) => [G2.ring(r2, 0.1, 18), "#ffffff", [0, 4.6, -0.2]])],
+    cane: [...[0, 1, 2, 3, 4, 5].map((i2) => [G2.cyl(0.24, 0.24, 0.5, 9), i2 % 2 ? "#ffffff" : "#e0393c", [0, 0.25 + i2 * 0.5, 0]]), ...[0, 1, 2, 3, 4, 5].map((i2) => [G2.ball(0.28, 8, 6), i2 % 2 ? "#ffffff" : "#e0393c", [0.6 - Math.cos(i2 * 0.55) * 0.6, 3 + Math.sin(i2 * 0.55) * 0.6, 0]])],
+    gum: [[G2.ball(0.55, 11, 8), "#7fe0a8", [0, 0.4, 0], Z2, [1, 1.1, 1]], [G2.ball(0.42, 10, 7), "#ffd166", [0.75, 0.3, 0.2], Z2, [1, 1.1, 1]], [G2.ball(0.36, 10, 7), "#b985ff", [-0.3, 0.25, 0.7], Z2, [1, 1.1, 1]]],
+    spiny: [[G2.pill(0.42, 2.2), "#5fa34a", [0, 1.5, 0]], ...two2((s2) => [[G2.pill(0.25, 0.5), "#5fa34a", [s2 * 0.65, 1.5 + s2 * 0.3, 0], [0, 0, D2]], [G2.pill(0.25, 0.8), "#5fa34a", [s2 * 0.95, 2 + s2 * 0.3, 0]]]), [G2.ball(0.25, 8, 6), "#ff6f9f", [0, 3.1, 0]]],
+    ruin: [[G2.cyl(0.55, 0.65, 2.2, 10), "#e0bd84", [0, 1.1, 0]], [G2.box(1.5, 0.35, 1.5), "#c99f60", [0, 0.15, 0]], [G2.box(1.3, 0.3, 1.3), "#c99f60", [0.1, 2.3, 0], [0, 0.3, 0.12]]],
+    cog: [[G2.cyl(1.3, 1.3, 0.4, 18), "#c9a052", [0, 1.1, 0], [D2, 0, 0.1]], ...spin3(9, (a2) => [G2.box(0.45, 0.45, 0.4), "#c9a052", [Math.sin(a2) * 1.42, 1.1 + Math.cos(a2) * 1.42, 0], [0, 0, -a2]]), [G2.cyl(0.4, 0.4, 0.5, 12), "#6b5a48", [0, 1.1, 0], [D2, 0, 0]]],
+    pipe: [[G2.cyl(0.45, 0.45, 2.8, 12), "#8a9aa8", [0, 1.4, 0]], [G2.cyl(0.6, 0.6, 0.35, 12), "#5a6676", [0, 2.8, 0]], [G2.cyl(0.58, 0.58, 0.25, 12), "#5a6676", [0, 1, 0]], [G2.ring(0.4, 0.08, 14), "#e0393c", [0, 1.7, 0.6]]],
+    claw: [[G2.cone(0.75, 4.4, 6), "#3a3648", [0, 2, 0], [0.18, 0, 0.15]], [G2.cone(0.5, 2.6, 6), "#4a4560", [0.9, 1.1, 0.2], [0, 0, -0.35]], [G2.cone(0.4, 1.8, 6), "#2b2836", [-0.7, 0.8, 0.4], [0.3, 0, 0.4]]],
+    fang: [[G2.rock(0.8), "#4a4560", [0, 0.35, 0], Z2, [1, 0.8, 1]], [G2.cone(0.22, 1.1, 5), "#b985ff", [0.3, 0.9, 0.2], [0, 0, -0.25]], [G2.cone(0.17, 0.8, 5), "#ff8fe0", [-0.3, 0.7, 0.3], [0.2, 0, 0.35]]]
+  };
+  var LANDMARK = {
+    // one big thing in the middle of each outer island: [how wide it is for bumping into, its parts]
+    coral: [8, [[G2.ball(9, 20, 12), "#ff9fb0", [0, 0.5, 0], Z2, [1, 0.35, 0.9]], ...spin3(11, (a2, i2) => {
+      const q2 = (i2 - 5) * 0.27;
+      return [G2.cone(1.6, 11, 6), i2 % 2 ? "#ffb8c4" : "#ff8f9f", [Math.sin(q2) * 6, 4 + Math.cos(q2) * 4.5, -4], [-0.35, 0, -q2], [1, 1, 0.5]];
+    }), [G2.ball(2.6, 20, 14), "#fff4ff", [0, 5, 1.5]], ...two2((s2) => [[G2.cyl(0.6, 1, 6, 7), "#ff7f8f", [s2 * 9, 2, 3], [0, 0, -s2 * 0.2]], [G2.ball(1, 9, 7), "#ffd1c4", [s2 * 9.7, 5.4, 3]]])]],
+    candy: [9, [[G2.cyl(9, 9, 5, 28), "#fff0d9", [0, 2, 0]], [G2.cyl(9.3, 9.3, 1.2, 28), "#ff8fc4", [0, 4.6, 0]], ...spin3(16, (a2) => [G2.ball(1, 9, 7), "#ff8fc4", [Math.sin(a2) * 9, 3.7, Math.cos(a2) * 9], Z2, [1, 1.3, 0.7]]), [G2.cyl(6, 6, 4.5, 24), "#c2f0dc", [0, 7.2, 0]], [G2.cyl(6.3, 6.3, 1, 24), "#ffffff", [0, 9.4, 0]], ...spin3(11, (a2) => [G2.ball(0.9, 9, 7), "#ffffff", [Math.sin(a2) * 6, 8.7, Math.cos(a2) * 6], Z2, [1, 1.3, 0.7]]), [G2.cyl(3.2, 3.2, 3.5, 20), "#ffc2e0", [0, 11.4, 0]], [G2.cyl(3.5, 3.5, 0.8, 20), "#8a4a2c", [0, 13, 0]], ...spin3(5, (a2, i2) => [G2.cyl(0.25, 0.25, 2.4, 8), i2 % 2 ? "#7fe0ee" : "#ffd166", [Math.sin(a2) * 2.2, 14.5, Math.cos(a2) * 2.2]]), ...spin3(5, (a2) => [G2.cone(0.35, 1, 6), "#ff8a3c", [Math.sin(a2) * 2.2, 16.2, Math.cos(a2) * 2.2]]), [G2.ball(1.3, 14, 10), "#e0243c", [0, 14.3, 0]]]],
+    sand: [13, [...[0, 1, 2, 3, 4, 5, 6].map((i2) => [G2.box(28 - i2 * 4, 3, 28 - i2 * 4), i2 % 2 ? "#d9a860" : "#e8bd78", [0, 0.5 + i2 * 3, 0]]), [G2.cone(2.6, 3.4, 4), GOLD3, [0, 22.6, 0], [0, PI3 / 4, 0]], ...two2((s2) => [[G2.box(2.2, 11, 2.2), "#c98f4a", [s2 * 9, 4, 16]], [G2.cone(1.7, 2, 4), GOLD3, [s2 * 9, 10.4, 16], [0, PI3 / 4, 0]]])]],
+    gear: [6, [[G2.box(9, 16, 9), "#8a6a4a", [0, 7, 0]], ...[-1, 1].flatMap((x2) => [-1, 1].map((z2) => [G2.box(1.2, 17, 1.2), "#5a4632", [x2 * 4.4, 7.5, z2 * 4.4]])), [G2.box(10.5, 1, 10.5), "#c9a052", [0, 15.5, 0]], [G2.cone(7.4, 6, 4), "#3f6f7a", [0, 19, 0], [0, PI3 / 4, 0]], ...spin3(4, (a2) => [G2.cyl(3.2, 3.2, 0.4, 26), "#fff4e2", [Math.sin(a2) * 4.6, 10.5, Math.cos(a2) * 4.6], [Math.cos(a2) * D2, 0, -Math.sin(a2) * D2]]), ...spin3(4, (a2) => [G2.box(0.35, 2.4, 0.35), INK, [Math.sin(a2) * 4.9, 11.5, Math.cos(a2) * 4.9]]), ...two2((s2) => [[G2.cyl(4, 4, 0.9, 20), "#c9a052", [s2 * 6, 4, 2], [D2, 0, 0]], ...spin3(10, (a2) => [G2.box(1.2, 1.2, 0.9), "#c9a052", [s2 * 6 + Math.sin(a2) * 4.4, 4 + Math.cos(a2) * 4.4, 2], [0, 0, -a2]]), [G2.cyl(1, 1, 1.2, 12), "#5a4632", [s2 * 6, 4, 2], [D2, 0, 0]]])]],
+    spire: [7, [[G2.cyl(3.6, 6, 22, 9), "#3a3648", [0, 10, 0]], [G2.cyl(5, 3.8, 2.4, 9), "#4a4560", [0, 21.8, 0]], ...spin3(8, (a2) => [G2.cone(0.9, 4.5, 5), "#2b2836", [Math.sin(a2) * 4.4, 24.6, Math.cos(a2) * 4.4], [Math.cos(a2) * -0.2, 0, Math.sin(a2) * 0.2]]), [G2.rock(2.6, 0), "#b985ff", [0, 26, 0], Z2, [0.8, 1.5, 0.8]], ...spin3(5, (a2) => [G2.cone(1.4, 9, 5), "#2b2836", [Math.sin(a2) * 6.5, 3, Math.cos(a2) * 6.5], [Math.cos(a2) * -0.3, 0, Math.sin(a2) * 0.3]]), ...spin3(10, (a2, i2) => [G2.box(0.9, 1.6, 0.3), "#d9a2ff", [Math.sin(a2) * 4.75, 6 + i2 * 1.4, Math.cos(a2) * 4.75], [0, a2, 0]])]]
+  };
+  var RIDE = {
+    bee: (c2, light, dark, piv) => ({
+      main: [[G2.ball(0.9, 16, 12), "#ffc83c", [0, 1, 0.1], Z2, [1, 0.95, 1.1]], ...[-0.75, -0.15, 0.45].map((z2) => [G2.ball(0.93, 16, 11), "#3a2a20", [0, 1, z2], Z2, [z2 ? 0.88 : 1.02, z2 ? 0.85 : 0.97, 0.2]]), [G2.ball(0.72, 14, 10), "#ffc83c", [0, 0.9, -0.9]], [G2.ball(0.72, 14, 11), "#ffd95c", [0, 1.35, 1.35]], ...eye2(-0.38, 1.5, 1.85, 0.95), ...eye2(0.38, 1.5, 1.85, 0.95), [G2.cone(0.18, 0.6, 6), "#3a2a20", [0, 0.8, -1.75], [-D2, 0, 0]], ...two2((s2) => [[G2.cyl(0.04, 0.04, 0.7, 5), "#3a2a20", [s2 * 0.28, 2.2, 1.5], [0.3, 0, -s2 * 0.3]], [G2.ball(0.14, 8, 6), c2, [s2 * 0.4, 2.55, 1.6]], [G2.ball(0.14, 8, 6), "#ff9f8a", [s2 * 0.55, 1.15, 1.8], Z2, [1, 0.6, 0.5]], ...[-0.4, 0.1, 0.6].map((z2) => [G2.cyl(0.05, 0.05, 0.5, 5), "#3a2a20", [s2 * 0.45, 0.05, z2]])])],
+      wings: [-1, 1].map((s2) => piv(s2 * 0.6, 1.8, -0.2, [[G2.ball(1, 14, 8), "#e4f8ff", [s2 * 1, 0.1, 0.2], [0, s2 * 0.3, 0], [1.1, 0.06, 0.6]], [G2.ball(0.7, 12, 7), "#c9efff", [s2 * 0.75, 0.05, -0.65], [0, s2 * -0.4, 0], [1.1, 0.06, 0.6]]])),
+      tails: []
+    }),
+    pegasus: (c2, light, dark, piv) => ({
+      main: [[G2.ball(0.85, 16, 12), "#ffffff", [0, 1.05, 0], Z2, [0.9, 0.9, 1.5]], [G2.cyl(0.32, 0.52, 1.5, 10), "#ffffff", [0, 1.95, 1.35], [0.55, 0, 0]], [G2.ball(0.45, 13, 10), "#ffffff", [0, 2.65, 1.75], Z2, [0.9, 1, 1.1]], [G2.ball(0.33, 11, 8), "#f4e4ec", [0, 2.45, 2.25], Z2, [0.9, 0.85, 1.1]], ...eye2(-0.3, 2.78, 1.98, 0.6, "#3f6fc4"), ...eye2(0.3, 2.78, 1.98, 0.6, "#3f6fc4"), ...two2((s2) => [[G2.cone(0.13, 0.4, 5), "#ffffff", [s2 * 0.22, 3.15, 1.55]], [G2.cyl(0.17, 0.15, 1.05, 7), "#f2f2f8", [s2 * 0.42, 0.05, 0.85]], [G2.cyl(0.17, 0.15, 1.05, 7), "#f2f2f8", [s2 * 0.42, 0.05, -0.85]], [G2.cyl(0.2, 0.22, 0.22, 8), GOLD3, [s2 * 0.42, -0.5, 0.85]], [G2.cyl(0.2, 0.22, 0.22, 8), GOLD3, [s2 * 0.42, -0.5, -0.85]]]), ...[0, 1, 2, 3, 4].map((i2) => [G2.ball(0.3, 9, 7), i2 % 2 ? c2 : light, [0, 3 - i2 * 0.32, 1.35 - i2 * 0.2], Z2, [0.6, 1, 0.9]]), [G2.ball(0.2, 8, 6), c2, [0, 3.05, 1.85]]],
+      wings: [-1, 1].map((s2) => piv(s2 * 0.65, 1.5, 0.35, [0, 1, 2, 3].map((i2) => [G2.ball(0.55, 10, 7), i2 % 2 ? light : "#ffffff", [s2 * (0.7 + i2 * 0.55), 0, -0.2 - i2 * 0.16], [0, s2 * 0.25, 0], [1.3, 0.13, 1.4 - i2 * 0.18]]))),
+      tails: [piv(0, 1.35, -1.2, [0, 1, 2, 3].map((i2) => [G2.ball(0.3 - i2 * 0.03, 8, 6), i2 % 2 ? light : c2, [0, -0.1 - i2 * 0.22, -0.2 - i2 * 0.28], Z2, [0.8, 1, 1.2]]))]
+    }),
+    ray: (c2, light, dark, piv) => ({
+      main: [[G2.ball(1.15, 18, 12), "#3f6fc4", [0, 1.4, 0], Z2, [1, 0.38, 1.5]], [G2.ball(1.05, 16, 10), "#dff0ff", [0, 1.28, 0.05], Z2, [0.98, 0.32, 1.45]], ...two2((s2) => [[G2.cone(0.2, 0.9, 6), "#3f6fc4", [s2 * 0.6, 1.4, 1.95], [D2, 0, s2 * 0.25]], ...eye2(s2 * 0.72, 1.62, 1.25, 0.6)]), ...[[-0.5, -0.7], [0.5, -0.7], [-0.6, -0.1], [0.6, -0.1], [0, -1.1]].map(([x2, z2]) => [G2.ball(0.13, 7, 5), "#7fe0ff", [x2, 1.8 - Math.abs(z2) * 0.09, z2], Z2, [1, 0.4, 1]])],
+      wings: [-1, 1].map((s2) => piv(s2 * 0.8, 1.4, 0, [[G2.cone(1.35, 2.6, 4), "#3f6fc4", [s2 * 1.2, 0, -0.1], [0, 0, -s2 * D2], [0.12, 1, 1]], [G2.cone(1.1, 2.2, 4), c2, [s2 * 1.1, 0.09, -0.1], [0, 0, -s2 * D2], [0.08, 1, 1]]])),
+      tails: [piv(0, 1.35, -1.6, [[G2.cone(0.16, 3, 6), "#2c4f94", [0, 0, -1.4], [-D2, 0, 0]], [G2.ball(0.18, 8, 6), "#7fe0ff", [0, 0, -2.9]]])]
+    }),
+    griffin: (c2, light, dark, piv) => ({
+      main: [[G2.ball(0.9, 16, 12), "#d9a24a", [0, 1.05, -0.1], Z2, [0.95, 0.9, 1.5]], [G2.ball(0.72, 13, 10), "#ffffff", [0, 1.45, 1.05]], [G2.ball(0.6, 14, 10), "#ffffff", [0, 2.2, 1.5]], [G2.cone(0.24, 0.7, 6), GOLD3, [0, 2.1, 2.2], [D2 + 0.25, 0, 0]], [G2.cone(0.12, 0.35, 5), "#e0953a", [0, 1.95, 2.45], [PI3 - 0.3, 0, 0]], ...eye2(-0.32, 2.35, 1.9, 0.6, INK, "#ffe45c"), ...eye2(0.32, 2.35, 1.9, 0.6, INK, "#ffe45c"), ...two2((s2) => [[G2.cone(0.15, 0.6, 5), "#d9a24a", [s2 * 0.35, 2.85, 1.25], [-0.5, 0, -s2 * 0.3]], [G2.cyl(0.18, 0.16, 0.8, 7), GOLD3, [s2 * 0.45, 0.15, 0.85]], [G2.cyl(0.22, 0.2, 0.8, 7), "#b8843a", [s2 * 0.45, 0.15, -0.9]], [G2.ball(0.24, 8, 6), "#b8843a", [s2 * 0.45, -0.22, -0.78], Z2, [1, 0.6, 1.3]]]), [G2.ring(0.6, 0.1, 18), c2, [0, 1.8, 1.25], [D2 - 0.4, 0, 0]]],
+      wings: [-1, 1].map((s2) => piv(s2 * 0.7, 1.55, 0.2, [0, 1, 2, 3, 4].map((i2) => [G2.cone(0.38, 2.7 - i2 * 0.35, 4), i2 % 2 ? "#fff0d0" : "#b8843a", [s2 * (1.3 - i2 * 0.12), 0, 0.1 - i2 * 0.32], [0, s2 * i2 * 0.14, -s2 * D2], [0.25, 1, 1]]))),
+      tails: [piv(0, 1.2, -1.4, [[G2.cyl(0.08, 0.1, 1.5, 6), "#d9a24a", [0, 0.15, -0.65], [-1.2, 0, 0]], [G2.ball(0.27, 9, 7), c2, [0, 0.42, -1.4]]])]
+    }),
+    phoenix: (c2, light, dark, piv) => ({
+      main: [[G2.ball(0.88, 16, 12), "#ff5a2c", [0, 1.05, 0], [0.2, 0, 0], [0.95, 0.9, 1.4]], [G2.ball(0.66, 13, 10), "#ffc04a", [0, 0.9, 0.5], Z2, [0.95, 0.9, 1]], [G2.cyl(0.3, 0.45, 1, 9), "#ff5a2c", [0, 1.7, 1.15], [0.5, 0, 0]], [G2.ball(0.52, 14, 10), "#ff7a3c", [0, 2.25, 1.45]], [G2.cone(0.18, 0.6, 5), GOLD3, [0, 2.15, 2.05], [D2 + 0.2, 0, 0]], ...eye2(-0.3, 2.4, 1.78, 0.58, INK, "#fff0a8"), ...eye2(0.3, 2.4, 1.78, 0.58, INK, "#fff0a8"), ...[-0.2, 0, 0.2].map((x2) => [G2.cone(0.12, 0.8, 5), x2 ? "#ffb13d" : "#ffe45c", [x2, 2.95, 1.2], [-0.5, 0, -x2 * 1.6]])],
+      wings: [-1, 1].map((s2) => piv(s2 * 0.7, 1.35, 0.1, [0, 1, 2, 3, 4].map((i2) => [G2.cone(0.42, 2.9 - i2 * 0.35, 4), ["#ff3f2c", "#ff7a2c", "#ffb13d", "#ff7a2c", "#ffe45c"][i2], [s2 * (1.4 - i2 * 0.12), 0, 0.15 - i2 * 0.34], [0, s2 * i2 * 0.16, -s2 * D2], [0.22, 1, 1]]))),
+      tails: [-0.35, 0, 0.35].map((x2) => piv(x2, 1, -1.1, [[G2.cone(0.28, 2.4, 5), x2 ? "#ff7a2c" : "#ffe45c", [x2 * 1.4, -0.05, -1.1], [-D2, 0, -x2 * 0.7], [1, 1, 0.3]], [G2.ball(0.2, 8, 6), c2, [x2 * 2.8, -0.05, -2.3]]]))
+    }),
+    whale: (c2, light, dark, piv) => ({
+      main: [[G2.ball(1.35, 20, 14), "#5f9fe0", [0, 0.65, 0.2], Z2, [1, 0.88, 1.6]], [G2.ball(1.25, 16, 11), "#eef8ff", [0, 0.4, 0.45], Z2, [0.98, 0.78, 1.5]], ...eye2(-1.05, 0.85, 1.35, 0.75), ...eye2(1.05, 0.85, 1.35, 0.75), ...two2((s2) => [[G2.ball(0.2, 8, 6), "#ff9fb8", [s2 * 1, 0.4, 1.65], Z2, [0.6, 0.6, 1]], ...[[1.3, -0.35, -0.6, 0.55], [1.1, -0.45, 0.4, 0.5], [0.8, -0.5, -1.4, 0.5]].map(([x2, y2, z2, r2]) => [G2.ball(r2, 9, 7), "#ffffff", [s2 * x2, y2, z2]])]), [G2.cyl(0.05, 0.1, 0.5, 6), "#bfe6ff", [0, 2, 1.3]], ...spin3(5, (a2) => [G2.ball(0.13, 7, 5), "#dff4ff", [Math.sin(a2) * 0.3, 2.4, 1.3 + Math.cos(a2) * 0.3]]), ...[-0.5, 0, 0.5].map((x2) => [G2.box(0.06, 0.05, 1.5), "#c2dcf0", [x2, -0.42 - (x2 ? 0 : 0.06), 1.1]])],
+      wings: [-1, 1].map((s2) => piv(s2 * 1.1, 0.5, 0.5, [[G2.ball(0.7, 12, 8), "#4a86c8", [s2 * 0.7, 0, -0.2], [0, s2 * 0.5, 0], [1.3, 0.16, 0.6]]])),
+      tails: [piv(0, 0.8, -1.8, [[G2.cone(0.75, 1.6, 10), "#5f9fe0", [0, 0.05, -0.5], [-D2, 0, 0]], ...two2((s2) => [[G2.ball(0.55, 11, 7), "#4a86c8", [s2 * 0.6, 0.15, -1.4], [0, s2 * 0.6, 0], [1.3, 0.18, 0.7]]]), [G2.ball(0.22, 8, 6), c2, [0, 0.3, -1.15]]])]
+    }),
+    serpent: (c2, light, dark, piv) => ({
+      main: [...[2.1, 1.4, 0.7, 0, -0.7, -1.4].map((z2, i2) => [G2.ball(0.72 - Math.abs(z2) * 0.05, 13, 10), i2 % 2 ? "#2fae7a" : "#3fc48c", [0, 1.12 + Math.max(0, z2 - 0.9) * 0.55, z2], Z2, [0.95, 0.9, 1]]), ...[2.1, 1.4, 0.7, 0, -0.7, -1.4].map((z2) => [G2.ball(0.55, 11, 8), "#fff0c4", [0, 0.92 + Math.max(0, z2 - 0.9) * 0.55, z2 + 0.05], Z2, [0.9, 0.8, 0.95]]), ...[1.7, 1.05, -0.95, -1.5].map((z2) => [G2.cone(0.2, 0.6, 5), c2, [0, 1.95 + Math.max(0, z2 - 0.9) * 0.55, z2], [-0.5, 0, 0]]), [G2.ball(0.68, 15, 11), "#3fc48c", [0, 2.35, 2.75], Z2, [1, 0.85, 1.1]], [G2.ball(0.45, 12, 9), "#fff0c4", [0, 2.18, 3.35], Z2, [1, 0.7, 1.05]], ...eye2(-0.38, 2.65, 3.1, 0.7, "#c4312a", "#fff0a8"), ...eye2(0.38, 2.65, 3.1, 0.7, "#c4312a", "#fff0a8"), ...two2((s2) => [[G2.cone(0.12, 1, 6), GOLD3, [s2 * 0.35, 3.2, 2.35], [-0.6, 0, -s2 * 0.25]], [G2.cone(0.09, 0.5, 5), GOLD3, [s2 * 0.55, 3.3, 2.1], [-0.2, 0, -s2 * 1.1]], [G2.cyl(0.03, 0.05, 1.5, 5), GOLD3, [s2 * 0.75, 2.05, 3.3], [0.3, 0, s2 * 1.1]], ...[0, 1, 2].map((i2) => [G2.ball(0.3 - i2 * 0.04, 8, 6), i2 % 2 ? light : c2, [s2 * 0.6, 2.4 - i2 * 0.2, 2.3 - i2 * 0.25]])])],
+      wings: [-1, 1].map((s2) => piv(s2 * 0.6, 1, 0.9, [[G2.cone(0.35, 1.2, 4), c2, [s2 * 0.55, 0, 0], [0, 0, -s2 * D2], [0.2, 1, 1]], [G2.cone(0.3, 1, 4), light, [s2 * 0.5, 0, -2], [0, 0, -s2 * D2], [0.2, 1, 1]]])),
+      tails: [piv(0, 1.1, -1.9, [...[0, 1, 2, 3, 4].map((i2) => [G2.ball(0.58 - i2 * 0.09, 11, 8), i2 % 2 ? "#2fae7a" : "#3fc48c", [Math.sin(i2 * 0.9) * 0.35, Math.sin(i2 * 0.8) * 0.15, -i2 * 0.62]]), [G2.cone(0.4, 1.2, 4), c2, [0.1, 0, -3.3], [-D2, 0, 0], [1, 1, 0.3]]])]
+    })
+  };
+
+  // js/bosses.js
   var BOSS = {
     slime: (p2) => ({
       main: [
@@ -12181,6 +12736,7 @@ addEventListener('error', e => {
       spin: [p2(0, 2.7, 0, [[G2.ring(3.1, 0.1, 44), "#ff8fe0", Z2, [PI3 / 2 + 0.25, 0, 0]], [G2.ball(0.45, 12, 9), "#7fe0ee", [3.1, 0, 0]], [G2.ball(0.34, 12, 9), "#ffb13d", [-2.2, 0.55, 2.1]], [G2.ball(0.55, 12, 9), "#9be36a", [-1.7, -0.6, -2.5]], [G2.ring(0.8, 0.07, 18), "#fff0b0", [-1.7, -0.6, -2.5], [1.2, 0, 0]]], "y")]
     })
   };
+  Object.assign(BOSS, BOSS2);
   function boss(id2) {
     const mat = new sc({ vertexColors: true });
     const p2 = (x2, y2, z2, parts, axis) => {
@@ -12215,6 +12771,7 @@ addEventListener('error', e => {
     shroom: () => ({ main: [[G2.cyl(0.42, 0.55, 0.9, 12), "#f4e6d0", [0, 0.45, 0]], [G2.ball(0.95, 16, 10), "#7d6fb0", [0, 0.95, 0], Z2, [1, 0.62, 1]], ...spin3(6, (a2) => [G2.ball(0.17, 8, 6), "#ffd9ec", [Math.sin(a2) * 0.68, 1.27, Math.cos(a2) * 0.68]]), [G2.ball(0.22, 8, 6), "#ffd9ec", [0, 1.5, 0], Z2, [1, 0.5, 1]], ...eye2(-0.18, 0.55, 0.42, 0.45), ...eye2(0.18, 0.55, 0.42, 0.45), ...two2((s2) => [[G2.box(0.24, 0.06, 0.08), "#5b4a7a", [s2 * 0.18, 0.76, 0.5], [0, 0, s2 * 0.4]]])] }),
     shark: () => ({ main: [[G2.ball(0.9, 14, 10), "#5f86a8", [0, 0.1, 0], Z2, [0.8, 0.75, 1.9]], [G2.ball(0.7, 12, 9), "#e4f1fa", [0, -0.18, 0.3], Z2, [0.85, 0.6, 1.9]], [G2.cone(0.42, 1, 4), "#4d7092", [0, 1, -0.1], [-0.35, 0, 0], [0.35, 1, 1]], [G2.cone(0.4, 1.1, 4), "#4d7092", [0, 0.4, -1.9], [-1, 0, 0], [0.3, 1, 1]], ...eye2(-0.5, 0.35, 1.05, 0.5), ...eye2(0.5, 0.35, 1.05, 0.5), ...two2((s2) => [[G2.cone(0.3, 0.9, 4), "#4d7092", [s2 * 0.85, -0.1, 0.1], [0, 0, -s2 * 1.9], [1, 1, 0.3]]]), ...[-0.3, -0.1, 0.1, 0.3].map((x2) => [G2.cone(0.08, 0.22, 4), "#ffffff", [x2, -0.05, 1.55 - Math.abs(x2) * 0.4], [PI3, 0, 0]])] })
   };
+  Object.assign(FOE, FOE2);
   function foe(kind) {
     const mat = new sc({ vertexColors: true }), q2 = FOE[kind](), body = group3(mesh(q2.main, mat)), g2 = group3(body);
     g2.userData = { mat, body };
@@ -12243,7 +12800,12 @@ addEventListener('error', e => {
       return g3;
     };
     let main;
-    if (kind === "owl") {
+    if (RIDE[kind]) {
+      const q2 = RIDE[kind](c2, light, dark, piv);
+      main = q2.main;
+      u2.wings = q2.wings;
+      u2.tails = q2.tails;
+    } else if (kind === "owl") {
       main = [[G2.ball(1, 16, 12), c2, [0, 1, 0], [0.5, 0, 0], [1, 0.95, 1.35]], [G2.ball(0.75, 12, 9), light, [0, 0.8, 0.45], Z2, [1, 0.85, 1]], [G2.ball(0.78, 16, 12), c2, [0, 1.65, 1.25]], ...two2((s2) => [[G2.cyl(0.38, 0.38, 0.12, 18), "#fff4e2", [s2 * 0.32, 1.72, 1.88], [PI3 / 2, 0, s2 * 0.2]], [G2.ball(0.21, 10, 8), GOLD3, [s2 * 0.32, 1.72, 1.93]], [G2.ball(0.12, 8, 6), INK, [s2 * 0.32, 1.72, 2.08]], [G2.cone(0.2, 0.6, 5), dark, [s2 * 0.5, 2.35, 1.2], [0.2, 0, -s2 * 0.4]], [G2.cyl(0.09, 0.09, 0.5, 6), "#ffb13d", [s2 * 0.35, 0.1, 0]], [G2.cone(0.2, 0.4, 4), "#ffb13d", [s2 * 0.35, -0.12, 0.15], [PI3 / 2, 0, 0]]]), [G2.cone(0.14, 0.35, 5), "#ffb13d", [0, 1.5, 2.05], [PI3 - 0.4, 0, 0]], ...[-0.3, 0, 0.3].map((x2) => [G2.cone(0.13, 0.3, 4), dark, [x2, 0.85 - Math.abs(x2) * 0.3, 1.2], [PI3, 0, 0]])];
       u2.wings = [-1, 1].map((s2) => piv(s2 * 0.8, 1.3, 0.1, [0, 1, 2, 3].map((i2) => [G2.ball(0.55, 10, 7), i2 % 2 ? dark : c2, [s2 * (0.7 + i2 * 0.55), 0, -0.15 - i2 * 0.13], [0, s2 * 0.2, 0], [1.3, 0.14, 1.5 - i2 * 0.2]])));
       u2.tails = [piv(0, 1, -1.2, [-0.3, 0, 0.3].map((x2) => [G2.ball(0.4, 9, 7), x2 ? c2 : dark, [x2, 0, -0.5], [0, x2, 0], [0.6, 0.15, 1.6]]))];
@@ -12324,6 +12886,11 @@ addEventListener('error', e => {
     starry: () => kitOf([[G2.cyl(0.14, 0.26, 3, 7), "#f4e4ff", [0, 1.5, 0]], [G2.rock(1.35, 1), "#ff9fd8", [0, 3.8, 0]], [G2.rock(0.9, 1), "#ffc2e6", [0.8, 3.2, 0.3]], ...spin3(6, (a2) => [G2.rock(0.16), "#fff0b0", [Math.sin(a2) * 1.4, 3.8 + Math.cos(a2 * 2) * 0.7, Math.cos(a2) * 1.4]])]),
     gem: () => kitOf([[G2.cone(0.5, 2.2, 5), "#7fe0ff", [0, 1, 0], [0, 0, 0.12]], [G2.cone(0.35, 1.4, 5), "#ffd166", [0.55, 0.6, 0.1], [0, 0, -0.45]], [G2.cone(0.3, 1.1, 5), "#ff8fe0", [-0.45, 0.45, 0.2], [0.2, 0, 0.5]]])
   };
+  for (const [k2, parts] of Object.entries(PROP2)) PROP[k2] = () => kitOf(parts);
+  var landmark = (id2) => {
+    const [r2, parts] = LANDMARK[id2];
+    return { r: r2, m: mesh(parts) };
+  };
   var kitOf = (parts) => {
     const m2 = mesh(parts);
     return m2.geometry;
@@ -12344,44 +12911,54 @@ addEventListener('error', e => {
     fire: { a: "#54403f", b: "#4a3636", wall: "#7a4d43", trim: "#c97a4a", pit: "#ff6a2c", light: "#ffa03c", spike: "#ff8a3c" },
     gloom: { a: "#5a5272", b: "#4d4664", wall: "#5e4f7e", trim: "#9b7fc4", pit: "#4a2f7a", light: "#c79bff", spike: "#d9a2ff" },
     ice: { a: "#a9cde4", b: "#93bcd8", wall: "#6f9cc4", trim: "#e4f6ff", pit: "#2f6fa8", light: "#bff0ff", spike: "#dff6ff" },
-    star: { a: "#50469a", b: "#443a88", wall: "#6d5cc4", trim: "#ffd166", pit: "#120a30", light: "#ff9fe4", spike: "#ffe28a" }
+    star: { a: "#50469a", b: "#443a88", wall: "#6d5cc4", trim: "#ffd166", pit: "#120a30", light: "#ff9fe4", spike: "#ffe28a" },
+    sea: { a: "#3f7f94", b: "#367286", wall: "#2f6a86", trim: "#ff9fa8", pit: "#0f3a5c", light: "#7ff0e0", spike: "#ffb8c4" },
+    candy: { a: "#f7c4dc", b: "#c9ecdc", wall: "#a8603a", trim: "#fff4e2", pit: "#ff8fc4", light: "#ffe45c", spike: "#ff5f8f" },
+    sand: { a: "#d9b070", b: "#c99f60", wall: "#b07a42", trim: "#ffd166", pit: "#5a3414", light: "#7dffc4", spike: "#f4e4bc" },
+    gear: { a: "#7a8490", b: "#6d7682", wall: "#7a5a3e", trim: "#c9a052", pit: "#2a3038", light: "#ffb34a", spike: "#e8eef4" },
+    spire: { a: "#494560", b: "#3f3b54", wall: "#38344c", trim: "#a87fe8", pit: "#5a1f6a", light: "#d9a2ff", spike: "#ff8fe0" }
   };
   var DECOR = {
     under: [() => [[G3.cyl(0.6, 0.6, 1.3, 12), "#9a6b42", [0, 0.65, 0]], [G3.ring(0.62, 0.06, 14), "#5a5a68", [0, 0.35, 0], [PI4 / 2, 0, 0]], [G3.ring(0.62, 0.06, 14), "#5a5a68", [0, 0.95, 0], [PI4 / 2, 0, 0]]], () => [[G3.cyl(0.14, 0.22, 0.7, 7), "#efe2d4", [0, 0.35, 0]], [G3.ball(0.6, 10, 7), "#4fc4b0", [0, 0.8, 0], [0, 0, 0], [1, 0.5, 1]]]],
     fire: [() => [[G3.rock(0.9), "#3a2c30", [0, 0.4, 0]], [G3.rock(0.42), "#ff7a2c", [0.35, 0.8, 0.3]]], () => [[G3.cone(0.7, 2.2, 6), "#4a383c", [0, 1.1, 0]], [G3.cone(0.2, 0.6, 5), "#ffb13d", [0, 2.2, 0]]]],
     gloom: [() => [[G3.box(1.2, 1.7, 0.35), "#8f86a8", [0, 0.85, 0], [-0.08, 0, 0.06]], [G3.cyl(0.6, 0.6, 0.35, 14), "#8f86a8", [-0.05, 1.7, -0.06], [PI4 / 2 - 0.08, 0, 0]]], () => [[G3.cyl(0.1, 0.14, 1.6, 7), "#6b5a3a", [0, 0.8, 0]], [G3.ball(0.5, 12, 9), "#ff9a3c", [0, 1.9, 0], [0, 0, 0], [1.1, 0.85, 1]], [G3.cone(0.1, 0.2, 3), "#3a1a08", [-0.18, 1.95, 0.45], [PI4 / 2, 0, 0]], [G3.cone(0.1, 0.2, 3), "#3a1a08", [0.18, 1.95, 0.45], [PI4 / 2, 0, 0]]]],
     ice: [() => [[G3.cone(0.6, 2.8, 5), "#c9efff", [0, 1.3, 0]], [G3.cone(0.35, 1.5, 5), "#8fd4f7", [0.6, 0.7, 0], [0, 0, -0.35]]], () => [[G3.ball(0.8, 12, 9), "#ffffff", [0, 0.6, 0]], [G3.ball(0.55, 12, 9), "#ffffff", [0, 1.55, 0]], [G3.cone(0.1, 0.5, 6), "#ff8a3c", [0, 1.55, 0.7], [PI4 / 2, 0, 0]], [G3.ball(0.07, 6, 5), "#1d1826", [-0.18, 1.7, 0.48]], [G3.ball(0.07, 6, 5), "#1d1826", [0.18, 1.7, 0.48]]]],
-    star: [() => [[G3.cyl(0.5, 0.7, 0.8, 8), "#8f7fe0", [0, 0.4, 0]], [G3.rock(0.55), "#ffd166", [0, 1.5, 0]]], () => [[G3.cone(0.45, 2.1, 5), "#ff8fe0", [0, 1, 0], [0, 0, 0.1]], [G3.cone(0.3, 1.3, 5), "#7fe0ff", [0.5, 0.6, 0.1], [0, 0, -0.4]]]]
+    star: [() => [[G3.cyl(0.5, 0.7, 0.8, 8), "#8f7fe0", [0, 0.4, 0]], [G3.rock(0.55), "#ffd166", [0, 1.5, 0]]], () => [[G3.cone(0.45, 2.1, 5), "#ff8fe0", [0, 1, 0], [0, 0, 0.1]], [G3.cone(0.3, 1.3, 5), "#7fe0ff", [0.5, 0.6, 0.1], [0, 0, -0.4]]]],
+    sea: [() => [[G3.cyl(0.2, 0.35, 1.2, 7), "#ff7f8f", [0, 0.6, 0]], ...[-0.5, 0, 0.5].map((x2) => [G3.cyl(0.12, 0.17, 1.4, 6), "#ff9fa8", [x2 * 0.9, 1.6, 0], [0, 0, -x2]])], () => [[G3.ball(0.8, 12, 8), "#ffd9c4", [0, 0.3, 0], [0, 0, 0], [1.1, 0.45, 1]], [G3.ball(0.34, 10, 8), "#ffffff", [0, 0.75, 0.2]]]],
+    candy: [() => [[G3.cyl(0.1, 0.1, 2, 6), "#ffffff", [0, 1, 0]], [G3.cyl(0.75, 0.75, 0.25, 18), "#7fd8f4", [0, 2.3, 0], [PI4 / 2, 0, 0]], [G3.ring(0.45, 0.08, 16), "#ffffff", [0, 2.3, 0.14]]], () => [[G3.ball(0.6, 11, 8), "#5fd08a", [0, 0.45, 0]], [G3.ball(0.45, 10, 7), "#ff6fa8", [0.6, 0.35, 0.3]], [G3.ball(0.4, 10, 7), "#ffd166", [-0.3, 0.3, 0.6]]]],
+    sand: [() => [[G3.cyl(0.35, 0.6, 0.9, 10), "#c4683c", [0, 0.5, 0]], [G3.cyl(0.42, 0.3, 0.35, 10), "#2f8f8a", [0, 1.1, 0]]], () => [[G3.box(1, 1.9, 0.7), "#2f6fc4", [0, 0.95, 0]], [G3.box(1.06, 0.2, 0.76), "#ffd166", [0, 1.3, 0]], [G3.ball(0.4, 10, 8), "#ffd166", [0, 2, 0]]]],
+    gear: [() => [[G3.cyl(0.9, 0.9, 0.3, 14), "#c9a052", [0, 0.9, 0], [PI4 / 2, 0, 0.1]], ...[0, 1, 2, 3, 4, 5, 6].map((i2) => [G3.box(0.3, 0.3, 0.3), "#c9a052", [Math.sin(i2 * 0.9) * 0.98, 0.9 + Math.cos(i2 * 0.9) * 0.98, 0], [0, 0, -i2 * 0.9]])], () => [[G3.cyl(0.6, 0.6, 1.4, 12), "#5f8a7a", [0, 0.7, 0]], [G3.cyl(0.64, 0.64, 0.15, 12), "#2b2f36", [0, 1.4, 0]], [G3.box(0.5, 0.4, 0.1), "#ffd166", [0, 0.8, 0.58]]]],
+    spire: [() => [[G3.cone(0.5, 2.4, 5), "#2b2836", [0, 1.1, 0], [0.1, 0, 0.12]], [G3.cone(0.3, 1.3, 5), "#c79bff", [0.5, 0.6, 0.2], [0, 0, -0.35]]], () => [[G3.ball(0.7, 12, 9), "#7a5fc4", [0, 0.6, 0], [0, 0, 0], [1, 1.25, 1]], ...[0, 1, 2, 3].map((i2) => [G3.ball(0.14, 6, 5), "#ffd166", [Math.sin(i2 * 1.7) * 0.62, 0.5 + i2 * 0.2, Math.cos(i2 * 1.7) * 0.62]])]]
   };
-  var TASK = { f: "Beat every creature", c: "Hit all 4 crystals with your sword", t: "Step on all 9 tiles", b: "Ring the bells in the order they glow", g: "Jump across the floating stones", s: "Cross while the spikes are down" };
+  var TASK = { f: "Beat every creature", c: "Hit all 4 crystals with your sword", t: "Step on all 9 tiles", b: "Ring the bells in the order they glow", g: "Jump across the floating stones", s: "Cross while the spikes are down", o: "Grab all 8 stars and jump over the beam", r: "Dodge the rolling boulders" };
   var BELL = ["#ff5f5f", "#ffd166", "#5fd08a", "#5fa8ff"];
   function makeDungeons(W4) {
     const { P: P3, scene: scene2, foes: foes2, solids: solids2, spots: spots2, movers: movers2, bin: bin2, burst: burst2, sfx: sfx2, UI } = W4;
-    let D2 = null;
+    let D3 = null;
     const add = (o2, x2, z2, y2 = Y2, yaw = 0) => {
       o2.position.set(x2, y2, z2);
       o2.rotation.y = yaw;
-      D2.group.add(o2);
+      D3.group.add(o2);
       return o2;
     };
     const solid2 = (o2) => {
       const s2 = { base: -99, ...o2 };
       solids2.push(s2);
-      D2.solids.push(s2);
+      D3.solids.push(s2);
       return s2;
     };
     const spot = (o2) => {
       const s2 = { y: Y2, r: 2.8, ...o2 };
       spots2.push(s2);
-      D2.spots.push(s2);
+      D3.spots.push(s2);
       return s2;
     };
-    const roomAt = (x2, z2, m2 = 0) => D2.rooms.findIndex((r2) => Math.abs(x2 - r2.x) <= r2.h - m2 && Math.abs(z2 - r2.z) <= r2.h - m2);
-    const fierce = () => D2.def.ch >= 3 ? 2 : 1;
+    const roomAt = (x2, z2, m2 = 0) => D3.rooms.findIndex((r2) => Math.abs(x2 - r2.x) <= r2.h - m2 && Math.abs(z2 - r2.z) <= r2.h - m2);
+    const fierce = () => D3.def.hard >= 3 ? 2 : 1;
     function floor(x2, z2) {
       const i2 = roomAt(x2, z2);
       if (i2 < 0) return Y2 - DEEP3;
-      const r2 = D2.rooms[i2];
+      const r2 = D3.rooms[i2];
       if (r2.k !== "g") return Y2;
       for (const s2 of [r2.from, r2.to]) {
         const [dx, dz] = DIR[s2], along = (x2 - r2.x) * dx + (z2 - r2.z) * dz, side = Math.abs((x2 - r2.x) * dz) + Math.abs((z2 - r2.z) * dx);
@@ -12391,20 +12968,20 @@ addEventListener('error', e => {
     }
     function build(def) {
       const c2 = LOOK[CHAPTERS[def.ch].theme], ox = 3e3 + def.n * 400;
-      D2 = { def, c: c2, group: new Tr(), rooms: [], solids: [], spots: [], gates: [], room: 0, haz: [], discs: [], beams: [], won: false, lost: 0 };
+      D3 = { def, c: c2, group: new Tr(), rooms: [], solids: [], spots: [], gates: [], room: 0, haz: [], discs: [], beams: [], balls: [], won: false, lost: 0 };
       let x2 = ox, z2 = 0;
       const kinds = [...def.rooms, "x"];
       kinds.forEach((k2, i2) => {
         const from = i2 ? BACK[def.path[i2 - 1]] : "S", to2 = def.path[i2] || null, h2 = k2 === "x" ? ARENA : HALF;
         if (i2) {
-          const [dx, dz] = DIR[def.path[i2 - 1]], step3 = D2.rooms[i2 - 1].h + h2;
+          const [dx, dz] = DIR[def.path[i2 - 1]], step3 = D3.rooms[i2 - 1].h + h2;
           x2 += dx * step3;
           z2 += dz * step3;
         }
-        D2.rooms.push({ k: k2, i: i2, x: x2, z: z2, h: h2, from, to: to2, done: false, started: false, foes: [] });
+        D3.rooms.push({ k: k2, i: i2, x: x2, z: z2, h: h2, from, to: to2, done: false, started: false, foes: [] });
       });
       const parts = [], glowAt = [], rnd = /* @__PURE__ */ ((n2) => () => (n2 = n2 * 16807 % 2147483647) / 2147483647)(def.n * 977 + 13);
-      for (const r2 of D2.rooms) {
+      for (const r2 of D3.rooms) {
         if (r2.k === "g") {
           for (const s2 of [r2.from, r2.to]) {
             const [dx, dz] = DIR[s2];
@@ -12412,11 +12989,11 @@ addEventListener('error', e => {
           }
           const pool = new Ra(new Pl(r2.h * 2, r2.h * 2).rotateX(-PI4 / 2), new Ma({ color: c2.pit }));
           add(pool, r2.x, r2.z, Y2 - 5);
-          const small = def.ch > 1 ? 1.5 : 1.8, along = (s2) => DIR[s2].map((v2) => v2 * 4.3);
+          const small = def.hard > 1 ? 1.5 : 1.8, along = (s2) => DIR[s2].map((v2) => v2 * 4.3);
           [along(r2.from), [0, 0], along(r2.to)].forEach(([dx, dz], i2) => {
             const m2 = mesh([[G3.cyl(small, small * 0.85, 0.5, 8), c2.trim, [0, -0.25, 0]], [G3.cone(small * 0.8, 1.3, 8), c2.wall, [0, -1.1, 0], [PI4, 0, 0]]]), px = r2.x + dx, pz = r2.z + dz;
             add(m2, px, pz);
-            const s2 = solid2({ x: px, z: pz, r: small, top: Y2, base: Y2 - 0.7, m: m2, x0: px, z0: pz, y0: Y2, move: i2 === 1 ? 2.2 + def.ch * 0.25 : def.ch > 1 ? 1.2 : 0, ph: i2 * 2, ang: Math.abs(dx) > 0.1 || i2 === 1 && DIR[r2.to][0] ? PI4 / 2 : 0 });
+            const s2 = solid2({ x: px, z: pz, r: small, top: Y2, base: Y2 - 0.7, m: m2, x0: px, z0: pz, y0: Y2, move: i2 === 1 ? 2.2 + def.hard * 0.25 : def.hard > 1 ? 1.2 : 0, ph: i2 * 2, ang: Math.abs(dx) > 0.1 || i2 === 1 && DIR[r2.to][0] ? PI4 / 2 : 0 });
             movers2.push(s2);
           });
         } else {
@@ -12432,7 +13009,7 @@ addEventListener('error', e => {
             for (const k2 of half > 6 ? [-0.55, 0.55] : [0]) glowAt.push([wx + (dz ? k2 * half : 0) - dx * 0.75, wz + (dx ? k2 * half : 0) - dz * 0.75]);
           }
         }
-        if (r2.k !== "g" && r2.k !== "s") for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        if (!"gsr".includes(r2.k)) for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
           const list = DECOR[CHAPTERS[def.ch].theme], q2 = list[Math.floor(rnd() * list.length)](), px = r2.x + sx * (r2.h - 2.4), pz = r2.z + sz * (r2.h - 2.4);
           add(mesh(q2), px, pz, Y2, rnd() * 6);
           solid2({ x: px, z: pz, r: 0.75, top: Y2 + 1.4 });
@@ -12442,30 +13019,30 @@ addEventListener('error', e => {
         parts.push([G3.cyl(0.12, 0.2, 0.6, 6), c2.trim, [gx, Y2 + 3.4, gz]], [G3.ball(0.24, 8, 6), c2.light, [gx, Y2 + 3.9, gz]]);
         const g2 = glow(c2.light, 4.5, 0.45);
         g2.position.set(gx, Y2 + 3.9, gz);
-        D2.group.add(g2);
+        D3.group.add(g2);
       }
       const shell = mesh(parts);
       shell.castShadow = false;
-      D2.group.add(shell);
-      D2.rooms.slice(0, -1).forEach((r2) => {
-        const [dx, dz] = DIR[r2.to], gx = r2.x + dx * r2.h, gz = r2.z + dz * r2.h, boss2 = D2.rooms[r2.i + 1].k === "x";
+      D3.group.add(shell);
+      D3.rooms.slice(0, -1).forEach((r2) => {
+        const [dx, dz] = DIR[r2.to], gx = r2.x + dx * r2.h, gz = r2.z + dz * r2.h, boss2 = D3.rooms[r2.i + 1].k === "x";
         const m2 = mesh([...[-2, -1.2, -0.4, 0.4, 1.2, 2].map((o2) => [G3.cyl(0.14, 0.14, 5.4, 7), boss2 ? "#ffd166" : c2.trim, [o2, 2.7, 0]]), ...[0.8, 2.6, 4.4].map((y2) => [G3.box(5, 0.26, 0.3), boss2 ? "#a02f3f" : c2.wall, [0, y2, 0]]), ...boss2 ? [[G3.ball(0.75, 12, 9), "#f3ead2", [0, 2.9, -0], [0, 0, 0], [1, 1, 0.6]], ...[-0.27, 0.27].flatMap((o2) => [0.42, -0.42].map((s2) => [G3.ball(0.2, 8, 6), "#241733", [o2, 2.95, s2]]))] : []]);
         add(m2, gx, gz, Y2, dx ? PI4 / 2 : 0);
-        D2.gates.push({ m: m2, x: gx, z: gz, t: 0, open: false, s: solid2({ x: gx, z: gz, w: dx ? 0.35 : GAP, d: dx ? GAP : 0.35, top: Y2 + 7, cam: true }) });
+        D3.gates.push({ m: m2, x: gx, z: gz, t: 0, open: false, s: solid2({ x: gx, z: gz, w: dx ? 0.35 : GAP, d: dx ? GAP : 0.35, top: Y2 + 7, cam: true }) });
       });
-      const first = D2.rooms[0], exit = doorway(c2.light, c2.wall);
+      const first = D3.rooms[0], exit = doorway(c2.light, c2.wall);
       add(exit, first.x, first.z + first.h - 1.6, Y2, PI4);
-      D2.exits = [exit];
+      D3.exits = [exit];
       spot({ x: first.x, z: first.z + first.h - 3.2, r: 2.4, label: () => "Leave the dungeon", act: () => leave2() });
-      for (const r2 of D2.rooms) furnish(r2);
-      const prize2 = D2.rooms.filter((r2) => r2.k === "f").at(-1);
+      for (const r2 of D3.rooms) furnish(r2);
+      const prize2 = D3.rooms.filter((r2) => r2.k === "f").at(-1);
       if (!W4.S.dchests.includes(def.id)) prize2.chest = true;
-      scene2.add(D2.group);
+      scene2.add(D3.group);
       pit.floor = floor;
     }
     function furnish(r2) {
       if (r2.k === "c") r2.items = [[-6.5, -5], [6.5, -5], [-6.5, 5], [6.5, 5]].map(([dx, dz]) => {
-        const m2 = mesh([[G3.cyl(0.55, 0.8, 1, 8), D2.c.wall, [0, 0.5, 0]]]), gem = new Ra(new Ol(0.62).scale(0.8, 1.3, 0.8), new sc({ color: "#7a7f99", emissive: D2.c.light, emissiveIntensity: 0 }));
+        const m2 = mesh([[G3.cyl(0.55, 0.8, 1, 8), D3.c.wall, [0, 0.5, 0]]]), gem = new Ra(new Ol(0.62).scale(0.8, 1.3, 0.8), new sc({ color: "#7a7f99", emissive: D3.c.light, emissiveIntensity: 0 }));
         gem.position.y = 1.9;
         m2.add(gem);
         add(m2, r2.x + dx, r2.z + dz);
@@ -12473,7 +13050,7 @@ addEventListener('error', e => {
         return { x: r2.x + dx, z: r2.z + dz, gem, on: false };
       });
       if (r2.k === "t") r2.items = Array.from({ length: 9 }, (_2, i2) => {
-        const x2 = r2.x + (i2 % 3 - 1) * 4.6, z2 = r2.z + (Math.floor(i2 / 3) - 1) * 4.6, m2 = new Ra(G3.box(3.2, 0.14, 3.2), new sc({ color: "#6b7088", emissive: D2.c.light, emissiveIntensity: 0 }));
+        const x2 = r2.x + (i2 % 3 - 1) * 4.6, z2 = r2.z + (Math.floor(i2 / 3) - 1) * 4.6, m2 = new Ra(G3.box(3.2, 0.14, 3.2), new sc({ color: "#6b7088", emissive: D3.c.light, emissiveIntensity: 0 }));
         add(m2, x2, z2, Y2 + 0.03);
         return { x: x2, z: z2, m: m2, on: false, under: false };
       });
@@ -12485,7 +13062,7 @@ addEventListener('error', e => {
           add(post, x2, z2, Y2, -a2);
           return { x: x2, z: z2, bell, glow: 0 };
         });
-        r2.song = Array.from({ length: 3 + Math.min(2, D2.def.ch) }, () => Math.floor(Math.random() * 4));
+        r2.song = Array.from({ length: 3 + Math.min(2, D3.def.hard) }, () => Math.floor(Math.random() * 4));
         spot({ x: r2.x, z: r2.z + 4, r: 3, on: () => r2.started && !r2.done && r2.play == null, label: () => "Listen again", act: () => {
           r2.play = 0;
           r2.wait = 0.4;
@@ -12493,14 +13070,33 @@ addEventListener('error', e => {
         } });
       }
       if (r2.k === "s") r2.rows = [6.6, 2.2, -2.2, -6.6].map((dz, i2) => {
-        const m2 = mesh(Array.from({ length: 16 }, (_2, j2) => [G3.cone(0.42, 1.7, 5), D2.c.spike, [(j2 - 7.5) * 1.5, 0, (j2 % 2 - 0.5) * 0.9]])), base = new Ra(new Pl(r2.h * 2 - 1.2, 2.4).rotateX(-PI4 / 2), new Ma({ color: "#2a1a2a" }));
+        const m2 = mesh(Array.from({ length: 16 }, (_2, j2) => [G3.cone(0.42, 1.7, 5), D3.c.spike, [(j2 - 7.5) * 1.5, 0, (j2 % 2 - 0.5) * 0.9]])), base = new Ra(new Pl(r2.h * 2 - 1.2, 2.4).rotateX(-PI4 / 2), new Ma({ color: "#2a1a2a" }));
         add(base, r2.x, r2.z + dz, Y2 + 0.03);
         add(m2, r2.x, r2.z + dz, Y2 - 1.2);
         return { z: r2.z + dz, m: m2, base, i: i2 };
       });
+      if (r2.k === "o") {
+        const n2 = D3.def.hard > 2 ? 2 : 1, arm = mesh([[G3.cyl(0.9, 1.2, 1.5, 10), D3.c.wall, [0, 0.75, 0]], [G3.ring(0.95, 0.12, 18), D3.c.trim, [0, 1.45, 0], [PI4 / 2, 0, 0]]]), bars = new Ra(kit(Array.from({ length: n2 }, (_2, i2) => [G3.box(n2 > 1 ? 19 : 10.5, 0.45, 0.45), "#ffffff", [n2 > 1 ? 0 : 5.25, 0, 0]]).slice(0, 1)), new Ma({ color: "#ff4a3d" }));
+        bars.position.y = 0.6;
+        arm.add(bars);
+        add(arm, r2.x, r2.z);
+        solid2({ x: r2.x, z: r2.z, r: 1.1, top: Y2 + 1.6 });
+        r2.beam = { bars, n: n2, long: n2 > 1 ? 9.5 : 10.5 };
+        r2.items = Array.from({ length: 8 }, (_2, i2) => {
+          const a2 = i2 / 8 * PI4 * 2 + 0.3, d2 = i2 % 2 ? 8.6 : 5, x2 = r2.x + Math.sin(a2) * d2, z2 = r2.z + Math.cos(a2) * d2, m2 = new Ra(new Ol(0.5), new sc({ color: "#ffd166", emissive: "#ffb93d", emissiveIntensity: 0.6 }));
+          add(m2, x2, z2, Y2 + 1.2);
+          return { x: x2, z: z2, m: m2, on: false };
+        });
+      }
+      if (r2.k === "r") r2.rows = [6.4, 2.1, -2.2, -6.5].map((dz, i2) => {
+        const m2 = mesh([[G3.rock(1.3, 1), D3.c.wall], ...[0, 1, 2, 3, 4, 5].map((j2) => [G3.rock(0.4), D3.c.trim, [Math.sin(j2) * 1.1 * Math.cos(j2 * 2), Math.cos(j2) * 1.1, Math.sin(j2) * 1.1 * Math.sin(j2 * 2)]])]), lane = new Ra(new Pl(r2.h * 2 - 1.2, 2.6).rotateX(-PI4 / 2), new Ma({ color: "#2a1a2a", transparent: true, opacity: 0.45 }));
+        add(lane, r2.x, r2.z + dz, Y2 + 0.03);
+        add(m2, r2.x, r2.z + dz, Y2 + 1.25);
+        return { z: r2.z + dz, m: m2, i: i2, x: 0 };
+      });
     }
     function gate(i2, open, quick) {
-      const g2 = D2.gates[i2];
+      const g2 = D3.gates[i2];
       if (!g2 || g2.open === open) return;
       g2.open = open;
       g2.s.off = open;
@@ -12511,25 +13107,25 @@ addEventListener('error', e => {
     }
     function crowd(r2, n2) {
       for (let i2 = 0; i2 < n2; i2++) {
-        const a2 = i2 / n2 * PI4 * 2 + Math.random(), kind = D2.def.foes[Math.floor(Math.random() * D2.def.foes.length)], x2 = r2.x + Math.cos(a2) * 6.5, z2 = r2.z + Math.sin(a2) * 6.5;
+        const a2 = i2 / n2 * PI4 * 2 + Math.random(), kind = D3.def.foes[Math.floor(Math.random() * D3.def.foes.length)], x2 = r2.x + Math.cos(a2) * 6.5, z2 = r2.z + Math.sin(a2) * 6.5;
         r2.foes.push(minion(kind, x2, z2));
-        burst2(x2, Y2 + 1, z2, 14, D2.c.light, 5, 5);
+        burst2(x2, Y2 + 1, z2, 14, D3.c.light, 5, 5);
       }
       sfx2("pop");
     }
-    const tier = () => clamp(W4.S.lv - 1, D2.def.need, D2.def.need + 8);
+    const tier = () => clamp(W4.S.lv - 1, D3.def.need, D3.def.need + 8);
     function minion(kind, x2, z2, extra = {}) {
       const k2 = 1 + (power(tier()) - 1) * 1.05;
-      return W4.spawn(kind, x2, z2, { boost: k2, dun: true, woke: true, dmg: fierce(), xp: 6 + D2.def.need * 1.6, ...extra });
+      return W4.spawn(kind, x2, z2, { boost: k2, dun: true, woke: true, dmg: fierce(), xp: 6 + D3.def.need * 1.6, ...extra });
     }
     function solve(r2) {
       if (r2.done) return;
       r2.done = true;
       gate(r2.i, true);
       W4.S.dun.done = Math.max(W4.S.dun.done, r2.i + 1);
-      if ("ctbf".includes(r2.k)) {
+      if ("ctbfo".includes(r2.k)) {
         sfx2("shard");
-        UI.toast(D2.rooms[r2.i + 1].k === "x" ? "The golden gate opens. The boss is right behind it!" : "The gate opens!", 2600);
+        UI.toast(D3.rooms[r2.i + 1].k === "x" ? "The golden gate opens. The boss is right behind it!" : "The gate opens!", 2600);
       }
       if (r2.chest) prize(r2);
       W4.store();
@@ -12539,9 +13135,9 @@ addEventListener('error', e => {
       add(m2, r2.x, r2.z, Y2, 0);
       burst2(r2.x, Y2 + 1, r2.z, 24, "#ffd166", 6, 7);
       const s2 = spot({ x: r2.x, z: r2.z, r: 2.6, label: () => "Open the chest", act: () => {
-        const n2 = 12 + D2.def.ch * 7;
+        const n2 = 12 + D3.def.hard * 7;
         s2.r = 0;
-        W4.S.dchests.push(D2.def.id);
+        W4.S.dchests.push(D3.def.id);
         W4.S.coins += n2;
         W4.S.bag.apple += 2;
         W4.S.bag.water += 2;
@@ -12559,31 +13155,33 @@ addEventListener('error', e => {
         r2.wave = 1;
         crowd(r2, 3);
       }
-      if (r2.k === "c") crowd(r2, 1 + (D2.def.ch > 0));
+      if (r2.k === "c") crowd(r2, 1 + (D3.def.hard > 0));
       if (r2.k === "b") {
         r2.play = 0;
         r2.wait = 1.2;
         r2.at = 0;
       }
-      if (r2.k === "g" || r2.k === "s") solve(r2);
+      if ("gsr".includes(r2.k)) solve(r2);
       if (r2.k !== "x") UI.toast(TASK[r2.k], 3200);
     }
     function hitAt(x2, z2, reach = 2.9) {
-      const r2 = D2?.rooms[D2.room];
+      const r2 = D3?.rooms[D3.room];
       if (!r2?.items || r2.done || !r2.started) return false;
-      for (const [i2, q2] of r2.items.entries()) {
-        if (Math.hypot(q2.x - x2, q2.z - z2) > reach) continue;
+      const far = (q2) => Math.hypot(q2.x - x2, q2.z - z2);
+      for (const [i2, q2] of [...r2.items.entries()].sort((a2, b2) => far(a2[1]) - far(b2[1]))) {
+        if (far(q2) > reach) continue;
         if (r2.k === "c" && !q2.on) {
           q2.on = true;
-          q2.t = D2.def.ch ? 22 - D2.def.ch * 2 : 1e9;
+          q2.t = D3.def.hard ? 22 - D3.def.hard * 2 : 1e9;
           sfx2("shell");
-          burst2(q2.x, Y2 + 2, q2.z, 14, D2.c.light, 4, 4);
+          burst2(q2.x, Y2 + 2, q2.z, 14, D3.c.light, 4, 4);
           if (r2.items.every((o2) => o2.on)) solve(r2);
           return true;
         }
         if (r2.k === "b" && r2.play == null && !(q2.glow > 0.25)) {
           q2.glow = 0.5;
           sfx2("bell" + i2);
+          if (r2.at && r2.song[r2.at - 1] === i2 && r2.song[r2.at] !== i2) return true;
           if (r2.song[r2.at] === i2) {
             if (++r2.at === r2.song.length) solve(r2);
           } else {
@@ -12592,34 +13190,35 @@ addEventListener('error', e => {
             r2.wait = 1.4;
             sfx2("wrong");
             UI.toast("Not quite. Listen again!", 2e3);
-            if (r2.foes.filter((e2) => !e2.dead).length < 2) r2.foes.push(minion(D2.def.foes[0], r2.x, r2.z));
+            if (r2.foes.filter((e2) => !e2.dead).length < 2) r2.foes.push(minion(D3.def.foes[0], r2.x, r2.z));
           }
           return true;
         }
+        if (r2.k === "b") return false;
       }
       return false;
     }
     function run(dt2) {
-      if (!D2) return;
-      for (const g2 of D2.gates) {
+      if (!D3) return;
+      for (const g2 of D3.gates) {
         g2.t = clamp(g2.t + (g2.open ? dt2 : -dt2) * 1.6);
         g2.m.position.y = Y2 - g2.t * 6;
       }
-      for (const x2 of D2.exits) x2.userData.veil.material.opacity = 0.35 + Math.sin(W4.clock * 3) * 0.12;
+      for (const x2 of D3.exits) x2.userData.veil.material.opacity = 0.35 + Math.sin(W4.clock * 3) * 0.12;
       const i2 = roomAt(P3.x, P3.z, 1.3);
-      if (i2 >= 0 && i2 !== D2.room) {
-        D2.room = i2;
+      if (i2 >= 0 && i2 !== D3.room) {
+        D3.room = i2;
         W4.S.dun.room = Math.max(W4.S.dun.room, i2);
       }
-      const r2 = D2.rooms[D2.room];
+      const r2 = D3.rooms[D3.room];
       if (!r2.started && !P3.dead && roomAt(P3.x, P3.z, r2.k === "x" ? 4.5 : 2) === r2.i) {
         if (r2.k === "x") {
-          if (!D2.won) startBoss2(r2);
+          if (!D3.won) startBoss2(r2);
         } else start(r2);
       }
       if (P3.y < Y2 - 4.4 && !P3.dead) {
         P3.safe = 0;
-        burst2(P3.x, Y2 - 4, P3.z, 20, D2.c.pit, 6, 8);
+        burst2(P3.x, Y2 - 4, P3.z, 20, D3.c.pit, 6, 8);
         W4.hurt(1, P3.x, P3.z);
         if (!P3.dead) {
           place3(r2);
@@ -12631,8 +13230,18 @@ addEventListener('error', e => {
           if (r2.wave < 2) {
             r2.wave++;
             r2.foes = [];
-            crowd(r2, 3 + Math.min(2, D2.def.ch >> 1));
+            crowd(r2, 3 + Math.min(2, D3.def.hard >> 1));
           } else solve(r2);
+        }
+        if (r2.k === "o") {
+          for (const q2 of r2.items) if (!q2.on && Math.hypot(P3.x - q2.x, P3.z - q2.z) < 1.4 && P3.y < Y2 + 2.6) {
+            q2.on = true;
+            sfx2("shell");
+            burst2(q2.x, Y2 + 1.2, q2.z, 14, "#ffd166", 5, 5);
+            const left2 = r2.items.filter((o2) => !o2.on).length;
+            if (left2) UI.toast(`${left2} star${left2 > 1 ? "s" : ""} to go`, 900);
+            else solve(r2);
+          }
         }
         if (r2.k === "c") {
           for (const q2 of r2.items) if (q2.on && (q2.t -= dt2) <= 0) {
@@ -12644,7 +13253,7 @@ addEventListener('error', e => {
           for (const q2 of r2.items) {
             const on2 = P3.grounded && Math.abs(P3.x - q2.x) < 1.7 && Math.abs(P3.z - q2.z) < 1.7;
             if (on2 && !q2.under) {
-              q2.on = D2.def.ch < 3 ? true : !q2.on;
+              q2.on = D3.def.hard < 3 ? true : !q2.on;
               sfx2("shell");
               if (r2.items.every((o2) => o2.on)) solve(r2);
             }
@@ -12663,7 +13272,7 @@ addEventListener('error', e => {
           }
         }
       }
-      for (const q2 of D2.rooms) {
+      for (const q2 of D3.rooms) {
         if (q2.k === "c") for (const c2 of q2.items) {
           c2.gem.material.emissiveIntensity = lerp(c2.gem.material.emissiveIntensity, c2.on ? 1 : 0, 0.15);
           c2.gem.rotation.y += dt2 * (c2.on ? 3 : 0.6);
@@ -12674,12 +13283,33 @@ addEventListener('error', e => {
           c2.bell.material.emissiveIntensity = 0.1 + c2.glow * 1.8;
           c2.bell.rotation.z = Math.sin(W4.clock * 22) * c2.glow * 0.5;
         }
+        if (q2.k === "o") {
+          for (const c2 of q2.items) {
+            c2.m.visible = !c2.on;
+            c2.m.rotation.y += dt2 * 2.5;
+            c2.m.position.y = Y2 + 1.2 + Math.sin(W4.clock * 3 + c2.x) * 0.15;
+          }
+          const b2 = q2.beam, live = q2.started && !q2.done;
+          b2.bars.visible = live;
+          if (live) {
+            b2.bars.rotation.y += dt2 * (0.75 + D3.def.hard * 0.07);
+            const a2 = -b2.bars.rotation.y, dx = P3.x - q2.x, dz = P3.z - q2.z, along = dx * Math.cos(a2) + dz * Math.sin(a2), side = Math.abs(dz * Math.cos(a2) - dx * Math.sin(a2));
+            if (side < 0.55 && (b2.n > 1 ? Math.abs(along) : along) < b2.long && (b2.n > 1 || along > 0) && P3.y < Y2 + 0.75) W4.hurt(1, q2.x, q2.z);
+          }
+        }
+        if (q2.k === "r") for (const s2 of q2.rows) {
+          const span = q2.h - 2, v2 = 0.2 + D3.def.hard * 0.015, t2 = (W4.clock * v2 + s2.i * 0.37) % 1, x2 = q2.x + (t2 < 0.5 ? t2 * 4 - 1 : 3 - t2 * 4) * span * (s2.i % 2 ? 1 : -1);
+          s2.m.rotation.z -= (x2 - s2.x) / 1.25;
+          s2.x = x2;
+          s2.m.position.x = x2;
+          if (D3.room === q2.i && Math.hypot(P3.x - x2, P3.z - s2.z) < 1.65 && P3.y < Y2 + 2.1) W4.hurt(1, x2, s2.z);
+        }
         if (q2.k === "s") for (const s2 of q2.rows) {
-          const t2 = (W4.clock * (0.42 + D2.def.ch * 0.03) + s2.i * 0.27) % 1, up2 = t2 > 0.56 ? 1 : 0;
+          const t2 = (W4.clock * (0.42 + D3.def.hard * 0.03) + s2.i * 0.27) % 1, up2 = t2 > 0.56 ? 1 : 0;
           s2.up = lerp(s2.up || 0, up2, 1 - Math.exp(-dt2 * 16));
           s2.m.position.y = Y2 - 1.2 + s2.up * 1.5;
           s2.base.material.color.set(t2 > 0.36 ? "#ff4a3d" : "#2a1a2a");
-          if (s2.up > 0.6 && D2.room === q2.i && Math.abs(P3.z - s2.z) < 1.35 && P3.y < Y2 + 1.1) W4.hurt(1, P3.x, s2.z + (P3.z > s2.z ? -1 : 1));
+          if (s2.up > 0.6 && D3.room === q2.i && Math.abs(P3.z - s2.z) < 1.35 && P3.y < Y2 + 1.1) W4.hurt(1, P3.x, s2.z + (P3.z > s2.z ? -1 : 1));
         }
       }
       hazards(dt2);
@@ -12695,46 +13325,46 @@ addEventListener('error', e => {
     function enter(id2, back) {
       const def = DUNGEONS.find((d2) => d2.id === id2);
       if (!def) return false;
-      if (D2) clear();
+      if (D3) clear();
       W4.S.dun = back ? { boss: null, ...back } : { id: id2, room: 0, done: 0, boss: null };
       build(def);
       const saved = W4.S.dun.boss;
-      for (const r2 of D2.rooms) if (r2.i < W4.S.dun.done) {
+      for (const r2 of D3.rooms) if (r2.i < W4.S.dun.done) {
         r2.done = r2.started = true;
         gate(r2.i, true, true);
         for (const q2 of r2.items || []) q2.on = true;
       }
-      D2.room = clamp(Math.min(W4.S.dun.room, W4.S.dun.done), 0, D2.rooms.length - 2);
-      place3(D2.rooms[D2.room]);
+      D3.room = clamp(Math.min(W4.S.dun.room, W4.S.dun.done), 0, D3.rooms.length - 2);
+      place3(D3.rooms[D3.room]);
       W4.fade();
       W4.calm();
-      if (saved && W4.S.dun.done >= D2.rooms.length - 1) {
-        D2.room = D2.rooms.length - 1;
-        place3(D2.rooms[D2.room]);
-        startBoss2(D2.rooms[D2.room], saved);
+      if (saved && W4.S.dun.done >= D3.rooms.length - 1) {
+        D3.room = D3.rooms.length - 1;
+        place3(D3.rooms[D3.room]);
+        startBoss2(D3.rooms[D3.room], saved);
       } else if (!back) {
         UI.place(def.name);
-        UI.toast(`${CHAPTERS[def.ch].name}, dungeon ${def.n % 3 + 1} of 3`, 3e3);
+        UI.toast(`${CHAPTERS[def.ch].name}, dungeon ${def.k + 1} of ${def.n < 15 ? 3 : 5}`, 3e3);
       }
       return true;
     }
     function clear() {
       sweep();
-      for (const s2 of D2.solids) solids2.splice(solids2.indexOf(s2), 1);
-      for (const s2 of D2.spots) spots2.splice(spots2.indexOf(s2), 1);
+      for (const s2 of D3.solids) solids2.splice(solids2.indexOf(s2), 1);
+      for (const s2 of D3.spots) spots2.splice(spots2.indexOf(s2), 1);
       movers2.length = 0;
       for (let i2 = foes2.length - 1; i2 >= 0; i2--) if (foes2[i2].dun) {
         bin2(foes2[i2].m);
         foes2.splice(i2, 1);
       }
-      bin2(D2.group);
+      bin2(D3.group);
       pit.floor = null;
-      D2 = null;
+      D3 = null;
       W4.boss = null;
       UI.bossBar(null);
     }
     function leave2() {
-      const def = D2.def;
+      const def = D3.def;
       clear();
       W4.S.dun = null;
       W4.outside(def);
@@ -12742,7 +13372,7 @@ addEventListener('error', e => {
       W4.store();
     }
     function respawn() {
-      const r2 = D2.rooms[D2.room];
+      const r2 = D3.rooms[D3.room];
       sweep();
       W4.S.dun.boss = null;
       W4.boss = null;
@@ -12751,11 +13381,11 @@ addEventListener('error', e => {
         bin2(foes2[i2].m);
         foes2.splice(i2, 1);
       }
-      if (r2.k === "x" && !D2.won) {
+      if (r2.k === "x" && !D3.won) {
         r2.started = false;
         gate(r2.i - 1, true, true);
-        D2.room = r2.i - 1;
-        const q2 = D2.rooms[r2.i - 1], [dx, dz] = DIR[q2.to];
+        D3.room = r2.i - 1;
+        const q2 = D3.rooms[r2.i - 1], [dx, dz] = DIR[q2.to];
         place3(q2);
         P3.x = q2.x + dx * (q2.h - 4);
         P3.z = q2.z + dz * (q2.h - 4);
@@ -12775,21 +13405,21 @@ addEventListener('error', e => {
       W4.calm();
     }
     function sweep() {
-      for (const l2 of [D2.haz, D2.discs]) {
+      for (const l2 of [D3.haz, D3.discs, D3.balls]) {
         for (const h2 of l2) {
           if (h2.m) bin2(h2.m);
           if (h2.drop) bin2(h2.drop);
         }
         l2.length = 0;
       }
-      for (const b2 of D2.beams) bin2(b2);
-      D2.beams.length = 0;
+      for (const b2 of D3.beams) bin2(b2);
+      D3.beams.length = 0;
       for (const s2 of W4.shots) s2.t = 99;
     }
     function startBoss2(r2, saved) {
       r2.started = true;
       gate(r2.i - 1, false, !!saved);
-      const def = D2.def, hp2 = Math.round(def.hp * 1.6 * power(tier())), [dx, dz] = DIR[r2.from];
+      const def = D3.def, hp2 = Math.round(def.hp * 1.6 * power(tier())), [dx, dz] = DIR[r2.from];
       const e2 = W4.spawn("boss", r2.x, r2.z, { id: def.id, def, hp: saved?.hp ?? hp2, max: saved?.max ?? hp2, r: def.r, dun: true, room: r2, state: saved ? "think" : "enter", t: saved ? 2.5 : 3, count: 0, phase: 1, dmg: fierce(), yaw: Math.atan2(dx, dz), turnOf: 0 });
       if (saved) {
         e2.x = saved.x;
@@ -12832,10 +13462,10 @@ addEventListener('error', e => {
       sfx2("bolt");
     };
     function zone(o2) {
-      const c2 = o2.colour || D2.c.spike, flat2 = o2.w ? new Pl(o2.w * 2, o2.d * 2) : new xh(o2.r, 28), m2 = new Tr();
+      const c2 = o2.colour || D3.c.spike, flat2 = o2.w ? new Pl(o2.w * 2, o2.d * 2) : new xh(o2.r, 28), m2 = new Tr();
       const disc = new Ra(flat2.rotateX(-PI4 / 2), new Ma({ color: "#ff3b30", transparent: true, opacity: 0.3, depthWrite: false }));
       m2.add(disc);
-      m2.position.set(o2.x, Y2 + 0.07 + D2.haz.length * 2e-3, o2.z);
+      m2.position.set(o2.x, Y2 + 0.07 + D3.haz.length * 2e-3, o2.z);
       const up2 = o2.pool ? null : new Ra(o2.w ? new gh(o2.w * 2 - 0.2, 1.7, o2.d * 2 - 0.2) : new vh(o2.r * 0.8, 4.4, 7), new sc({ color: c2, emissive: c2, emissiveIntensity: 0.35, transparent: !!o2.w, opacity: o2.w ? 0.75 : 1 }));
       if (up2) {
         up2.visible = false;
@@ -12847,11 +13477,42 @@ addEventListener('error', e => {
         scene2.add(o2.drop);
       }
       scene2.add(m2);
-      D2.haz.push({ t: -(o2.wait || 0), warn: 0.9, live: 0.35, dmg: fierce(), ...o2, c: c2, m: m2, disc, up: up2 });
+      D3.haz.push({ t: -(o2.wait || 0), warn: 0.9, live: 0.35, dmg: fierce(), ...o2, c: c2, m: m2, disc, up: up2 });
     }
     function hazards(dt2) {
-      for (let i2 = D2.haz.length - 1; i2 >= 0; i2--) {
-        const h2 = D2.haz[i2];
+      for (const s2 of W4.shots) if (s2.home > 0 && !s2.mine) {
+        s2.home -= dt2;
+        const p2 = s2.m.position, v2 = s2.v, sp2 = Math.hypot(v2.x, v2.z), a2 = W4.turn(Math.atan2(v2.x, v2.z), Math.atan2(P3.x - p2.x, P3.z - p2.z), dt2 * 2.1);
+        v2.x = Math.sin(a2) * sp2;
+        v2.z = Math.cos(a2) * sp2;
+      }
+      for (let i2 = D3.balls.length - 1; i2 >= 0; i2--) {
+        const b2 = D3.balls[i2], r2 = D3.rooms.at(-1), l2 = r2.h - 1.9;
+        b2.t -= dt2;
+        b2.x += b2.vx * dt2;
+        b2.z += b2.vz * dt2;
+        if (Math.abs(b2.x - r2.x) > l2) {
+          b2.x = r2.x + Math.sign(b2.x - r2.x) * l2;
+          b2.vx *= -1;
+          sfx2("land");
+        }
+        if (Math.abs(b2.z - r2.z) > l2) {
+          b2.z = r2.z + Math.sign(b2.z - r2.z) * l2;
+          b2.vz *= -1;
+          sfx2("land");
+        }
+        b2.m.position.set(b2.x, Y2 + 0.95, b2.z);
+        b2.m.rotation.x += b2.vz * dt2;
+        b2.m.rotation.z -= b2.vx * dt2;
+        b2.m.scale.setScalar(clamp(b2.t * 3));
+        if (b2.t > 0.2 && Math.hypot(P3.x - b2.x, P3.z - b2.z) < 1.4 && P3.y < Y2 + 1.5) W4.hurt(b2.e.dmg, b2.x, b2.z, { kind: "disc", x: b2.x, z: b2.z });
+        if (b2.t <= 0) {
+          bin2(b2.m);
+          D3.balls.splice(i2, 1);
+        }
+      }
+      for (let i2 = D3.haz.length - 1; i2 >= 0; i2--) {
+        const h2 = D3.haz[i2];
         h2.t += dt2;
         h2.m.visible = h2.t > 0;
         if (h2.t <= 0) continue;
@@ -12894,35 +13555,35 @@ addEventListener('error', e => {
         }
         if (h2.t > h2.warn + h2.live + 0.25) {
           bin2(h2.m);
-          D2.haz.splice(i2, 1);
+          D3.haz.splice(i2, 1);
         }
       }
-      for (let i2 = D2.discs.length - 1; i2 >= 0; i2--) {
-        const q2 = D2.discs[i2], k2 = (q2.t += dt2) / q2.dur, r2 = Math.sin(k2 * PI4) * q2.far, x2 = q2.e.x + Math.sin(q2.a + k2 * q2.curve) * r2, z2 = q2.e.z + Math.cos(q2.a + k2 * q2.curve) * r2;
+      for (let i2 = D3.discs.length - 1; i2 >= 0; i2--) {
+        const q2 = D3.discs[i2], k2 = (q2.t += dt2) / q2.dur, r2 = Math.sin(k2 * PI4) * q2.far, x2 = q2.e.x + Math.sin(q2.a + k2 * q2.curve) * r2, z2 = q2.e.z + Math.cos(q2.a + k2 * q2.curve) * r2;
         q2.m.position.set(x2, Y2 + 0.95, z2);
         q2.m.rotation.y += dt2 * 16;
         if (Math.hypot(P3.x - x2, P3.z - z2) < 1.35 && P3.y < Y2 + 1.5 && r2 > q2.e.r) W4.hurt(q2.e.dmg, x2, z2, { kind: "disc", x: x2, z: z2 });
         if (k2 >= 1) {
           bin2(q2.m);
-          D2.discs.splice(i2, 1);
+          D3.discs.splice(i2, 1);
         }
       }
     }
     function lasers(e2, n2, thin) {
-      while (D2.beams.length < n2) {
+      while (D3.beams.length < n2) {
         const m2 = new Ra(new gh(0.7, 0.7, 26).translate(0, 0, 13 + e2.r * 0.6), new Ma({ color: e2.def.colour, transparent: true, opacity: 0.85 }));
         scene2.add(m2);
-        D2.beams.push(m2);
+        D3.beams.push(m2);
       }
-      D2.beams.forEach((m2, i2) => {
+      D3.beams.forEach((m2, i2) => {
         m2.position.set(e2.x, Y2 + 0.75, e2.z);
         m2.rotation.y = e2.spinA + i2 / n2 * PI4 * 2;
         m2.scale.set(thin, thin, 1);
       });
     }
     const noLasers = () => {
-      for (const m2 of D2.beams) bin2(m2);
-      D2.beams.length = 0;
+      for (const m2 of D3.beams) bin2(m2);
+      D3.beams.length = 0;
     };
     function rest(e2, t2 = 2.2) {
       e2.state = "dizzy";
@@ -13033,11 +13694,11 @@ addEventListener('error', e => {
           const q2 = { wait: i2 * 0.32, fall: true, r: 1.9, warn: 1, near: near3, x: P3.x, z: P3.z };
           if (!near3) [q2.x, q2.z] = inRoom(e2, P3.x + Math.sin(a2) * d2, P3.z + Math.cos(a2) * d2);
           zone({ ...q2, colour: e2.def.colour });
-          if (near3) D2.haz.at(-1).aim = true;
+          if (near3) D3.haz.at(-1).aim = true;
         }
         e2.t = 1.6 + n2 * 0.6;
       }, go(e2, dt2) {
-        for (const h2 of D2.haz) if (h2.aim && h2.t > -0.05) {
+        for (const h2 of D3.haz) if (h2.aim && h2.t > -0.05) {
           h2.aim = false;
           [h2.x, h2.z] = inRoom(e2, P3.x + P3.vx * 0.35, P3.z + P3.vz * 0.35);
           h2.m.position.x = h2.x;
@@ -13094,7 +13755,7 @@ addEventListener('error', e => {
             e2.x += Math.sin(a2) * v2 * dt2;
             e2.z += Math.cos(a2) * v2 * dt2;
             stay(e2);
-            burst2(e2.x, Y2 + 0.2, e2.z, 1, D2.c.b, 4, 4, 1.4);
+            burst2(e2.x, Y2 + 0.2, e2.z, 1, D3.c.b, 4, 4, 1.4);
           } else if (!e2.mark) {
             e2.mark = true;
             zone({ x: e2.x, z: e2.z, r: e2.r + 0.7, warn: 0.62, colour: e2.def.colour });
@@ -13154,7 +13815,7 @@ addEventListener('error', e => {
         const alive = foes2.filter((f2) => f2.minion && !f2.dead).length;
         for (let i2 = 0; i2 < Math.min(1 + n2, 4 - alive); i2++) {
           const a2 = Math.random() * 7, [x2, z2] = inRoom(e2, e2.x + Math.sin(a2) * 6, e2.z + Math.cos(a2) * 6);
-          minion(D2.def.foes[i2 % D2.def.foes.length], x2, z2, { minion: true, xp: 2 });
+          minion(D3.def.foes[i2 % D3.def.foes.length], x2, z2, { minion: true, xp: 2 });
           burst2(x2, Y2 + 1, z2, 14, e2.def.colour, 5, 5);
         }
         sfx2("roar");
@@ -13172,7 +13833,7 @@ addEventListener('error', e => {
         for (let i2 = 0; i2 < n2; i2++) {
           const m2 = mesh([[G3.cyl(1.05, 1.05, 0.24, 14), e2.def.colour], ...[0, 1, 2, 3, 4, 5].map((j2) => [G3.box(0.4, 0.26, 0.4), "#ffffff", [Math.sin(j2 * PI4 / 3) * 1.1, 0, Math.cos(j2 * PI4 / 3) * 1.1], [0, j2 * PI4 / 3, 0]])]);
           scene2.add(m2);
-          D2.discs.push({ e: e2, m: m2, t: 0, dur: 2.1, far: 15, a: e2.yaw + (i2 - (n2 - 1) / 2) * 0.6 - 0.35, curve: 0.7 });
+          D3.discs.push({ e: e2, m: m2, t: 0, dur: 2.1, far: 15, a: e2.yaw + (i2 - (n2 - 1) / 2) * 0.6 - 0.35, curve: 0.7 });
         }
         sfx2("swing");
         e2.t = 2.2;
@@ -13210,6 +13871,58 @@ addEventListener('error', e => {
         }
       } }
     };
+    Object.assign(MOVES, {
+      stomp: { wind: 0.6, begin(e2, n2) {
+        e2.jumps = n2 + 1;
+        e2.t = 0;
+      }, go(e2, dt2) {
+        if (e2.air) {
+          e2.vy -= 34 * dt2;
+          e2.y += e2.vy * dt2;
+          if (e2.y <= Y2) {
+            e2.y = Y2;
+            e2.air = false;
+            sfx2("slam");
+            W4.quake(0.5);
+            W4.shockwave(e2.x, Y2, e2.z);
+            burst2(e2.x, Y2 + 0.3, e2.z, 16, e2.def.colour, 9, 3, 1.2);
+            e2.jumps--;
+            e2.t = 0.62;
+          }
+        } else {
+          face(e2, dt2 * 6);
+          if ((e2.t -= dt2) <= 0) {
+            if (e2.jumps <= 0) return true;
+            e2.vy = 10;
+            e2.air = true;
+            sfx2("jump");
+          }
+        }
+      } },
+      hunt: { wind: 0.65, begin(e2, n2) {
+        e2.jumps = n2 + 1;
+        e2.t = 0;
+      }, go(e2, dt2) {
+        face(e2, dt2 * 5);
+        if ((e2.t -= dt2) <= 0) {
+          if (e2.jumps-- <= 0) return true;
+          shot2(e2, e2.yaw + (e2.jumps - e2.phase / 2) * 0.6, 6.5);
+          W4.shots.at(-1).home = 4.5;
+          sfx2("bolt");
+          e2.t = 0.45;
+        }
+      } },
+      bowl: { wind: 0.65, begin(e2, n2) {
+        const k2 = 1 + n2;
+        for (let i2 = 0; i2 < k2; i2++) {
+          const a2 = e2.yaw + (i2 - (k2 - 1) / 2) * 0.55, m2 = mesh([[G3.rock(0.95, 1), e2.def.colour], [G3.ring(0.96, 0.12, 18), "#ffffff"]]);
+          scene2.add(m2);
+          D3.balls.push({ m: m2, e: e2, x: e2.x + Math.sin(a2) * (e2.r + 0.8), z: e2.z + Math.cos(a2) * (e2.r + 0.8), vx: Math.sin(a2) * 10.5, vz: Math.cos(a2) * 10.5, t: 5.5 });
+        }
+        sfx2("slam");
+        e2.t = 1.5;
+      }, go: (e2, dt2) => (e2.t -= dt2) <= 0 }
+    });
     function hop(e2) {
       const d2 = Math.min(W4.dist(e2, P3), 14), a2 = W4.angTo(e2, P3);
       e2.yaw = a2;
@@ -13229,10 +13942,10 @@ addEventListener('error', e => {
     function slap(e2, warn) {
       const x2 = e2.x + Math.sin(e2.yaw) * (e2.r + 1.9), z2 = e2.z + Math.cos(e2.yaw) * (e2.r + 1.9);
       zone({ x: x2, z: z2, r: 2.7, warn, live: 0.05, pool: "hit", quiet: false, dmg: 0 });
-      Object.assign(D2.haz.at(-1), { swipe: e2 });
+      Object.assign(D3.haz.at(-1), { swipe: e2 });
     }
     function runSwipes(e2) {
-      for (const h2 of D2.haz) if (h2.swipe === e2 && h2.t > h2.warn) {
+      for (const h2 of D3.haz) if (h2.swipe === e2 && h2.t > h2.warn) {
         h2.swipe = null;
         e2.swung = 0.3;
         W4.quake(0.4);
@@ -13328,7 +14041,7 @@ addEventListener('error', e => {
       e2.gone = e2.hidden = e2.mark = e2.run = e2.air = false;
       e2.sink = 0;
       e2.m.visible = true;
-      for (const h2 of D2.haz) h2.swipe = null;
+      for (const h2 of D3.haz) h2.swipe = null;
       rest(e2, t2);
     }
     function pose(e2, dt2, u2, b2) {
@@ -13348,7 +14061,7 @@ addEventListener('error', e => {
       if (act && a2 === "spiral") b2.rotation.y += dt2 * 9;
       else b2.rotation.y = W4.turn(b2.rotation.y, 0, k2);
       u2.arms.forEach((g2, i2) => {
-        const up2 = wind || act && ["nova", "rain", "summon", "quake", "pull", "march"].includes(a2);
+        const up2 = wind || act && ["nova", "rain", "summon", "quake", "pull", "march", "hunt", "bowl"].includes(a2);
         to2(g2, "x", e2.swung > 0 ? 0.7 : dizzy ? 0.7 : up2 ? -1.2 + Math.sin(c2 * 14 + i2) * 0.1 : e2.air ? -0.9 : Math.sin(c2 * 2.4 + i2 * 2) * 0.14 + (walk ? Math.sin(c2 * 7 + i2 * PI4) * 0.25 : 0), e2.swung > 0 ? 1 - Math.exp(-dt2 * 30) : k2);
       });
       u2.legs.forEach((g2, i2) => {
@@ -13377,8 +14090,8 @@ addEventListener('error', e => {
       }
     }
     function bossDown2(e2) {
-      const def = D2.def, r2 = D2.rooms.at(-1), first = !W4.S.beat.includes(def.id);
-      D2.won = r2.done = true;
+      const def = D3.def, r2 = D3.rooms.at(-1), first = !W4.S.beat.includes(def.id);
+      D3.won = r2.done = true;
       W4.boss = null;
       W4.S.dun.boss = null;
       W4.S.dun.won = true;
@@ -13390,28 +14103,28 @@ addEventListener('error', e => {
       sfx2("roar");
       for (const f2 of foes2) if (f2.minion) f2.dead = 0.25;
       for (let i2 = 0; i2 < 7; i2++) setTimeout(() => burst2(e2.x + (Math.random() - 0.5) * 5, Y2 + 1 + Math.random() * 4, e2.z + (Math.random() - 0.5) * 5, 26, i2 % 2 ? def.colour : "#ffe28a", 10, 9, 1.7), i2 * 140);
-      const n2 = first ? 15 + def.ch * 8 : 6 + def.ch * 3;
+      const n2 = first ? 15 + def.hard * 8 : 6 + def.hard * 3;
       for (let i2 = 0; i2 < Math.min(n2, 14); i2++) W4.drop(e2.x, Y2 + 2, e2.z, "shell");
       W4.S.coins += Math.max(0, n2 - 14);
       if (first) W4.S.beat.push(def.id);
-      const x2 = doorway("#ffd166", D2.c.wall), [dx, dz] = DIR[r2.from];
+      const x2 = doorway("#ffd166", D3.c.wall), [dx, dz] = DIR[r2.from];
       add(x2, r2.x - dx * (r2.h - 3), r2.z - dz * (r2.h - 3), Y2, Math.atan2(dx, dz));
-      D2.exits.push(x2);
+      D3.exits.push(x2);
       burst2(x2.position.x, Y2 + 2, x2.position.z, 40, "#ffd166", 7, 8, 1.4);
-      D2.out = { x: r2.x - dx * (r2.h - 4.4), z: r2.z - dz * (r2.h - 4.4) };
-      spot({ ...D2.out, r: 3, label: () => "Leave with your treasure", act: () => leave2() });
+      D3.out = { x: r2.x - dx * (r2.h - 4.4), z: r2.z - dz * (r2.h - 4.4) };
+      spot({ ...D3.out, r: 3, label: () => "Leave with your treasure", act: () => leave2() });
       W4.won(def, first);
     }
     return {
       get on() {
-        return !!D2;
+        return !!D3;
       },
       get now() {
-        return D2;
+        return D3;
       },
       enter,
       leave: leave2,
-      clear: () => D2 && clear(),
+      clear: () => D3 && clear(),
       run,
       hitAt,
       respawn,
@@ -13421,20 +14134,20 @@ addEventListener('error', e => {
       MOVES,
       Y: Y2,
       save() {
-        if (!D2) return;
+        if (!D3) return;
         const e2 = W4.boss;
         W4.S.dun.boss = e2 && !e2.dead ? { x: +e2.x.toFixed(1), z: +e2.z.toFixed(1), hp: e2.hp, max: e2.max } : null;
       },
       goal() {
-        if (D2.won) return { ...D2.out, y: Y2 + 4, name: "Way out" };
-        const r2 = D2.rooms[D2.room];
+        if (D3.won) return { ...D3.out, y: Y2 + 4, name: "Way out" };
+        const r2 = D3.rooms[D3.room];
         if (!r2.done || !r2.to) return null;
         const [dx, dz] = DIR[r2.to];
-        return { x: r2.x + dx * r2.h, z: r2.z + dz * r2.h, y: Y2 + 4, name: D2.rooms[r2.i + 1].k === "x" ? "Boss" : "Next room" };
+        return { x: r2.x + dx * r2.h, z: r2.z + dz * r2.h, y: Y2 + 4, name: D3.rooms[r2.i + 1].k === "x" ? "Boss" : "Next room" };
       },
       quest() {
-        const list = D2.rooms.map((r2) => [r2.k === "x" ? `Defeat ${D2.def.boss}` : TASK[r2.k], r2.done]);
-        return [D2.def.name, list.filter((q2, i2) => i2 >= D2.room - 1 && i2 <= D2.room + 1 || i2 === list.length - 1)];
+        const list = D3.rooms.map((r2) => [r2.k === "x" ? `Defeat ${D3.def.boss}` : TASK[r2.k], r2.done]);
+        return [D3.def.name, list.filter((q2, i2) => i2 >= D3.room - 1 && i2 <= D3.room + 1 || i2 === list.length - 1)];
       }
     };
   }
@@ -13444,24 +14157,31 @@ addEventListener('error', e => {
   var SEA = -0.25;
   var SITES = { doors: [{ x: 25, z: 90 }, { x: 73, z: 77 }, { x: -67, z: -33 }], cannons: [{ x: -10, z: 84, to: { x: 0, z: 24 } }, { x: -21, z: 21, to: { x: 0, z: 104 } }, { x: 27, z: 16, to: { x: 66, z: 6 } }], goal: { x: 25, z: 4 }, ball: { x: 14, z: 5 }, race: { x: 11, z: 27 } };
   var busySites = [...SITES.doors.map((d2) => ({ ...d2, r: 4 })), ...SITES.cannons.map((d2) => ({ ...d2, r: 2.5 })), { ...SITES.goal, r: 4 }];
-  var doorOf = (d2) => d2.ch ? ISLES[d2.ch - 1].doors[d2.n % 3] : SITES.doors[d2.n % 3];
+  var doorOf = (d2) => d2.ch ? ISLES[d2.ch - 1].doors[d2.k] : SITES.doors[d2.k];
   var near = (a2, x2, z2) => Math.hypot(a2.x - x2, a2.z - z2);
   function makeFun(W4) {
     const { P: P3, scene: scene2, foes: foes2, solids: solids2, spots: spots2, burst: burst2, sfx: sfx2, UI, put: put3, solid: solid2, scatter: scatter2, person: person3, keys: keys2 } = W4, bits2 = {};
-    const PLANTS = { ember: [["cinder", 5, 0.35], ["ember", 4, 1]], gloom: [["cap", 7, 0.55], ["capling", 3, 0]], frost: [["icicle", 5, 0.7], ["pine", 4, 0.4]], star: [["starry", 5, 0.35], ["gem", 5, 0.6]] };
+    const PLANTS = { ember: [["cinder", 5, 0.35], ["ember", 4, 1]], gloom: [["cap", 7, 0.55], ["capling", 3, 0]], frost: [["icicle", 5, 0.7], ["pine", 4, 0.4]], star: [["starry", 5, 0.35], ["gem", 5, 0.6]], coral: [["coral", 6, 0.6], ["shellrock", 5, 0.9]], candy: [["lollytree", 6, 0.35], ["cane", 6, 0.4], ["gum", 5, 0.9]], sand: [["spiny", 6, 0.5], ["ruin", 9, 0.8]], gear: [["cog", 7, 0.9], ["pipe", 7, 0.6]], spire: [["claw", 6, 0.9], ["fang", 5, 0.8]] }, LOW = { ember: 1.2, shellrock: 1.1, gum: 0.9, fang: 1.1 };
     const wild = [];
     for (const [n2, q2] of ISLES.entries()) {
       const rand3 = rng(70 + n2), lists = {}, taken2 = [], keep2 = [...q2.doors.map((d2) => ({ ...d2, r: 8 })), { ...q2.camp, r: 9 }];
       for (let i2 = 0; i2 < 900; i2++) {
-        const x2 = q2.x + (rand3() - 0.5) * 190, z2 = q2.z + (rand3() - 0.5) * 190, h2 = ground(x2, z2), [kind, gap, r2] = PLANTS[q2.id][rand3() < 0.6 ? 0 : 1];
-        if (h2 < 1.6 || slope(x2, z2).s > 0.8 || keep2.some((k2) => near(k2, x2, z2) < k2.r) || taken2.some((t2) => near(t2, x2, z2) < gap) || q2.id === "ember" && near(q2, x2, z2) < 34) continue;
+        const x2 = q2.x + (rand3() - 0.5) * 190, z2 = q2.z + (rand3() - 0.5) * 190, h2 = ground(x2, z2), list = PLANTS[q2.id], [kind, gap, r2] = list[rand3() < 0.6 ? 0 : 1 + Math.floor(rand3() * (list.length - 1))];
+        if (h2 < 1.6 || slope(x2, z2).s > 0.8 || keep2.some((k2) => near(k2, x2, z2) < k2.r) || taken2.some((t2) => near(t2, x2, z2) < gap) || near(q2, x2, z2) < (n2 > 3 ? 20 : q2.id === "ember" ? 34 : 0)) continue;
         const s2 = 0.8 + rand3() * 0.6;
         taken2.push({ x: x2, z: z2 });
         (lists[kind] ||= []).push({ x: x2, z: z2, s: s2 });
-        if (r2) solid2({ x: x2, z: z2, r: r2 * s2, top: h2 + (kind === "ember" ? 1.2 * s2 : 9) });
+        if (r2) solid2({ x: x2, z: z2, r: r2 * s2, top: h2 + (LOW[kind] ? LOW[kind] * s2 : 9) });
       }
       for (const [k2, list] of Object.entries(lists)) scatter2(k2 === "pine" ? PLANT.pine() : PROP[k2](), flat, list);
-      const dn2 = DUNGEONS.slice((n2 + 1) * 3, (n2 + 2) * 3), kinds = [...new Set(dn2.flatMap((d2) => d2.foes))].slice(0, 4);
+      if (n2 > 3) {
+        const { m: m2, r: r2 } = landmark(q2.id);
+        put3(m2, q2.x, q2.z, 0, ground(q2.x, q2.z));
+        if (q2.id === "sand") solid2({ x: q2.x, z: q2.z, w: 14, d: 14, top: 60 });
+        else solid2({ x: q2.x, z: q2.z, r: r2, top: 60 });
+        q2.mark = m2;
+      }
+      const dn2 = DUNGEONS.filter((d2) => d2.ch === n2 + 1), kinds = [...new Set(dn2.flatMap((d2) => d2.foes))].slice(0, 4);
       for (let i2 = 0, t2 = 0; i2 < 9 && t2 < 200; t2++) {
         const x2 = q2.x + (rand3() - 0.5) * 150, z2 = q2.z + (rand3() - 0.5) * 150;
         if (ground(x2, z2) < 2 || slope(x2, z2).s > 0.5 || keep2.some((k2) => near(k2, x2, z2) < k2.r + 6)) continue;
@@ -13495,16 +14215,21 @@ addEventListener('error', e => {
       ["cole", "Cole the Smith", { coat: "#6b3a30", trim: "#ffb13d", hair: "#2b1f1c", beard: "#3a2a24", skin: "#9c6644" }, "Welcome to Ember Isle! The mountain woke up angry. Something down there has been stoking it.", "You put the fires to sleep! I can finally cook without the pan melting."],
       ["moth", "Granny Moth", { coat: "#5a4a8a", trim: "#c79bff", hair: "#e9e4ff", bun: true, skin: "#f7cfa8" }, "Mind the mushrooms, dear. Things bump at night here, and lately they bump in the daytime too.", "So quiet now. I almost miss the bumping. Almost."],
       ["nils", "Nils", { coat: "#3f7fc4", trim: "#ffffff", hair: "#e2b45a", hat: "cap", skin: "#f2bf94" }, "Brrr. Winter came to Frostbell Isle and forgot to leave. The Queen in the Frozen Palace likes it that way.", "I saw a flower this morning! A real one! Thank you."],
-      ["stella", "Stella", { coat: "#7a4fc4", trim: "#ffd166", hair: "#ff9fd8", bun: true, skin: "#c98f68" }, "You made it to Starfall Isle! Our stars keep going missing. Something very big and very hungry is eating them.", "Look up. Every star is back where it belongs, and one of them is named after you."]
+      ["stella", "Stella", { coat: "#7a4fc4", trim: "#ffd166", hair: "#ff9fd8", bun: true, skin: "#c98f68" }, "You made it to Starfall Isle! Our stars keep going missing. Something very big and very hungry is eating them.", "Look up. Every star is back where it belongs, and one of them is named after you."],
+      ["marina", "Marina", { coat: "#2f9fa8", trim: "#ffd1c4", hair: "#d8597a", bun: true, skin: "#e0a377" }, "Welcome to Coral Isle! The reef is lovely, but something under it keeps stealing our boats and our sandwiches.", "The water is calm and nobody stung me today. You are my favourite person."],
+      ["toffee", "Uncle Toffee", { coat: "#ff8fc4", trim: "#ffffff", hair: "#ffffff", beard: "#ffffff", hat: "cap", skin: "#f7cfa8" }, "This is Candy Isle, and the sweets have started biting back! Please do not lick the houses.", "Peace at last. Have a gumdrop. This one does not have eyes."],
+      ["nadia", "Nadia the Digger", { coat: "#e0b45c", trim: "#2f6fc4", hair: "#231a1c", hat: "straw", skin: "#9c6644" }, "Mind your step on Sunscorch Isle. I dug up one tomb and now five of them are awake.", "All quiet under the sand. I will put my shovel away. Probably."],
+      ["cogsworth", "Tilly Sprocket", { coat: "#6b5a48", trim: "#ffb34a", hair: "#a8562f", bun: true, skin: "#ffdcc2" }, "I only left the machines running for one minute! Now they run Gearworks Isle and I live in this tent.", "Every switch is off. I promise to read the manual next time."],
+      ["ash", "Ash the Watcher", { coat: "#46336e", trim: "#d9a2ff", hair: "#e9e4dc", skin: "#6b4230" }, "So you reached Dragonspire Isle. Nobody comes here for the weather. The last dragon sleeps under that tower, and she is waking up.", "I have watched this tower for thirty years, and tonight I am going to bed early. Thank you, hero."]
     ];
     ISLES.forEach((q2, n2) => {
-      const [id2, name, look2, hi3, bye] = LOCALS[n2], three = DUNGEONS.slice((n2 + 1) * 3, (n2 + 2) * 3);
+      const [id2, name, look2, hi3, bye] = LOCALS[n2], three = DUNGEONS.filter((d2) => d2.ch === n2 + 1);
       person3(id2, name, look2, q2.camp.x + 5, q2.camp.z - 3, (who) => {
         const left2 = three.filter((d2) => !W4.S.beat.includes(d2.id));
-        UI.say(who, left2.length ? [left2.length === 3 ? hi3 : `${3 - left2.length} down, ${left2.length} to go! You are really doing it.`, `Try ${left2[0].name} next. ${left2[0].boss} lives there. You need to be level ${left2[0].need}.`] : [bye]);
+        UI.say(who, left2.length ? [left2.length === three.length ? hi3 : `${three.length - left2.length} down, ${left2.length} to go! You are really doing it.`, `Try ${left2[0].name} next. ${left2[0].boss} lives there. You need to be level ${left2[0].need}.`] : [bye]);
       });
     });
-    person3("finn", "Finn the Mapmaker", { coat: "#3f8f6a", trim: "#ffd166", hair: "#a8562f", hat: "cap", skin: "#ffdcc2" }, 19.5, 87.5, (who) => UI.say(who, W4.S.beat.length ? [`${W4.S.beat.length} of 15 dungeons beaten! ${W4.next()}`, "Four more islands lie across the sea. Sail there, or fly once you are level 10."] : ["See that glowing door? It goes down to the Slime Cellar. There are fifteen dungeons like it, three on every island.", "Beating creatures makes you stronger. Beat your first boss and you will jump straight to level 5!", "At level 10 a dragon or an owl will let you ride it. Level 60 is as high as anyone has ever gone.", UI.touch ? "Tap the book button to see every dungeon." : "Press L to open the adventure book and see every dungeon."]));
+    person3("finn", "Finn the Mapmaker", { coat: "#3f8f6a", trim: "#ffd166", hair: "#a8562f", hat: "cap", skin: "#ffdcc2" }, 19.5, 87.5, (who) => UI.say(who, W4.S.beat.length ? [`${W4.S.beat.length} of ${DUNGEONS.length} dungeons beaten! ${W4.next()}`, "Nine more islands lie across the sea, and Coral Isle is the closest, just south of here. Sail there, or fly once you are level 10."] : ["See that glowing door? It goes down to the Slime Cellar. There are forty dungeons like it, spread over ten islands.", "Beating creatures makes you stronger. Beat your first boss and you will jump straight to level 5!", "At level 10 a dragon or an owl will let you ride it. Level 60 is as high as anyone has ever gone.", UI.touch ? "Tap the book button to see every dungeon." : "Press L to open the adventure book and see every dungeon."]));
     person3("penny", "Penny", { coat: "#ff8fc4", trim: "#7fe0ee", hair: "#5a3022", bun: true, skin: "#e0a377" }, -8.5, 101.5, clothes);
     function clothes(who) {
       const list = Object.entries(SHOP_OUTFITS).filter(([id2]) => !W4.S.outfits.includes(id2)).slice(0, 5).map(([id2, cost]) => [`${W4.outfitName(id2)}, ${cost} shells`, () => {
@@ -13557,17 +14282,17 @@ addEventListener('error', e => {
     }
     const deep = (x2, z2, r2) => [[0, 0], [r2, 0], [-r2, 0], [0, r2], [0, -r2]].every(([a2, b2]) => ground(x2 + a2, z2 + b2) < -0.7);
     function pickRide(after) {
-      const go2 = (k2) => () => {
+      const go2 = ({ id: k2 }) => () => {
         W4.S.mount = k2;
         W4.store();
         sfx2("shard");
-        UI.toast(`Your ${k2} is ready! ${UI.touch ? "Tap the wing button" : "Press R"} to climb on and fly.`, 6e3);
+        UI.toast(`Your ${rideOf(k2).name} is ready! ${UI.touch ? "Tap the wing button" : "Press R"} to climb on and fly.`, 6e3);
         after?.();
       };
-      UI.ask(W4.S.mount ? "Your rides" : "You reached level 10!", W4.S.mount ? "Who do you want to fly with?" : "Two friends heard about you and want to carry you to other islands. Who will you ride?", [["The dragon, who breathes fire", go2("dragon")], ["The owl, who throws moonlight", go2("owl")]]);
+      UI.ask(W4.S.mount ? "Your rides" : "You reached level 10!", W4.S.mount ? "Who do you want to fly with?" : "Two friends heard about you and want to carry you to other islands. Who will you ride?", RIDES.filter((r2) => r2.lv <= Math.max(RIDE_LV, W4.S.lv)).map((r2) => [`${r2.name}, ${r2.text}`, go2(r2)]));
     }
     function fly() {
-      if (P3.ride === "dragon" || P3.ride === "owl") return off();
+      if (rideOf(P3.ride)) return off();
       if (busy() || P3.ride) return;
       if (W4.S.lv < RIDE_LV) return UI.toast(`You can ride a dragon or an owl at level ${RIDE_LV}. ${W4.next()}`, 3500);
       if (!W4.S.mount) return pickRide(fly);
@@ -13728,7 +14453,7 @@ addEventListener('error', e => {
         P3.swim = P3.block = P3.glide = false;
         return;
       }
-      const boat2 = P3.ride === "boat", b2 = boatNow(), top = (boat2 ? b2.speed : 27) * (P3.boost > 0 ? 1.35 : 1), push = Math.hypot(wx, wz), k2 = 1 - Math.exp(-dt2 * (boat2 ? 1.1 : 2.6));
+      const boat2 = P3.ride === "boat", b2 = boatNow(), top = (boat2 ? b2.speed : rideOf(P3.ride).speed) * (P3.boost > 0 ? 1.35 : 1), push = Math.hypot(wx, wz), k2 = 1 - Math.exp(-dt2 * (boat2 ? 1.1 : 2.6));
       const old = P3.yaw;
       if (push > 0.1) P3.yaw = W4.turn(P3.yaw, Math.atan2(wx, wz), 1 - Math.exp(-dt2 * (boat2 ? 2.1 / b2.size + 0.7 : 3.4)));
       P3.roll = lerp(P3.roll || 0, clamp((((P3.yaw - old + PI5) % (2 * PI5) + 2 * PI5) % (2 * PI5) - PI5) / (dt2 || 1) * -0.3, -0.55, 0.55), 1 - Math.exp(-dt2 * 5));
@@ -13777,9 +14502,9 @@ addEventListener('error', e => {
         P3.y = Math.min(P3.y, 85);
       }
       const far = Math.hypot(P3.x, P3.z);
-      if (far > 680) {
-        P3.x *= 680 / far;
-        P3.z *= 680 / far;
+      if (far > 1040) {
+        P3.x *= 1040 / far;
+        P3.z *= 1040 / far;
         UI.toast("Nothing but open sea out there.", 1500);
       }
     }
@@ -13796,13 +14521,13 @@ addEventListener('error', e => {
           aim = e2;
         }
       }
-      const n2 = boat2 ? b2.guns : 1, y2 = P3.y + (boat2 ? 1.1 * b2.size : 1.8);
+      const n2 = boat2 ? b2.guns : rideOf(P3.ride).shots || 1, y2 = P3.y + (boat2 ? 1.1 * b2.size : 1.8);
       reload = boat2 ? 0.9 : 0.42;
       sfx2(boat2 ? "slam" : "bolt");
       if (boat2) W4.quake(0.2);
       for (let i2 = 0; i2 < n2; i2++) {
         const t2 = aim ? W4.angTo(P3, aim) : a2, s2 = t2 + (i2 - (n2 - 1) / 2) * 0.13, d2 = aim ? best : 30, dy = aim ? aim.y + aim.r * 0.7 - y2 : -Math.sin(W4.view.pitch - 0.1) * 26;
-        W4.shoot(new Ts(P3.x + Math.sin(s2) * 2.5, y2, P3.z + Math.cos(s2) * 2.5), new Ts(Math.sin(s2) * d2, dy, Math.cos(s2) * d2), true, boat2 ? "#3a3f48" : P3.ride === "dragon" ? "#ff8a3c" : "#bfe6ff", 42, 2);
+        W4.shoot(new Ts(P3.x + Math.sin(s2) * 2.5, y2, P3.z + Math.cos(s2) * 2.5), new Ts(Math.sin(s2) * d2, dy, Math.cos(s2) * d2), true, boat2 ? "#3a3f48" : rideOf(P3.ride).shot, 42, 2);
       }
     }
     function poseRide(dt2, hero2) {
@@ -13842,14 +14567,15 @@ addEventListener('error', e => {
       m2.rotation.z = kind === "boat" ? roll * -0.35 + Math.sin(clock2 * 1.3) * 0.03 : roll;
       m2.rotation.x = kind === "boat" ? Math.sin(clock2 * 1.7) * 0.03 - Math.min(0.06, speed * 3e-3) : clamp(-vy * 0.025, -0.35, 0.35);
       if (kind === "boat") return;
-      const fast = vy > 2 ? 11 : speed > 4 ? 6 : 8, f2 = Math.sin(clock2 * fast);
+      const fast = (vy > 2 ? 11 : speed > 4 ? 6 : 8) * (kind === "bee" ? 5 : 1), f2 = Math.sin(clock2 * fast);
       u2.wings.forEach((w2, i2) => {
         w2.rotation.z = (i2 ? 1 : -1) * (f2 * 0.55 + 0.12);
       });
       u2.tails.forEach((t2) => {
-        t2.rotation.y = Math.sin(clock2 * 2.2) * 0.2;
+        if (kind === "whale") t2.rotation.x = Math.sin(clock2 * 2.6) * 0.3;
+        else t2.rotation.y = Math.sin(clock2 * 2.2) * 0.2;
       });
-      u2.body.position.y = -f2 * 0.13;
+      u2.body.position.y = -(kind === "bee" || kind === "serpent" ? Math.sin(clock2 * 3) : f2) * 0.13;
     }
     const ball2 = ball(), bp = { x: SITES.ball.x, z: SITES.ball.z, y: ground(SITES.ball.x, SITES.ball.z) + 0.55, vx: 0, vy: 0, vz: 0, wait: 0 };
     scene2.add(ball2);
@@ -14045,7 +14771,7 @@ addEventListener('error', e => {
     }
     const rand2 = rng(5), out2 = () => {
       for (; ; ) {
-        const a2 = rand2() * 7, r2 = 195 + rand2() * 380, x2 = Math.cos(a2) * r2, z2 = Math.sin(a2) * r2;
+        const a2 = rand2() * 7, r2 = 195 + rand2() * 640, x2 = Math.cos(a2) * r2, z2 = Math.sin(a2) * r2;
         if (ground(x2, z2) < -5 && !ISLES.some((q2) => near(q2, x2, z2) < q2.r + 14)) return { x: x2, z: z2 };
       }
     };
@@ -14105,6 +14831,11 @@ addEventListener('error', e => {
     const gone = [];
     function run(dt2) {
       if (W4.dungeons.on) return;
+      for (const q2 of ISLES) {
+        const on2 = near(q2, P3.x, P3.z) < 780;
+        q2.land.visible = on2;
+        if (q2.mark) q2.mark.visible = on2;
+      }
       runBall(dt2);
       runPads(dt2);
       runFishing(dt2);
@@ -14598,7 +15329,11 @@ addEventListener('error', e => {
     }));
     $2("whoRow").replaceChildren(...[["girl", "Girl"], ["boy", "Boy"]].map(([v2, text]) => button("who", v2, look2.who === v2, "", text)));
     $2("rideTitle").hidden = $2("rideRow").hidden = !look2.mount;
-    if (look2.mount) $2("rideRow").replaceChildren(...[["owl", "Owl"], ["dragon", "Dragon"]].map(([v2, text]) => button("mount", v2, look2.mount === v2, "", text)));
+    if (look2.mount) $2("rideRow").replaceChildren(...look2.rides.map((r2) => {
+      const b2 = button("mount", r2.id, look2.mount === r2.id, "", r2.open ? r2.name : `${r2.name}: level ${r2.lv}`);
+      b2.disabled = !r2.open;
+      return b2;
+    }));
     $2("bladeRow").replaceChildren(...Object.entries(BLADES).map(([v2, text]) => button("blade", v2, (look2.blade || "steel") === v2, "", text)));
     $2("gliderRow").replaceChildren(...Object.entries(GLIDES).map(([v2, text]) => button("glider", v2, (look2.glider || "leaf") === v2, "", text)));
     $2("styleRow").replaceChildren(...styles.map((s2) => button("style", s2, look2.style === s2, "", HAIR_NAME[s2])));
@@ -14692,8 +15427,8 @@ addEventListener('error', e => {
       cz = (Math.min(...zs2) + Math.max(...zs2)) / 2;
       span = Math.max(Math.max(...xs2) - Math.min(...xs2), Math.max(...zs2) - Math.min(...zs2)) + 14;
     } else if (wide2) {
-      span = 1060;
-      cz = -25;
+      span = 1810;
+      cz = -200;
     } else if (q2) {
       cx = q2.x;
       cz = q2.z;
@@ -14717,21 +15452,21 @@ addEventListener('error', e => {
         for (const n2 of npcs2) pin(g2, X2(n2.x), Z3(n2.z), 6, "#fff4e2");
       }
       for (const d2 of doors) {
-        const x2 = X2(d2.x), z2 = Z3(d2.z), r2 = wide2 ? 9 : 13;
+        const x2 = X2(d2.x), z2 = Z3(d2.z), r2 = wide2 ? 5 : 13;
         g2.save();
         g2.translate(x2, z2);
         g2.rotate(Math.PI / 4);
         g2.fillStyle = d2.done ? "#7be08f" : d2.open ? "#c79bff" : "#6b6478";
         g2.fillRect(-r2, -r2, r2 * 2, r2 * 2);
-        g2.lineWidth = 4;
+        g2.lineWidth = wide2 ? 2 : 4;
         g2.strokeStyle = "#1c2430";
         g2.strokeRect(-r2, -r2, r2 * 2, r2 * 2);
         g2.restore();
         if (!wide2) text(d2.name, x2, z2 + 40, 21);
       }
       if (wide2) {
-        text("Pebble Island", X2(0), Z3(-165), 34);
-        for (const i2 of ISLES) text(i2.name, X2(i2.x), Z3(i2.z - i2.r - 14), 32);
+        text("Pebble Island", X2(0), Z3(-165), 26);
+        for (const i2 of ISLES) text(i2.name, Math.max(108, Math.min(S3 - 108, X2(i2.x))), Z3(i2.z - i2.r - 14), 24);
       } else if (!q2) for (const i2 of Object.values(PLACE)) text(i2.name, X2(i2.x), Z3(i2.z) + (i2 === PLACE.light ? 58 : -44), 30);
     }
     if (goal2) pin(g2, X2(goal2.x), Z3(goal2.z), 14, "#ffd166");
@@ -14942,6 +15677,7 @@ addEventListener('error', e => {
     dun: null,
     // level, experience, dungeons beaten, chests opened there, and the dungeon you are in
     mount: null,
+    rides: 0,
     boats: [],
     boat: -1,
     ride: null,
@@ -15007,6 +15743,16 @@ addEventListener('error', e => {
     gloom: { top: "#1a1440", low: "#6f5aa8", glow: "#c9a2ff", sun: "#c8b4ff", hemi: "#a99ae0", earth: "#40345e", si: 2, hi: 1.6 },
     frost: { top: "#2a5f9c", low: "#cfe9fa", glow: "#ffffff", sun: "#eaf6ff", hemi: "#cfe6ff", earth: "#7f9ab8", si: 2.6, hi: 1.6 },
     star: { top: "#0d0a35", low: "#7a3f9c", glow: "#ff9fe4", sun: "#ffc9f0", hemi: "#a08cf0", earth: "#3a2a6a", si: 2.1, hi: 1.7 },
+    coral: { top: "#1f8fc0", low: "#ffd9b8", glow: "#fff0c4", sun: "#fff0d0", hemi: "#c4f0f4", earth: "#c49a8a", si: 2.7, hi: 1.7 },
+    candy: { top: "#8f6fe0", low: "#ffd1ec", glow: "#ffffff", sun: "#fff4fa", hemi: "#ffe0f4", earth: "#b08a9a", si: 2.5, hi: 1.7 },
+    sand: { top: "#3f8fd0", low: "#ffe0a0", glow: "#fff6d0", sun: "#fff0c0", hemi: "#ffe9c0", earth: "#b08a50", si: 3, hi: 1.6 },
+    gear: { top: "#4a5a6e", low: "#e0b48a", glow: "#ffc27a", sun: "#ffd9a8", hemi: "#c9cfd8", earth: "#6a5a48", si: 2.4, hi: 1.6 },
+    spire: { top: "#150c2c", low: "#5f3f7a", glow: "#ff8fe0", sun: "#d9b8ff", hemi: "#9a8cc8", earth: "#3a3050", si: 2, hi: 1.7 },
+    d_sea: { top: "#062436", low: "#145a74", glow: "#7ff0e0", sun: "#d6fbff", hemi: "#a0dce8", earth: "#2f5a6a", si: 1.7, hi: 1.7 },
+    d_candy: { top: "#5a2f6a", low: "#e08fc0", glow: "#ffffff", sun: "#fff4fa", hemi: "#ffd9ee", earth: "#a0707a", si: 1.6, hi: 1.4 },
+    d_sand: { top: "#1c1208", low: "#6a4520", glow: "#ffd166", sun: "#ffe6b0", hemi: "#f0d0a0", earth: "#6a4a28", si: 1.8, hi: 1.6 },
+    d_gear: { top: "#10141a", low: "#4a4038", glow: "#ffb34a", sun: "#ffe0b8", hemi: "#c0c8d0", earth: "#4a4238", si: 1.8, hi: 1.6 },
+    d_spire: { top: "#08040f", low: "#3a1f56", glow: "#d9a2ff", sun: "#e4d0ff", hemi: "#a898d8", earth: "#30264a", si: 1.8, hi: 1.8 },
     d_under: { top: "#0c1a2c", low: "#1d3a4c", glow: "#7dffd6", sun: "#d6f0ff", hemi: "#a9c8e0", earth: "#4a4560", si: 1.7, hi: 1.7 },
     d_fire: { top: "#1c0a10", low: "#5a1f1a", glow: "#ff8a3c", sun: "#ffc79a", hemi: "#e8a890", earth: "#5a3030", si: 1.8, hi: 1.7 },
     d_gloom: { top: "#0c0820", low: "#33235c", glow: "#c79bff", sun: "#d9c8ff", hemi: "#ab9ce0", earth: "#3a2e58", si: 1.7, hi: 1.7 },
@@ -15797,7 +16543,9 @@ addEventListener('error', e => {
   var XP = { gloop: 6, crab: 8, wisp: 8 };
   var BLOOD = { crab: "#ff8a66", wisp: "#9be3f7", murk: "#7dffd6", bat: "#7a68a0", bones: "#f3ead2", imp: "#ff7a4a", shroom: "#ffd9ec", shark: "#8fb4d0" };
   function spawn(kind, x2, z2, extra = {}) {
-    const m2 = kind === "boss" ? boss(extra.id) : ["bat", "bones", "imp", "shroom", "shark"].includes(kind) ? foe(kind) : creature(kind);
+    const skin = kind;
+    kind = SKIN[kind] || kind;
+    const m2 = kind === "boss" ? boss(extra.id) : skin !== kind || ["bat", "bones", "imp", "shroom", "shark"].includes(kind) ? foe(skin) : creature(kind);
     scene.add(m2);
     const e2 = { kind, x: x2, z: z2, y: ground(x2, z2), vx: 0, vz: 0, vy: 0, home: { x: x2, z: z2 }, yaw: Math.random() * 6, t: Math.random() * 2, state: "idle", flash: 0, m: m2, max: KIND[kind].hp, ...KIND[kind], ...extra };
     if (extra.boost) e2.hp = e2.max = KIND[kind].hp * extra.boost;
@@ -15890,9 +16638,10 @@ addEventListener('error', e => {
       levelTo(lv);
     } else gain(extra);
   }
-  var nextDungeon = () => DUNGEONS.find((d2) => !S2.beat.includes(d2.id));
+  var byLevel = [...DUNGEONS].sort((a2, b2) => a2.need - b2.need);
+  var nextDungeon = () => byLevel.find((d2) => !S2.beat.includes(d2.id));
   var advice = () => {
-    const d2 = DUNGEONS.find((q2) => !S2.beat.includes(q2.id) && q2.need <= S2.lv);
+    const d2 = byLevel.find((q2) => !S2.beat.includes(q2.id) && q2.need <= S2.lv);
     return d2 ? `Beat ${d2.boss} in the ${d2.name.replace(/^The /, "")} to get stronger.` : "Beat more creatures to level up.";
   };
   W3.y0 = ground(W3.x, W3.z);
@@ -16773,7 +17522,7 @@ addEventListener('error', e => {
       [S2.shards.peak ? "Frostpeak" : "Frostpeak: climb to the top", S2.shards.peak],
       ...left().length ? [] : [[bossFight ? "Defeat ???" : "Bring them to the altar", false]]
     ]];
-    return S2.stage === 3 ? ["Bring back the morning", [["Light the lamp at the lighthouse", false]]] : ["Hero of the harbour", [[`Golden shells ${S2.shells.length}/${shellAt.length}`, S2.shells.length === shellAt.length], [`Chests ${S2.chests.length}/${chests.length}`, S2.chests.length === chests.length], [`Dungeons ${S2.beat.length}/15`, S2.beat.length === 15]]];
+    return S2.stage === 3 ? ["Bring back the morning", [["Light the lamp at the lighthouse", false]]] : ["Hero of the harbour", [[`Golden shells ${S2.shells.length}/${shellAt.length}`, S2.shells.length === shellAt.length], [`Chests ${S2.chests.length}/${chests.length}`, S2.chests.length === chests.length], [`Dungeons ${S2.beat.length}/${DUNGEONS.length}`, S2.beat.length === DUNGEONS.length]]];
   }
   function finale() {
     sfx("shard");
@@ -16864,6 +17613,15 @@ addEventListener('error', e => {
     ...Object.entries(LEVEL_OUTFITS).map(([id2, lv]) => [id2, "", `Reach level ${lv}`, () => S2.lv >= lv]),
     ...Object.entries(SHOP_OUTFITS).map(([id2, cost]) => [id2, "", `Buy from Penny, ${cost} shells`, () => false])
   ];
+  function checkRides() {
+    const open = RIDES.filter((r2) => r2.lv <= S2.lv), fresh = open.slice(Math.max(2, S2.rides));
+    if (!S2.mount || open.length <= S2.rides || dungeons.on || P2.dead) return;
+    S2.rides = open.length;
+    if (!fresh.length) return;
+    store();
+    sfx("shard");
+    toast(`${fresh.length > 1 ? `${fresh.length} new creatures want` : `The ${fresh[0].name} wants`} to carry you! ${touch ? "Tap the dress button" : "Press C"} and pick your ride.`, 7e3);
+  }
   var newT = 0;
   var dressYaw = 0;
   var roomUp = 0;
@@ -16931,9 +17689,13 @@ addEventListener('error', e => {
   function wardrobe2() {
     const own = closet(S2.look.who);
     const open = (o2) => S2.outfits.includes(o2[0]);
-    wardrobe({ ...S2.look, mount: S2.mount }, LOOK2, Object.keys(own.hair), [...OUTFITS].sort((a2, b2) => open(b2) - open(a2)).map((o2) => ({ id: o2[0], name: outfitName(o2), how: o2[2], open: open(o2), secret: o2[0] === "angel", coat: own.outfits[o2[0]].coat, trim: own.outfits[o2[0]].trim })), (key, value) => {
+    wardrobe({ ...S2.look, mount: S2.mount, rides: RIDES.map((r2) => ({ ...r2, open: r2.lv <= S2.lv })) }, LOOK2, Object.keys(own.hair), [...OUTFITS].sort((a2, b2) => open(b2) - open(a2)).map((o2) => ({ id: o2[0], name: outfitName(o2), how: o2[2], open: open(o2), secret: o2[0] === "angel", coat: own.outfits[o2[0]].coat, trim: own.outfits[o2[0]].trim })), (key, value) => {
       if (key === "outfit" && !S2.outfits.includes(value)) return secret(true);
       if (key === "mount") {
+        if (rideOf(value).lv > S2.lv) {
+          sfx("wrong");
+          return;
+        }
         S2.mount = value;
         store();
         sfx("flap");
@@ -17169,8 +17931,8 @@ addEventListener('error', e => {
     won(def, first) {
       if (first) {
         award(def.gives, 80 + def.need * 8);
-        const left2 = 15 - S2.beat.length;
-        setTimeout(() => toast(left2 ? `${def.boss} is beaten! ${left2} dungeon${left2 > 1 ? "s" : ""} to go. The golden door leads out.` : "All 15 dungeons beaten! The sea has never had a hero like you.", 6e3), 1500);
+        const left2 = DUNGEONS.length - S2.beat.length;
+        setTimeout(() => toast(left2 ? `${def.boss} is beaten! ${left2} dungeon${left2 > 1 ? "s" : ""} to go. The golden door leads out.` : "All 40 dungeons beaten! The sea has never had a hero like you.", 6e3), 1500);
       } else {
         gain(60 + def.need * 8);
         toast(`${def.boss} is beaten again! The golden door leads out.`, 4e3);
@@ -17498,10 +18260,10 @@ addEventListener('error', e => {
     wasSwing = P2.swing;
     if (net.on && mode !== "title") {
       const r2 = (v2) => Math.round(v2 * 100) / 100;
-      send([r2(P2.x), r2(P2.y), r2(P2.z), r2(P2.yaw % (2 * PI6)), P2.ride === "crew" ? nameSum(fun.mate.name) : mode === "play" ? r2(Math.hypot(P2.vx, P2.vz)) : 0, (P2.grounded ? 0 : DO.air) | (P2.glide ? DO.glide : 0) | (P2.swim ? DO.swim : 0) | (P2.block ? DO.block : 0) | (P2.dodge > 0 ? DO.dodge : 0) | (P2.dead ? DO.dead : 0) | (P2.ride ? DO[P2.ride] | (P2.ride === "boat" ? S2.boat * 512 : P2.ride === "crew" ? fun.mate.seat * 4096 : 0) : 0), swings + 1e3 * (Math.max(0, BLADE.indexOf(S2.look.blade)) * 8 + Math.max(0, GLIDE.indexOf(S2.look.glider)))]);
+      send([r2(P2.x), r2(P2.y), r2(P2.z), r2(P2.yaw % (2 * PI6)), P2.ride === "crew" ? nameSum(fun.mate.name) : mode === "play" ? r2(Math.hypot(P2.vx, P2.vz)) : 0, (P2.grounded ? 0 : DO.air) | (P2.glide ? DO.glide : 0) | (P2.swim ? DO.swim : 0) | (P2.block ? DO.block : 0) | (P2.dodge > 0 ? DO.dodge : 0) | (P2.dead ? DO.dead : 0) | (P2.ride ? (DO[P2.ride] || DO.owl | (RIDES.findIndex((r3) => r3.id === P2.ride) - 1) * 4096) | (P2.ride === "boat" ? S2.boat * 512 : P2.ride === "crew" ? fun.mate.seat * 4096 : 0) : 0), swings + 1e3 * (Math.max(0, BLADE.indexOf(S2.look.blade)) * 8 + Math.max(0, GLIDE.indexOf(S2.look.glider)))]);
     }
     for (const [id2, f2] of friends) if (!net.peers.has(id2)) {
-      rideOf(f2, 0);
+      rideOf2(f2, 0);
       if (f2.m) {
         f2.peer = { look: {} };
         scene.remove(f2.m);
@@ -17566,8 +18328,8 @@ addEventListener('error', e => {
     }
     fun.runCrew(dt2, hero);
   }
-  function rideOf(f2, flags) {
-    const kind = flags & DO.owl ? "owl" : flags & DO.dragon ? "dragon" : flags & DO.boat ? "boat" : "", size = flags >> 9 & 3, sig = kind + size + f2.peer?.look?.scarf;
+  function rideOf2(f2, flags) {
+    const kind = flags & DO.owl ? RIDES[1 + (flags >> 12 & 7)]?.id || "owl" : flags & DO.dragon ? "dragon" : flags & DO.boat ? "boat" : "", size = flags >> 9 & 3, sig = kind + size + f2.peer?.look?.scarf;
     if (f2.rideSig === sig) return kind;
     f2.rideSig = sig;
     if (f2.ride) {
@@ -17621,7 +18383,7 @@ addEventListener('error', e => {
       to2(u2.armR, "x", glide ? -2.9 : air ? -1 : w2 * r2 * 0.9);
       to2(u2.armR, "z", 0.25);
     }
-    const ride = rideOf(f2, flags);
+    const ride = rideOf2(f2, flags);
     f2.kind = ride;
     f2.hull = flags >> 9 & 3;
     u2.shield.visible = on2(DO.block);
@@ -17815,7 +18577,7 @@ addEventListener('error', e => {
     $3("tBolt").classList.toggle("on", has("ruins"));
     $3("rideBtn").hidden = S2.lv < RIDE_LV || dungeons.on || !!bossFight;
     $3("boatBtn").hidden = S2.boat < 0 && P2.ride !== "crew" || dungeons.on || !!bossFight;
-    $3("rideBtn").classList.toggle("in", P2.ride === "owl" || P2.ride === "dragon");
+    $3("rideBtn").classList.toggle("in", !!rideOf(P2.ride));
     $3("boatBtn").classList.toggle("in", fun.hull >= 0);
     $3("flash").style.opacity = Math.max(0, $3("flash").style.opacity - dt2 * 2);
     near2 = null;
@@ -17865,6 +18627,7 @@ addEventListener('error', e => {
       }
       if (!talking() && !bossFight) {
         checkOutfits(dt2);
+        if (newT === 0) checkRides();
         calm();
         runReturns();
         if (askRide && !dungeons.on && !P2.ride && P2.grounded && !P2.dead) {
@@ -18032,7 +18795,7 @@ addEventListener('error', e => {
       }
       if (code) join(code, kept(NICK), { ...S2.look }, null);
     }
-    if (window.__manual) window.game = { dungeons, fun, gain, award, dressing, secret, trySecret, book: book2, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S2, P: P2, view, keys, press, step: step2, render, foes, ledges, goal, solids, get mode() {
+    if (window.__manual) window.game = { B: bosses_exports, K: models_exports, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book: book2, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S2, P: P2, view, keys, press, step: step2, render, foes, ledges, goal, solids, get mode() {
       return mode;
     }, SHARD, begin, near: () => near2, talking, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory };
     else requestAnimationFrame(loop);

@@ -3,30 +3,31 @@ import * as THREE from 'three';
 import { clamp, lerp, rng, noise, ground, slope, ISLES, PLACE } from './terrain.js';
 import * as K from './models.js';
 import * as B from './bosses.js';
-import { CHAPTERS, DUNGEONS, BOATS, RIDE_LV, power, SHOP_OUTFITS } from './data.js';
+import { CHAPTERS, DUNGEONS, BOATS, RIDE_LV, RIDES, rideOf, power, SHOP_OUTFITS } from './data.js';
 
 const { PI } = Math, SEA = -0.25;
 // Where things stand on Pebble Island. The world keeps trees away from these.
 export const SITES = { doors: [{ x: 25, z: 90 }, { x: 73, z: 77 }, { x: -67, z: -33 }], cannons: [{ x: -10, z: 84, to: { x: 0, z: 24 } }, { x: -21, z: 21, to: { x: 0, z: 104 } }, { x: 27, z: 16, to: { x: 66, z: 6 } }], goal: { x: 25, z: 4 }, ball: { x: 14, z: 5 }, race: { x: 11, z: 27 } };
 export const busySites = [...SITES.doors.map(d => ({ ...d, r: 4 })), ...SITES.cannons.map(d => ({ ...d, r: 2.5 })), { ...SITES.goal, r: 4 }];
-export const doorOf = d => (d.ch ? ISLES[d.ch - 1].doors[d.n % 3] : SITES.doors[d.n % 3]);
+export const doorOf = d => (d.ch ? ISLES[d.ch - 1].doors[d.k] : SITES.doors[d.k]);
 const near = (a, x, z) => Math.hypot(a.x - x, a.z - z);
 
 export function makeFun(W) {
   const { P, scene, foes, solids, spots, burst, sfx, UI, put, solid, scatter, person, keys } = W, bits = {};
 
   /* ---------- islands: plants, doors, campfires, islanders ---------- */
-  const PLANTS = { ember: [['cinder', 5, 0.35], ['ember', 4, 1]], gloom: [['cap', 7, 0.55], ['capling', 3, 0]], frost: [['icicle', 5, 0.7], ['pine', 4, 0.4]], star: [['starry', 5, 0.35], ['gem', 5, 0.6]] };
+  const PLANTS = { ember: [['cinder', 5, 0.35], ['ember', 4, 1]], gloom: [['cap', 7, 0.55], ['capling', 3, 0]], frost: [['icicle', 5, 0.7], ['pine', 4, 0.4]], star: [['starry', 5, 0.35], ['gem', 5, 0.6]], coral: [['coral', 6, 0.6], ['shellrock', 5, 0.9]], candy: [['lollytree', 6, 0.35], ['cane', 6, 0.4], ['gum', 5, 0.9]], sand: [['spiny', 6, 0.5], ['ruin', 9, 0.8]], gear: [['cog', 7, 0.9], ['pipe', 7, 0.6]], spire: [['claw', 6, 0.9], ['fang', 5, 0.8]] }, LOW = { ember: 1.2, shellrock: 1.1, gum: 0.9, fang: 1.1 };
   const wild = []; // creatures that live outdoors and come back after a while
   for (const [n, q] of ISLES.entries()) {
     const rand = rng(70 + n), lists = {}, taken = [], keep = [...q.doors.map(d => ({ ...d, r: 8 })), { ...q.camp, r: 9 }];
     for (let i = 0; i < 900; i++) {
-      const x = q.x + (rand() - 0.5) * 190, z = q.z + (rand() - 0.5) * 190, h = ground(x, z), [kind, gap, r] = PLANTS[q.id][rand() < 0.6 ? 0 : 1];
-      if (h < 1.6 || slope(x, z).s > 0.8 || keep.some(k => near(k, x, z) < k.r) || taken.some(t => near(t, x, z) < gap) || (q.id === 'ember' && near(q, x, z) < 34)) continue;
-      const s = 0.8 + rand() * 0.6; taken.push({ x, z }); (lists[kind] ||= []).push({ x, z, s }); if (r) solid({ x, z, r: r * s, top: h + (kind === 'ember' ? 1.2 * s : 9) });
+      const x = q.x + (rand() - 0.5) * 190, z = q.z + (rand() - 0.5) * 190, h = ground(x, z), list = PLANTS[q.id], [kind, gap, r] = list[rand() < 0.6 ? 0 : 1 + Math.floor(rand() * (list.length - 1))];
+      if (h < 1.6 || slope(x, z).s > 0.8 || keep.some(k => near(k, x, z) < k.r) || taken.some(t => near(t, x, z) < gap) || near(q, x, z) < (n > 3 ? 20 : q.id === 'ember' ? 34 : 0)) continue;
+      const s = 0.8 + rand() * 0.6; taken.push({ x, z }); (lists[kind] ||= []).push({ x, z, s }); if (r) solid({ x, z, r: r * s, top: h + (LOW[kind] ? LOW[kind] * s : 9) });
     }
     for (const [k, list] of Object.entries(lists)) scatter(k === 'pine' ? K.PLANT.pine() : B.PROP[k](), K.flat, list);
-    const dn = DUNGEONS.slice((n + 1) * 3, (n + 2) * 3), kinds = [...new Set(dn.flatMap(d => d.foes))].slice(0, 4);
+    if (n > 3) { const { m, r } = B.landmark(q.id); put(m, q.x, q.z, 0, ground(q.x, q.z)); if (q.id === 'sand') solid({ x: q.x, z: q.z, w: 14, d: 14, top: 60 }); else solid({ x: q.x, z: q.z, r, top: 60 }); q.mark = m; }
+    const dn = DUNGEONS.filter(d => d.ch === n + 1), kinds = [...new Set(dn.flatMap(d => d.foes))].slice(0, 4);
     for (let i = 0, t = 0; i < 9 && t < 200; t++) { const x = q.x + (rand() - 0.5) * 150, z = q.z + (rand() - 0.5) * 150; if (ground(x, z) < 2 || slope(x, z).s > 0.5 || keep.some(k => near(k, x, z) < k.r + 6)) continue; wild.push({ kind: kinds[i++ % kinds.length], x, z, lv: dn[0].need }); }
   }
   bits.wild = wild;
@@ -44,11 +45,16 @@ export function makeFun(W) {
   const LOCALS = [['cole', 'Cole the Smith', { coat: '#6b3a30', trim: '#ffb13d', hair: '#2b1f1c', beard: '#3a2a24', skin: '#9c6644' }, 'Welcome to Ember Isle! The mountain woke up angry. Something down there has been stoking it.', 'You put the fires to sleep! I can finally cook without the pan melting.'],
     ['moth', 'Granny Moth', { coat: '#5a4a8a', trim: '#c79bff', hair: '#e9e4ff', bun: true, skin: '#f7cfa8' }, 'Mind the mushrooms, dear. Things bump at night here, and lately they bump in the daytime too.', 'So quiet now. I almost miss the bumping. Almost.'],
     ['nils', 'Nils', { coat: '#3f7fc4', trim: '#ffffff', hair: '#e2b45a', hat: 'cap', skin: '#f2bf94' }, 'Brrr. Winter came to Frostbell Isle and forgot to leave. The Queen in the Frozen Palace likes it that way.', 'I saw a flower this morning! A real one! Thank you.'],
-    ['stella', 'Stella', { coat: '#7a4fc4', trim: '#ffd166', hair: '#ff9fd8', bun: true, skin: '#c98f68' }, 'You made it to Starfall Isle! Our stars keep going missing. Something very big and very hungry is eating them.', 'Look up. Every star is back where it belongs, and one of them is named after you.']];
-  ISLES.forEach((q, n) => { const [id, name, look, hi, bye] = LOCALS[n], three = DUNGEONS.slice((n + 1) * 3, (n + 2) * 3);
-    person(id, name, look, q.camp.x + 5, q.camp.z - 3, who => { const left = three.filter(d => !W.S.beat.includes(d.id)); UI.say(who, left.length ? [left.length === 3 ? hi : `${3 - left.length} down, ${left.length} to go! You are really doing it.`, `Try ${left[0].name} next. ${left[0].boss} lives there. You need to be level ${left[0].need}.`] : [bye]); });
+    ['stella', 'Stella', { coat: '#7a4fc4', trim: '#ffd166', hair: '#ff9fd8', bun: true, skin: '#c98f68' }, 'You made it to Starfall Isle! Our stars keep going missing. Something very big and very hungry is eating them.', 'Look up. Every star is back where it belongs, and one of them is named after you.'],
+    ['marina', 'Marina', { coat: '#2f9fa8', trim: '#ffd1c4', hair: '#d8597a', bun: true, skin: '#e0a377' }, 'Welcome to Coral Isle! The reef is lovely, but something under it keeps stealing our boats and our sandwiches.', 'The water is calm and nobody stung me today. You are my favourite person.'],
+    ['toffee', 'Uncle Toffee', { coat: '#ff8fc4', trim: '#ffffff', hair: '#ffffff', beard: '#ffffff', hat: 'cap', skin: '#f7cfa8' }, 'This is Candy Isle, and the sweets have started biting back! Please do not lick the houses.', 'Peace at last. Have a gumdrop. This one does not have eyes.'],
+    ['nadia', 'Nadia the Digger', { coat: '#e0b45c', trim: '#2f6fc4', hair: '#231a1c', hat: 'straw', skin: '#9c6644' }, 'Mind your step on Sunscorch Isle. I dug up one tomb and now five of them are awake.', 'All quiet under the sand. I will put my shovel away. Probably.'],
+    ['cogsworth', 'Tilly Sprocket', { coat: '#6b5a48', trim: '#ffb34a', hair: '#a8562f', bun: true, skin: '#ffdcc2' }, 'I only left the machines running for one minute! Now they run Gearworks Isle and I live in this tent.', 'Every switch is off. I promise to read the manual next time.'],
+    ['ash', 'Ash the Watcher', { coat: '#46336e', trim: '#d9a2ff', hair: '#e9e4dc', skin: '#6b4230' }, 'So you reached Dragonspire Isle. Nobody comes here for the weather. The last dragon sleeps under that tower, and she is waking up.', 'I have watched this tower for thirty years, and tonight I am going to bed early. Thank you, hero.']];
+  ISLES.forEach((q, n) => { const [id, name, look, hi, bye] = LOCALS[n], three = DUNGEONS.filter(d => d.ch === n + 1);
+    person(id, name, look, q.camp.x + 5, q.camp.z - 3, who => { const left = three.filter(d => !W.S.beat.includes(d.id)); UI.say(who, left.length ? [left.length === three.length ? hi : `${three.length - left.length} down, ${left.length} to go! You are really doing it.`, `Try ${left[0].name} next. ${left[0].boss} lives there. You need to be level ${left[0].need}.`] : [bye]); });
   });
-  person('finn', 'Finn the Mapmaker', { coat: '#3f8f6a', trim: '#ffd166', hair: '#a8562f', hat: 'cap', skin: '#ffdcc2' }, 19.5, 87.5, who => UI.say(who, W.S.beat.length ? [`${W.S.beat.length} of 15 dungeons beaten! ${W.next()}`, 'Four more islands lie across the sea. Sail there, or fly once you are level 10.'] : ['See that glowing door? It goes down to the Slime Cellar. There are fifteen dungeons like it, three on every island.', 'Beating creatures makes you stronger. Beat your first boss and you will jump straight to level 5!', 'At level 10 a dragon or an owl will let you ride it. Level 60 is as high as anyone has ever gone.', UI.touch ? 'Tap the book button to see every dungeon.' : 'Press L to open the adventure book and see every dungeon.']));
+  person('finn', 'Finn the Mapmaker', { coat: '#3f8f6a', trim: '#ffd166', hair: '#a8562f', hat: 'cap', skin: '#ffdcc2' }, 19.5, 87.5, who => UI.say(who, W.S.beat.length ? [`${W.S.beat.length} of ${DUNGEONS.length} dungeons beaten! ${W.next()}`, 'Nine more islands lie across the sea, and Coral Isle is the closest, just south of here. Sail there, or fly once you are level 10.'] : ['See that glowing door? It goes down to the Slime Cellar. There are forty dungeons like it, spread over ten islands.', 'Beating creatures makes you stronger. Beat your first boss and you will jump straight to level 5!', 'At level 10 a dragon or an owl will let you ride it. Level 60 is as high as anyone has ever gone.', UI.touch ? 'Tap the book button to see every dungeon.' : 'Press L to open the adventure book and see every dungeon.']));
   person('penny', 'Penny', { coat: '#ff8fc4', trim: '#7fe0ee', hair: '#5a3022', bun: true, skin: '#e0a377' }, -8.5, 101.5, clothes);
   function clothes(who) {
     const list = Object.entries(SHOP_OUTFITS).filter(([id]) => !W.S.outfits.includes(id)).slice(0, 5).map(([id, cost]) => [`${W.outfitName(id)}, ${cost} shells`, () => {
@@ -68,11 +74,11 @@ export function makeFun(W) {
   function wetNear(x, z) { const size = boatNow().size; for (let r = 0; r <= 26; r += 2) for (let a = 0; a < 16; a++) { const px = x + Math.cos(a / 16 * PI * 2) * r, pz = z + Math.sin(a / 16 * PI * 2) * r; if (deep(px, pz, size * 1.8) && !solids.some(s => s.base === 0.9 && Math.abs(px - s.x) < s.w + size * 1.5 && Math.abs(pz - s.z) < s.d + size * 2)) return { x: px, z: pz }; } return null; }
   const deep = (x, z, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => ground(x + a, z + b) < -0.7);
   function pickRide(after) {
-    const go = k => () => { W.S.mount = k; W.store(); sfx('shard'); UI.toast(`Your ${k} is ready! ${UI.touch ? 'Tap the wing button' : 'Press R'} to climb on and fly.`, 6000); after?.(); };
-    UI.ask(W.S.mount ? 'Your rides' : 'You reached level 10!', W.S.mount ? 'Who do you want to fly with?' : 'Two friends heard about you and want to carry you to other islands. Who will you ride?', [['The dragon, who breathes fire', go('dragon')], ['The owl, who throws moonlight', go('owl')]]);
+    const go = ({ id: k }) => () => { W.S.mount = k; W.store(); sfx('shard'); UI.toast(`Your ${rideOf(k).name} is ready! ${UI.touch ? 'Tap the wing button' : 'Press R'} to climb on and fly.`, 6000); after?.(); };
+    UI.ask(W.S.mount ? 'Your rides' : 'You reached level 10!', W.S.mount ? 'Who do you want to fly with?' : 'Two friends heard about you and want to carry you to other islands. Who will you ride?', RIDES.filter(r => r.lv <= Math.max(RIDE_LV, W.S.lv)).map(r => [`${r.name}, ${r.text}`, go(r)]));
   }
   function fly() { // R: climb on or off
-    if (P.ride === 'dragon' || P.ride === 'owl') return off();
+    if (rideOf(P.ride)) return off();
     if (busy() || P.ride) return;
     if (W.S.lv < RIDE_LV) return UI.toast(`You can ride a dragon or an owl at level ${RIDE_LV}. ${W.next()}`, 3500);
     if (!W.S.mount) return pickRide(fly);
@@ -131,7 +137,7 @@ export function makeFun(W) {
   }
   function runRide(dt, wx, wz) { // moves you while you are riding
     if (P.ride === 'crew') { P.jumps = 0; P.grounded = false; P.swim = P.block = P.glide = false; return; } // the captain steers
-    const boat = P.ride === 'boat', b = boatNow(), top = (boat ? b.speed : 27) * (P.boost > 0 ? 1.35 : 1), push = Math.hypot(wx, wz), k = 1 - Math.exp(-dt * (boat ? 1.1 : 2.6));
+    const boat = P.ride === 'boat', b = boatNow(), top = (boat ? b.speed : rideOf(P.ride).speed) * (P.boost > 0 ? 1.35 : 1), push = Math.hypot(wx, wz), k = 1 - Math.exp(-dt * (boat ? 1.1 : 2.6));
     const old = P.yaw; if (push > 0.1) P.yaw = W.turn(P.yaw, Math.atan2(wx, wz), 1 - Math.exp(-dt * (boat ? 2.1 / b.size + 0.7 : 3.4)));
     P.roll = lerp(P.roll || 0, clamp((((P.yaw - old + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI) / (dt || 1) * -0.3, -0.55, 0.55), 1 - Math.exp(-dt * 5));
     P.vx = lerp(P.vx, Math.sin(P.yaw) * top * push, k); P.vz = lerp(P.vz, Math.cos(P.yaw) * top * push, k); P.jumps = 0; P.grounded = false; P.swim = P.block = P.glide = false;
@@ -142,14 +148,14 @@ export function makeFun(W) {
       const up = (keys.has('Space') ? 1 : 0) - (keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyK') ? 1 : 0); P.vy = lerp(P.vy, up * 15, 1 - Math.exp(-dt * 4));
       P.x += P.vx * dt; P.z += P.vz * dt; W.pushOut(P, 1.1); P.y += P.vy * dt; const low = Math.max(ground(P.x, P.z), -0.6) + 0.35; if (P.y < low) { P.y = low; if (up < 0) { bits.touch = (bits.touch || 0) + dt; if (bits.touch > 0.25 && ground(P.x, P.z) > 0) { bits.touch = 0; off(); } } } else bits.touch = 0; P.y = Math.min(P.y, 85);
     }
-    const far = Math.hypot(P.x, P.z); if (far > 680) { P.x *= 680 / far; P.z *= 680 / far; UI.toast('Nothing but open sea out there.', 1500); }
+    const far = Math.hypot(P.x, P.z); if (far > 1040) { P.x *= 1040 / far; P.z *= 1040 / far; UI.toast('Nothing but open sea out there.', 1500); }
   }
   let reload = 0;
   function fire() { // attacks while riding
     if (!P.ride || reload > 0 || P.dead) return; const a = W.view.yaw + PI, boat = afloat(), b = boatNow(); if (boat && !b.guns) return UI.toast('This boat has no cannons. Pell has bigger ones.', 1800);
     let aim = null, best = 48; for (const e of foes) { const d = W.dist(e, P); if (!e.dead && d < best && Math.cos(W.angTo(P, e) - a) > 0.75) { best = d; aim = e; } }
-    const n = boat ? b.guns : 1, y = P.y + (boat ? 1.1 * b.size : 1.8); reload = boat ? 0.9 : 0.42; sfx(boat ? 'slam' : 'bolt'); if (boat) W.quake(0.2);
-    for (let i = 0; i < n; i++) { const t = aim ? W.angTo(P, aim) : a, s = t + (i - (n - 1) / 2) * 0.13, d = aim ? best : 30, dy = aim ? aim.y + aim.r * 0.7 - y : -Math.sin(W.view.pitch - 0.1) * 26; W.shoot(new THREE.Vector3(P.x + Math.sin(s) * 2.5, y, P.z + Math.cos(s) * 2.5), new THREE.Vector3(Math.sin(s) * d, dy, Math.cos(s) * d), true, boat ? '#3a3f48' : P.ride === 'dragon' ? '#ff8a3c' : '#bfe6ff', 42, 2); }
+    const n = boat ? b.guns : rideOf(P.ride).shots || 1, y = P.y + (boat ? 1.1 * b.size : 1.8); reload = boat ? 0.9 : 0.42; sfx(boat ? 'slam' : 'bolt'); if (boat) W.quake(0.2);
+    for (let i = 0; i < n; i++) { const t = aim ? W.angTo(P, aim) : a, s = t + (i - (n - 1) / 2) * 0.13, d = aim ? best : 30, dy = aim ? aim.y + aim.r * 0.7 - y : -Math.sin(W.view.pitch - 0.1) * 26; W.shoot(new THREE.Vector3(P.x + Math.sin(s) * 2.5, y, P.z + Math.cos(s) * 2.5), new THREE.Vector3(Math.sin(s) * d, dy, Math.cos(s) * d), true, boat ? '#3a3f48' : rideOf(P.ride).shot, 42, 2); }
   }
   function poseRide(dt, hero) {
     reload = Math.max(0, reload - dt); if (P.ride === 'crew') { const u = hero.userData; u.legL.rotation.x = u.legR.rotation.x = u.armL.rotation.x = u.armR.rotation.x = u.rig.rotation.x = 0; u.glider.visible = u.shield.visible = false; hero.visible = true; return; }
@@ -160,7 +166,7 @@ export function makeFun(W) {
   }
   function pose(m, at, dt, kind, clock, roll, speed, vy = 0) { // also used for friends' rides
     const u = m.userData; m.position.set(at.x, at.y, at.z); m.rotation.set(0, at.yaw, 0, 'YXZ'); m.rotation.z = kind === 'boat' ? roll * -0.35 + Math.sin(clock * 1.3) * 0.03 : roll; m.rotation.x = kind === 'boat' ? Math.sin(clock * 1.7) * 0.03 - Math.min(0.06, speed * 0.003) : clamp(-vy * 0.025, -0.35, 0.35);
-    if (kind === 'boat') return; const fast = vy > 2 ? 11 : speed > 4 ? 6 : 8, f = Math.sin(clock * fast); u.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (f * 0.55 + 0.12); }); u.tails.forEach(t => { t.rotation.y = Math.sin(clock * 2.2) * 0.2; }); u.body.position.y = -f * 0.13;
+    if (kind === 'boat') return; const fast = (vy > 2 ? 11 : speed > 4 ? 6 : 8) * (kind === 'bee' ? 5 : 1), f = Math.sin(clock * fast); u.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (f * 0.55 + 0.12); }); u.tails.forEach(t => { if (kind === 'whale') t.rotation.x = Math.sin(clock * 2.6) * 0.3; else t.rotation.y = Math.sin(clock * 2.2) * 0.2; }); u.body.position.y = -(kind === 'bee' || kind === 'serpent' ? Math.sin(clock * 3) : f) * 0.13;
   }
 
   /* ---------- toys on Pebble Island ---------- */
@@ -205,7 +211,7 @@ export function makeFun(W) {
   }
 
   /* ---------- the open sea ---------- */
-  const rand = rng(5), out = () => { for (;;) { const a = rand() * 7, r = 195 + rand() * 380, x = Math.cos(a) * r, z = Math.sin(a) * r; if (ground(x, z) < -5 && !ISLES.some(q => near(q, x, z) < q.r + 14)) return { x, z }; } };
+  const rand = rng(5), out = () => { for (;;) { const a = rand() * 7, r = 195 + rand() * 640, x = Math.cos(a) * r, z = Math.sin(a) * r; if (ground(x, z) < -5 && !ISLES.some(q => near(q, x, z) < q.r + 14)) return { x, z }; } };
   const barrels = Array.from({ length: 46 }, () => { const p = out(), m = B.crateFloat(); scene.add(m); return { ...p, m, t: 0 }; });
   for (let i = 0; i < 14; i++) wild.push({ kind: 'shark', ...out(), lv: 8 });
   function runSea(dt) {
@@ -219,7 +225,7 @@ export function makeFun(W) {
 
   let later = 0; const gone = [];
   function run(dt) {
-    if (W.dungeons.on) return; runBall(dt); runPads(dt); runFishing(dt); runRace(dt); runSea(dt); for (const c of SITES.cannons) if (c.t > 0) { c.t -= dt; c.m.userData.barrel.scale.setScalar(1 + Math.sin(c.t * 12) * 0.12); }
+    if (W.dungeons.on) return; for (const q of ISLES) { const on = near(q, P.x, P.z) < 780; q.land.visible = on; if (q.mark) q.mark.visible = on; } runBall(dt); runPads(dt); runFishing(dt); runRace(dt); runSea(dt); for (const c of SITES.cannons) if (c.t > 0) { c.t -= dt; c.m.userData.barrel.scale.setScalar(1 + Math.sin(c.t * 12) * 0.12); }
     for (const d of DUNGEONS) { const p = doorOf(d); if (Math.abs(p.x - P.x) < 120) p.m.userData.veil.material.opacity = W.S.lv < d.need ? 0.08 : 0.32 + Math.sin(W.clock * 2.4 + d.n) * 0.14; }
     if ((later -= dt) < 0) { later = 2; for (const w of wild) { if (w.e && !foes.includes(w.e)) { w.e = null; w.back = W.clock + 45; } if (!w.e && !(w.back > W.clock) && Math.hypot(w.x - P.x, w.z - P.z) > (w.back ? 34 : 0) && Math.hypot(w.x - P.x, w.z - P.z) < 130) { w.e = W.spawn(w.kind, w.x, w.z, { boost: 1 + (power(w.lv) - 1) * 0.9, xp: 6 + w.lv * 1.3, dmg: w.lv > 27 ? 2 : 1 }); } else if (w.e && Math.hypot(w.e.x - P.x, w.e.z - P.z) > 170) { W.bin(w.e.m); foes.splice(foes.indexOf(w.e), 1); w.e = null; } } }
   }

@@ -2,11 +2,9 @@
 import * as THREE from 'three';
 import { G, mesh, flat, soft, glow } from './models.js';
 
-const { PI } = Math, GOLD = '#ffd166', BONE = '#f3ead2', INK = '#1d1826', Z = [0, 0, 0];
-const spin = (n, fn) => Array.from({ length: n }, (_, i) => fn(i / n * PI * 2, i)), two = fn => [-1, 1].flatMap(fn);
-const group = (...kids) => { const g = new THREE.Group(); g.add(...kids); return g; };
-const eye = (x, y, z, s = 1, iris = INK, white = '#ffffff') => [[G.ball(0.3 * s, 12, 9), white, [x, y, z]], [G.ball(0.17 * s, 9, 7), iris, [x * 1.02, y, z + 0.19 * s]]];
-const brow = (x, y, z, w, c, s) => [G.box(w, 0.14, 0.16), c, [x, y, z], [0, 0, s * 0.35]];
+import { PI, GOLD, BONE, INK, Z, spin, two, group, eye, brow } from './parts.js';
+import { BOSS2, FOE2, PROP2, LANDMARK, RIDE } from './bosses2.js';
+export { SKIN } from './bosses2.js';
 
 /* ---------- dungeon bosses ---------- */
 // Each one faces +z and stands on y = 0. p(x, y, z, parts) is a part that moves on its own.
@@ -81,6 +79,7 @@ const BOSS = {
     main: [[G.ball(2.1, 22, 16), '#2a1650', [0, 2.7, 0]], ...spin(26, (a, i) => [G.rock(i % 3 ? 0.07 : 0.13), i % 2 ? '#fff0b0' : '#ff8fe0', [Math.sin(a * 5) * Math.cos(a) * 2.08, 2.7 + Math.sin(a) * 2.08, -Math.abs(Math.cos(a * 5) * Math.cos(a)) * 2.08]]), [G.ball(1.55, 18, 12), '#0a0418', [0, 2.25, 0.95], Z, [1, 0.72, 0.85]], [G.ball(0.7, 14, 10), '#ff5fc4', [0, 2.2, 1.45], Z, [1, 0.7, 0.8]], ...spin(14, a => [G.cone(0.17, 0.65, 5), '#fff4e2', [Math.sin(a) * 1.4, 2.25 + Math.cos(a) * 0.98, 1.75], [0.3, 0, PI - a]]), ...eye(-0.75, 4.1, 1.35, 1.2, '#ff5fc4', '#fff0b0'), ...eye(0.75, 4.1, 1.35, 1.2, '#ff5fc4', '#fff0b0'), ...eye(0, 4.6, 1, 0.95, '#7fe0ee', '#fff0b0'), ...spin(7, a => [G.cone(0.24, 1.15, 5), GOLD, [Math.sin(a) * 0.85, 5.35, Math.cos(a) * 0.85 - 0.2], [Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25]]), [G.cyl(0.95, 1.05, 0.35, 16), GOLD, [0, 4.85, -0.2]]],
     spin: [p(0, 2.7, 0, [[G.ring(3.1, 0.1, 44), '#ff8fe0', Z, [PI / 2 + 0.25, 0, 0]], [G.ball(0.45, 12, 9), '#7fe0ee', [3.1, 0, 0]], [G.ball(0.34, 12, 9), '#ffb13d', [-2.2, 0.55, 2.1]], [G.ball(0.55, 12, 9), '#9be36a', [-1.7, -0.6, -2.5]], [G.ring(0.8, 0.07, 18), '#fff0b0', [-1.7, -0.6, -2.5], [1.2, 0, 0]]], 'y')] }),
 };
+Object.assign(BOSS, BOSS2);
 export function boss(id) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const p = (x, y, z, parts, axis) => { const g = group(mesh(parts, mat)); g.position.set(x, y, z); g.userData.axis = axis; return g; };
@@ -100,6 +99,7 @@ const FOE = {
   shroom: () => ({ main: [[G.cyl(0.42, 0.55, 0.9, 12), '#f4e6d0', [0, 0.45, 0]], [G.ball(0.95, 16, 10), '#7d6fb0', [0, 0.95, 0], Z, [1, 0.62, 1]], ...spin(6, a => [G.ball(0.17, 8, 6), '#ffd9ec', [Math.sin(a) * 0.68, 1.27, Math.cos(a) * 0.68]]), [G.ball(0.22, 8, 6), '#ffd9ec', [0, 1.5, 0], Z, [1, 0.5, 1]], ...eye(-0.18, 0.55, 0.42, 0.45), ...eye(0.18, 0.55, 0.42, 0.45), ...two(s => [[G.box(0.24, 0.06, 0.08), '#5b4a7a', [s * 0.18, 0.76, 0.5], [0, 0, s * 0.4]]])] }),
   shark: () => ({ main: [[G.ball(0.9, 14, 10), '#5f86a8', [0, 0.1, 0], Z, [0.8, 0.75, 1.9]], [G.ball(0.7, 12, 9), '#e4f1fa', [0, -0.18, 0.3], Z, [0.85, 0.6, 1.9]], [G.cone(0.42, 1, 4), '#4d7092', [0, 1, -0.1], [-0.35, 0, 0], [0.35, 1, 1]], [G.cone(0.4, 1.1, 4), '#4d7092', [0, 0.4, -1.9], [-1, 0, 0], [0.3, 1, 1]], ...eye(-0.5, 0.35, 1.05, 0.5), ...eye(0.5, 0.35, 1.05, 0.5), ...two(s => [[G.cone(0.3, 0.9, 4), '#4d7092', [s * 0.85, -0.1, 0.1], [0, 0, -s * 1.9], [1, 1, 0.3]]]), ...[-0.3, -0.1, 0.1, 0.3].map(x => [G.cone(0.08, 0.22, 4), '#ffffff', [x, -0.05, 1.55 - Math.abs(x) * 0.4], [PI, 0, 0]])] }),
 };
+Object.assign(FOE, FOE2);
 export function foe(kind) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), q = FOE[kind](), body = group(mesh(q.main, mat)), g = group(body);
   g.userData = { mat, body };
@@ -114,7 +114,8 @@ export function mount(kind, c = '#ff6f52') {
   const light = tint(c, 0.45), dark = tint(c, -0.35), u = { wings: [], tails: [] };
   const piv = (x, y, z, parts) => { const g = group(mesh(parts, soft)); g.position.set(x, y, z); return g; };
   let main;
-  if (kind === 'owl') {
+  if (RIDE[kind]) { const q = RIDE[kind](c, light, dark, piv); main = q.main; u.wings = q.wings; u.tails = q.tails; }
+  else if (kind === 'owl') {
     main = [[G.ball(1, 16, 12), c, [0, 1, 0], [0.5, 0, 0], [1, 0.95, 1.35]], [G.ball(0.75, 12, 9), light, [0, 0.8, 0.45], Z, [1, 0.85, 1]], [G.ball(0.78, 16, 12), c, [0, 1.65, 1.25]], ...two(s => [[G.cyl(0.38, 0.38, 0.12, 18), '#fff4e2', [s * 0.32, 1.72, 1.88], [PI / 2, 0, s * 0.2]], [G.ball(0.21, 10, 8), GOLD, [s * 0.32, 1.72, 1.93]], [G.ball(0.12, 8, 6), INK, [s * 0.32, 1.72, 2.08]], [G.cone(0.2, 0.6, 5), dark, [s * 0.5, 2.35, 1.2], [0.2, 0, -s * 0.4]], [G.cyl(0.09, 0.09, 0.5, 6), '#ffb13d', [s * 0.35, 0.1, 0]], [G.cone(0.2, 0.4, 4), '#ffb13d', [s * 0.35, -0.12, 0.15], [PI / 2, 0, 0]]]), [G.cone(0.14, 0.35, 5), '#ffb13d', [0, 1.5, 2.05], [PI - 0.4, 0, 0]], ...[-0.3, 0, 0.3].map(x => [G.cone(0.13, 0.3, 4), dark, [x, 0.85 - Math.abs(x) * 0.3, 1.2], [PI, 0, 0]])];
     u.wings = [-1, 1].map(s => piv(s * 0.8, 1.3, 0.1, [0, 1, 2, 3].map(i => [G.ball(0.55, 10, 7), i % 2 ? dark : c, [s * (0.7 + i * 0.55), 0, -0.15 - i * 0.13], [0, s * 0.2, 0], [1.3, 0.14, 1.5 - i * 0.2]])));
     u.tails = [piv(0, 1, -1.2, [-0.3, 0, 0.3].map(x => [G.ball(0.4, 9, 7), x ? c : dark, [x, 0, -0.5], [0, x, 0], [0.6, 0.15, 1.6]]))];
@@ -166,4 +167,6 @@ export const PROP = {
   starry: () => kitOf([[G.cyl(0.14, 0.26, 3, 7), '#f4e4ff', [0, 1.5, 0]], [G.rock(1.35, 1), '#ff9fd8', [0, 3.8, 0]], [G.rock(0.9, 1), '#ffc2e6', [0.8, 3.2, 0.3]], ...spin(6, a => [G.rock(0.16), '#fff0b0', [Math.sin(a) * 1.4, 3.8 + Math.cos(a * 2) * 0.7, Math.cos(a) * 1.4]])]),
   gem: () => kitOf([[G.cone(0.5, 2.2, 5), '#7fe0ff', [0, 1, 0], [0, 0, 0.12]], [G.cone(0.35, 1.4, 5), '#ffd166', [0.55, 0.6, 0.1], [0, 0, -0.45]], [G.cone(0.3, 1.1, 5), '#ff8fe0', [-0.45, 0.45, 0.2], [0.2, 0, 0.5]]]),
 };
+for (const [k, parts] of Object.entries(PROP2)) PROP[k] = () => kitOf(parts);
+export const landmark = id => { const [r, parts] = LANDMARK[id]; return { r, m: mesh(parts) }; };
 const kitOf = parts => { const m = mesh(parts); return m.geometry; };
