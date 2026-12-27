@@ -21,7 +21,7 @@ const turn = (a, b, t) => a + (((b - a + PI) % (2 * PI) + 2 * PI) % (2 * PI) - P
 /* ================= save ================= */
 const SAVE = 'tidelight-save-1';
 const blank = () => ({
-  v: 1, id: `c${Math.random().toString(36).slice(2, 9)}`, name: '', stage: 0, shards: { wood: false, ruins: false, peak: false }, hp: 5, maxhp: 5, coins: 0, blade: 1, bought: 0,
+  v: 1, own: 1, id: `c${Math.random().toString(36).slice(2, 9)}`, name: '', stage: 0, shards: { wood: false, ruins: false, peak: false }, hp: 5, maxhp: 5, coins: 0, blade: 1, bought: 0,
   shells: [], chests: [], gloops: 0, solved: false, order: ['Sun', 'Wave', 'Leaf', 'Star'].sort(() => Math.random() - 0.5), fire: 0, time: 0, falls: 0, beaten: 0,
   bag: { apple: 0, water: 0 }, // food and drink won from enemies
   look: { who: 'girl', skin: 0, hair: 0, style: 'short', scarf: 0, outfit: 'traveller', blade: 'steel', glider: 'leaf' }, outfits: ['traveller'],
@@ -38,29 +38,41 @@ const store = () => { keepPlace(); hasSave = true; save(); };
 // Characters and worlds are kept apart, so any character can visit any world and keep their level, gear and creatures.
 // S is the character being played together with the world they are in. SAVE holds it, CAST and WORLDS hold everybody and everywhere.
 const CAST = 'glimmertide-cast-1', WORLDS = 'glimmertide-worlds-1', copy = o => JSON.parse(JSON.stringify(o)); let cast = [], worlds = [];
-const OF_WORLD = ['stage', 'shards', 'shells', 'chests', 'gloops', 'solved', 'order', 'time', 'beat', 'dchests']; // the story of a world
-const OF_SPOT = ['at', 'seen', 'dun', 'ride', 'boss', 'fire']; // where a character was in a world
+const STORY_OF = ['stage', 'shards', 'shells', 'chests', 'gloops', 'solved', 'order', 'time', 'beat', 'dchests']; // what a character has done in one world
+const OF_SPOT = [...STORY_OF, 'at', 'seen', 'dun', 'ride', 'boss', 'fire']; // all that, and where they were. Every character has their own of these in every world
 const part = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, copy(o[k])]));
-const charOf = s => part(s, Object.keys(s).filter(k => k !== 'world' && !OF_WORLD.includes(k) && !OF_SPOT.includes(k)));
-const worldOf = s => ({ id: s.world.id, name: s.world.name, ...part(s, OF_WORLD), spots: { ...copy(s.world.spots), [s.id]: part(s, OF_SPOT) } });
-const joined = (c, w) => ({ ...blank(), ...copy(c), ...part(w, OF_WORLD), ...copy(w.spots[c.id] || {}), world: { id: w.id, name: w.name, spots: copy(w.spots) } });
+const charOf = s => part(s, Object.keys(s).filter(k => k !== 'world' && !OF_SPOT.includes(k)));
+const worldOf = s => ({ id: s.world.id, name: s.world.name, spots: { ...copy(s.world.spots), [s.id]: part(s, OF_SPOT) } });
+const joined = (c, w) => ({ ...blank(), ...copy(c), ...copy(w.spots[c.id] || {}), world: { id: w.id, name: w.name, spots: copy(w.spots) } });
+function shareOut(w, everyone) { // worlds used to hold one story for all characters: give each of them only what they did themselves
+  if (w.stage === undefined) return w; const spots = {};
+  for (const [id, spot] of Object.entries(w.spots)) {
+    const c = everyone.find(o => o.id === id); if (!c) continue; const { won = [], did = 0, powers = {}, found = {} } = c, any = did > 0 || won.length > 0;
+    spots[id] = { stage: Math.min(w.stage, did), shards: Object.fromEntries(Object.entries(w.shards).map(([k, v]) => [k, !!(v && powers[k])])), shells: found.shells ? w.shells : [], chests: found.chests ? w.chests : [], gloops: did ? w.gloops : 0, solved: !!(w.solved && powers.ruins) || (did > 0 && w.solved), order: w.order, time: any ? w.time : 0, beat: w.beat.filter(d => won.includes(d)), dchests: w.dchests.filter(d => won.includes(d)), ...spot };
+  }
+  return { id: w.id, name: w.name, spots };
+}
 const merged = (list, now) => (!now ? list : list.some(o => o.id === now.id) ? list.map(o => (o.id === now.id ? now : o)) : [...list, now]);
 const roster = () => merged(cast, hasSave && charOf(S)), atlas = () => merged(worlds, hasSave && worldOf(S));
 const keepCast = () => { cast = roster(); worlds = atlas(); try { localStorage.setItem(CAST, JSON.stringify(cast)); localStorage.setItem(WORLDS, JSON.stringify(worlds)); } catch { /* private browsing */ } };
 const heroName = c => c.name || 'Explorer';
 const freeName = () => { let n = 1; while (atlas().some(w => w.name === `World ${n}`)) n++; return `World ${n}`; };
-const newWorld = name => { const w = worldOf(blank()); return { ...w, name: name || freeName(), spots: {} }; };
+const newWorld = name => ({ ...blank().world, name: name || freeName() });
 function recall(hot) {
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }, list = l => (Array.isArray(l) ? l.filter(o => o?.id) : []);
   cast = list(hot?.cast || read(CAST)); worlds = list(hot?.worlds || read(WORLDS)).filter(w => w.spots);
   const d = hot || read(SAVE) || (cast[0] && joined(cast[0], worlds[0] || newWorld()));
   if (d?.v !== 1) return;
-  S = { ...blank(), ...d }; for (const k of ['cast', 'worlds', 'resting']) delete S[k]; hasSave = true;
+  const shared = !d.own; S = { ...blank(), ...d }; for (const k of ['cast', 'worlds', 'resting']) delete S[k]; hasSave = true;
   if (!d.lv && S.stage > 2) { S.lv = 5; S.maxhp++; } // ??? was already beaten before levels existed
   if (!d.id) { try { S.name = localStorage.getItem(NICK) || ''; } catch { /* no name yet */ } }
   if (!d.world) { // from before there were worlds: this save becomes a character and their first world
     S.world.name = S.name ? `${S.name}'s world` : freeName(); S.powers = { ...S.shards }; S.won = [...S.beat]; S.did = S.stage;
     S.found = { shells: S.shells.length, chests: S.chests.length, hearts: S.chests.filter(i => chests[i]?.gift === 'heart').length };
+  }
+  if (shared) { // from when a world had one story for everybody
+    const everyone = merged(cast, charOf(S)), here = shareOut({ ...worldOf(S), ...part(S, STORY_OF), spots: { ...copy(S.world.spots), [S.id]: part(S, OF_SPOT.slice(STORY_OF.length)) } }, everyone);
+    worlds = worlds.map(w => shareOut(w, everyone)); S = joined({ ...charOf(S), own: 1 }, here);
   }
   save(); keepCast();
 }
@@ -1262,7 +1274,7 @@ function toTitle() { // save everything, then clear the stage behind the title
 /* Characters and worlds: pick who you are, then where you go. */
 const MOST = 8, MOST_WORLDS = 12; let toWorlds = false; // toWorlds: Customize was opened from the worlds list, so Done goes back there
 function become(c, w) { keepCast(); S = joined(c || charOf(S), w || worldOf(S)); hasSave = true; save(); keepCast(); dressHero(); restage(); titleButtons(); }
-// A new character starts in a world of their own, so the story begins at the beginning. They can still visit any other world.
+// A new character starts in a new world, and has their own story in every other world too.
 function create(back) { const world = atlas().length < MOST_WORLDS ? newWorld() : hasSave ? null : worlds[0]; toWorlds = !!back; become(charOf(blank()), world); castMenu(false); worldMenu(false); dressing(true); }
 function forget(id) {
   const rest = roster().filter(c => c.id !== id), all = atlas(); for (const w of all) delete w.spots[id]; cast = rest; worlds = all;
@@ -1290,7 +1302,7 @@ function card(title, note, on, buttons, picture) { // one line of the characters
 const sure = (what, act) => b => { if (b.dataset.sure) return act(); b.dataset.sure = 1; b.textContent = `Really delete ${what}?`; }; // one stray click must never wipe anything
 function castMenu(on) {
   $('cast').hidden = !on; if (!on) return; const all = roster(), full = all.length >= MOST; $('castNew').hidden = full;
-  $('castNote').textContent = full ? `You have ${MOST} characters, and that is the most. Delete one to make another.` : 'Your characters keep their level, outfits, creatures and boats in every world. A new character begins in a new world.';
+  $('castNote').textContent = full ? `You have ${MOST} characters, and that is the most. Delete one to make another.` : 'Your characters keep their level, outfits, creatures and boats in every world. Each one has their own story and dungeon count.';
   $('castList').replaceChildren(...all.map(c => { const me = c.id === S.id, use = () => { if (!me) become(c); castMenu(false); };
     return card(heroName(c), `Level ${c.lv}, ${c.won.length} dungeon boss${c.won.length === 1 ? '' : 'es'} beaten`, me, [['Pick a world', () => { use(); worldMenu(true); }], ['Customize', () => { use(); dressing(true); }], ['Delete', sure(heroName(c), () => forget(c.id))]], portrait(c));
   })); $('castBack').focus();
@@ -1302,8 +1314,8 @@ function worldMenu(on, making) { // making: naming a new world
   $('worldPick').replaceChildren(...roster().map(c => { const b = document.createElement('button'), name = document.createElement('span'); name.textContent = `${heroName(c)}, level ${c.lv}`; b.append(portrait(c), name); b.setAttribute('aria-pressed', c.id === S.id); b.onclick = () => { if (c.id !== S.id) become(c); const typed = $('worldName').value; worldMenu(true, making); if (making) $('worldName').value = typed; }; return b; }));
   if (roster().length < MOST) { const b = document.createElement('button'); b.textContent = 'New character'; b.onclick = () => create(true); $('worldPick').append(b); }
   if (making) { $('worldName').value = freeName(); $('worldName').select(); return; }
-  $('worldList').replaceChildren(...all.map(w => { const min = Math.round(w.time / 60), me = w.id === S.world.id;
-    const box = card(w.name, `${STORY[w.stage]}, ${w.beat.length} of ${DUNGEONS.length} dungeons, ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`} played`, me, [
+  $('worldList').replaceChildren(...all.map(w => { const mine = { ...blank(), ...w.spots[S.id] }, min = Math.round(mine.time / 60), me = w.id === S.world.id;
+    const box = card(w.name, `${STORY[mine.stage]}, ${mine.beat.length} of ${DUNGEONS.length} dungeons, ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`} played`, me, [
       ['Play', () => { if (!me) become(null, w); worldMenu(false); begin(); }],
       ['Rename', () => { const i = document.createElement('input'), b = box.querySelector('b'); i.maxLength = 24; i.value = w.name; i.setAttribute('aria-label', 'World name'); b.replaceWith(i); i.select();
         let done = false; const end = keepIt => { if (done) return; done = true; const name = i.value.trim(); if (keepIt && name) { w.name = b.textContent = name; if (me) S.world.name = name; worlds = worlds.map(o => (o.id === w.id ? { ...o, name } : o)); save(); keepCast(); titleButtons(); } i.replaceWith(b); };
