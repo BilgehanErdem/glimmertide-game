@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>GlimmerTide</title>
+<meta name="claude:search" content="GlimmerTide is a 3D third-person adventure game set on a low-poly island at sunset. The player explores a forest, desert ruins and an icy mountain, talks to islanders, solves a fire puzzle, fights slimes and crabs, gathers three light shards and beats a boss to relight the lighthouse. Plays with keyboard and mouse or touch. Similar in spirit to a small Zelda-like.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caprasimo&display=swap">
+<!--STYLE-->
+</head>
+<body class="title">
+<canvas id="view" aria-label="3D view of the island"></canvas>
+<div id="flash"></div>
+
+<div id="hud">
+  <div id="stats">
+    <div id="hearts" aria-label="Health"></div>
+    <div id="purse"><svg viewBox="0 0 24 24"><path d="M12 21 3 10a9 9 0 0 1 18 0z"/><path d="M12 20V3M12 20 7 5M12 20l5-15" class="line"/></svg><b id="shells">0</b></div>
+  </div>
+  <div id="quest"><b id="questName"></b><ul id="questList"></ul></div>
+  <button id="mapBtn" aria-label="Open map"><canvas id="mini" width="320" height="320"></canvas></button>
+  <div id="marker"><i></i><span></span></div>
+  <div id="boss"><b>The Murk</b><div><i></i></div></div>
+  <div id="place"></div>
+  <div id="toast" role="status"></div>
+  <button id="prompt"></button>
+  <div id="powers"></div>
+</div>
+
+<div id="touch">
+  <div id="stick"><i></i></div>
+  <button data-key="KeyQ" id="tBolt">Bolt</button>
+  <button data-key="ShiftLeft" id="tDodge">Dodge</button>
+  <button data-key="KeyJ" id="tHit">Sword</button>
+  <button data-key="Space" id="tJump">Jump</button>
+  <button id="tPause" aria-label="Pause">II</button>
+</div>
+
+<div id="talk" role="dialog" aria-live="polite"><b id="who"></b><p id="words"></p><div id="choices"></div><span id="more">Press E to continue</span></div>
+
+<section id="titleScreen">
+  <h1>GlimmerTide</h1>
+  <p>The island lamp has gone out, and something in the dark is glad of it. Find the three light shards and bring back the morning.</p>
+  <div class="row"><button id="start" class="big" disabled>Building the island</button><button id="fresh" hidden>New game</button></div>
+  <p id="trouble" role="alert" hidden></p>
+  <p class="keys" id="titleKeys"><kbd>W A S D</kbd> move <kbd>Mouse</kbd> look <kbd>Space</kbd> jump <kbd>Click</kbd> sword <kbd>E</kbd> talk</p>
+</section>
+
+<section id="pause" class="sheet" hidden><div>
+  <h2>Paused</h2>
+  <div class="row"><button id="resume" class="big">Keep playing</button><button id="mute">Sound: on</button><button id="stuck">Return to campfire</button></div>
+  <label for="sens">Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
+  <dl id="controls"></dl>
+</div></section>
+
+<section id="bigMap" class="sheet" hidden><div><h2>The island</h2><canvas id="mapView" width="840" height="840"></canvas><div class="row"><button id="mapClose" class="big">Close map</button></div></div></section>
+
+<section id="ending" class="sheet" hidden><div>
+  <h2>Morning comes back</h2>
+  <p>The great lamp turns once more. Boats find their way home, the Murk melts into harmless fog, and Pebble Harbour has a new hero.</p>
+  <dl id="score"></dl>
+  <div class="row"><button id="onward" class="big">Keep exploring</button><button id="again">Start a new game</button></div>
+</div></section>
+
+<!--GAME-->
+</body>
+</html>

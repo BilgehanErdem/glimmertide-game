@@ -1,0 +1,17 @@
+// Desktop window for the game. Works offline.
+const { app, BrowserWindow, Menu, shell } = require('electron');
+const path = require('node:path');
+app.commandLine.appendSwitch('ignore-gpu-blocklist');          // use the graphics card even with an older driver
+app.commandLine.appendSwitch('enable-unsafe-swiftshader');     // no usable card: draw in software instead of failing
+if (!app.requestSingleInstanceLock()) app.quit();
+let win;
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.whenReady().then(() => {
+  Menu.setApplicationMenu(null);
+  win = new BrowserWindow({ width: 1280, height: 760, minWidth: 640, minHeight: 420, backgroundColor: '#e8a07c', title: 'GlimmerTide', webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (url.startsWith('https://')) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', e => e.preventDefault());
+  win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
+  win.loadFile(path.join(__dirname, 'index.html'));
+});
+app.on('window-all-closed', () => app.quit());
