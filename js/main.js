@@ -9,6 +9,7 @@ import { opens } from './secret.js';
 import * as K from './models.js';
 import { startAudio, setSound, hush, sound, sfx } from './audio.js';
 import { SITE, onSite, pack, unpack, combine } from './move.js';
+import { STARS } from './star.js';
 import { makeTutorial } from './tutorial.js';
 import { voices, setVoices, quiet, speaking, loudness, clips } from './voice.js';
 import { chat, setChat, chatNow, myMouth, mouthOf, linked, hush as muteMic } from './chat.js';
@@ -63,8 +64,8 @@ const newWorld = name => ({ ...blank().world, name: name || freeName() });
 function recall(hot) {
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }, list = l => (Array.isArray(l) ? l.filter(o => o?.id) : []);
   cast = list(hot?.cast || read(CAST)); worlds = list(hot?.worlds || read(WORLDS)).filter(w => w.spots);
-  const d = hot || read(SAVE) || (cast[0] && joined(cast[0], worlds[0] || newWorld()));
-  if (d?.v !== 1) return;
+  const d = hot || read(SAVE) || (cast.some(c => !isStar(c)) && joined(cast.find(c => !isStar(c)), worlds[0] || newWorld()));
+  if (d?.v !== 1) return guests();
   const shared = !d.own; S = { ...blank(), ...d }; for (const k of ['cast', 'worlds', 'resting']) delete S[k]; hasSave = true;
   if (!d.lv && S.stage > 2) { S.lv = 5; S.maxhp++; } // ??? was already beaten before levels existed
   if (!d.id) { try { S.name = localStorage.getItem(NICK) || ''; } catch { /* no name yet */ } }
@@ -76,7 +77,13 @@ function recall(hot) {
     const everyone = merged(cast, charOf(S)), here = shareOut({ ...worldOf(S), ...part(S, STORY_OF), spots: { ...copy(S.world.spots), [S.id]: part(S, OF_SPOT.slice(STORY_OF.length)) } }, everyone);
     worlds = worlds.map(w => shareOut(w, everyone)); S = joined({ ...charOf(S), own: 1 }, here);
   }
-  save(); keepCast();
+  guests(); save(); keepCast();
+}
+// The ready-made heroes are in everybody's list and cannot be deleted. Each player levels up their own copy. Whoever one was copied from has the real one instead.
+const isStar = c => c.id.startsWith('star-'), starUsed = id => S.id === id || worlds.some(w => w.spots[id]);
+function guests() {
+  cast = cast.filter(c => !isStar(c) || starUsed(c.id));
+  for (const { from, ...c } of copy(STARS)) if (!roster().some(o => o.id === c.id || o.id === from)) cast.push({ ...charOf(blank()), ...c });
 }
 const reach = n => { S.stage = n; S.did = Math.max(S.did, n); };
 
@@ -1272,7 +1279,7 @@ function begin() {
 function titleButtons() {
   $('start').textContent = hasSave ? 'Continue' : 'Start adventure'; $('start').onclick = () => (hasSave ? begin() : create());
   $('titleNow').textContent = hasSave ? `${heroName(S)}, level ${S.lv}, in ${S.world.name}` : ''; $('titleNow').hidden = !hasSave;
-  for (const id of ['titleNew', 'titleWorlds', 'titleCast', 'titleDress']) $(id).hidden = !hasSave;
+  for (const id of ['titleNew', 'titleWorlds', 'titleCast', 'titleDress']) $(id).hidden = !hasSave; if (cast.length) $('titleCast').hidden = false;
   if (S.name) { $('nick').value = S.name; keep(NICK, S.name); }
 }
 function restage() { const saved = copy(S); populate(); S = saved; hero.visible = false; } // an empty island behind the title, without touching the save
@@ -1283,12 +1290,12 @@ function toTitle() { // save everything, then clear the stage behind the title
 }
 /* Characters and worlds: pick who you are, then where you go. */
 const MOST = 8, MOST_WORLDS = 12; let toWorlds = false; // toWorlds: Customize was opened from the worlds list, so Done goes back there
-function become(c, w) { keepCast(); S = joined(c || charOf(S), w || worldOf(S)); hasSave = true; save(); keepCast(); dressHero(); restage(); titleButtons(); }
+function become(c, w) { keepCast(); S = joined(c || charOf(S), w || (hasSave ? worldOf(S) : worlds[0] || newWorld())); hasSave = true; save(); keepCast(); dressHero(); restage(); titleButtons(); }
 // A new character starts in a new world, and has their own story in every other world too.
 function create(back) { const world = atlas().length < MOST_WORLDS ? newWorld() : hasSave ? null : worlds[0]; toWorlds = !!back; become(charOf(blank()), world); castMenu(false); worldMenu(false); dressing(true); }
 function forget(id) {
-  const rest = roster().filter(c => c.id !== id), all = atlas(); for (const w of all) delete w.spots[id]; cast = rest; worlds = all;
-  if (id === S.id) { const w = all.find(o => o.id === S.world.id); hasSave = false; if (rest[0]) become(rest[0], w); else { S = blank(); try { localStorage.removeItem(SAVE); } catch { /* fine without */ } dressHero(); restage(); } } else delete S.world.spots[id];
+  if (isStar({ id })) return; const rest = roster().filter(c => c.id !== id).sort((a, b) => isStar(a) - isStar(b)), all = atlas(); for (const w of all) delete w.spots[id]; cast = rest; worlds = all;
+  if (id === S.id) { const w = all.find(o => o.id === S.world.id); hasSave = false; if (rest[0] && (!isStar(rest[0]) || starUsed(rest[0].id))) become(rest[0], w); else { S = blank(); try { localStorage.removeItem(SAVE); } catch { /* fine without */ } dressHero(); restage(); } } else delete S.world.spots[id];
   keepCast(); titleButtons(); if (hasSave) castMenu(true); else { castMenu(false); $('start').focus(); }
 }
 function forgetWorld(id) {
@@ -1311,10 +1318,10 @@ function card(title, note, on, buttons, picture) { // one line of the characters
 }
 const sure = (what, act) => b => { if (b.dataset.sure) return act(); b.dataset.sure = 1; b.textContent = `Really delete ${what}?`; }; // one stray click must never wipe anything
 function castMenu(on) {
-  $('cast').hidden = !on; if (!on) return; const all = roster(), full = all.length >= MOST; $('castNew').hidden = full;
+  $('cast').hidden = !on; if (!on) return; const all = roster(), full = all.filter(c => !isStar(c)).length >= MOST; $('castNew').hidden = full;
   $('castNote').textContent = full ? `You have ${MOST} characters, and that is the most. Delete one to make another.` : 'Your characters keep their level, outfits, creatures and boats in every world. Each one has their own story and dungeon count.';
   $('castList').replaceChildren(...all.map(c => { const me = c.id === S.id, use = () => { if (!me) become(c); castMenu(false); };
-    return card(heroName(c), `Level ${c.lv}, ${c.won.length} dungeon boss${c.won.length === 1 ? '' : 'es'} beaten`, me, [['Pick a world', () => { use(); worldMenu(true); }], ['Customize', () => { use(); dressing(true); }], ['Delete', sure(heroName(c), () => forget(c.id))]], portrait(c));
+    return card(heroName(c), `Level ${c.lv}, ${c.won.length} dungeon boss${c.won.length === 1 ? '' : 'es'} beaten`, me, [['Pick a world', () => { use(); worldMenu(true); }], ['Customize', () => { use(); dressing(true); }], ...(isStar(c) ? [] : [['Delete', sure(heroName(c), () => forget(c.id))]])], portrait(c));
   })); $('castBack').focus();
 }
 const STORY = ['A new adventure', 'Finding the light shards', 'Facing ???', 'Lighting the great lamp', 'Morning is back'];
@@ -1322,7 +1329,7 @@ function worldMenu(on, making) { // making: naming a new world
   $('worlds').hidden = !on; if (!on) return; const all = atlas(), full = all.length >= MOST_WORLDS; if (full) making = false;
   $('worldsTitle').textContent = making ? 'New world' : 'Your worlds'; $('worldList').hidden = !!making; $('worldForm').hidden = !making; $('worldNew').hidden = !!making || full; $('worldGo').hidden = !making;
   $('worldPick').replaceChildren(...roster().map(c => { const b = document.createElement('button'), name = document.createElement('span'); name.textContent = `${heroName(c)}, level ${c.lv}`; b.append(portrait(c), name); b.setAttribute('aria-pressed', c.id === S.id); b.onclick = () => { if (c.id !== S.id) become(c); const typed = $('worldName').value; worldMenu(true, making); if (making) $('worldName').value = typed; }; return b; }));
-  if (roster().length < MOST) { const b = document.createElement('button'); b.textContent = 'New character'; b.onclick = () => create(true); $('worldPick').append(b); }
+  if (roster().filter(c => !isStar(c)).length < MOST) { const b = document.createElement('button'); b.textContent = 'New character'; b.onclick = () => create(true); $('worldPick').append(b); }
   if (making) { $('worldName').value = freeName(); $('worldName').select(); return; }
   $('worldList').replaceChildren(...all.map(w => { const mine = { ...blank(), ...w.spots[S.id] }, min = Math.round(mine.time / 60), me = w.id === S.world.id;
     const box = card(w.name, `${STORY[mine.stage]}, ${mine.beat.length} of ${DUNGEONS.length} dungeons, ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`} played`, me, [
@@ -1340,7 +1347,7 @@ function moveMenu(on) {
   $('move').hidden = !on; $('moveNote').textContent = $('moveCode').value = ''; $('moveAsk').hidden = true; $('moveMain').hidden = false; coming = null; if (!on) { clearLink(); $('titleMove').focus(); return; }
   $('moveOut').hidden = !hasSave; $('moveSite').hidden = onSite; $('moveClose').focus(); if (!hasSave) return;
   code = ''; $('moveSite').removeAttribute('href'); $('moveCopy').disabled = true;
-  pack({ me: S.id, in: S.world.id, cast: roster(), worlds: atlas() }).then(c => { code = c; $('moveSite').href = `${SITE}#move=${c}`; $('moveCopy').disabled = false; });
+  pack({ me: S.id, in: S.world.id, cast: roster().filter(c => !isStar(c) || starUsed(c.id)), worlds: atlas() }).then(c => { code = c; $('moveSite').href = `${SITE}#move=${c}`; $('moveCopy').disabled = false; });
 }
 async function lookInside(text) { // show who is in the code before anything changes
   const all = await unpack(text), got = combine({ cast: roster(), worlds: atlas() }, all, blank(), OF_SPOT); if (!got) { $('moveNote').textContent = 'That code is not complete. Copy it again in the other game and paste all of it.'; return; }
@@ -1354,7 +1361,7 @@ $('moveCopy').onclick = async () => {
   }
   $('moveNote').textContent = 'Copied! Open the other game, choose Move my game and paste it there.';
 };
-$('moveYes').onclick = () => { if (!coming) return; const { me, world } = coming; ({ cast, worlds } = coming); hasSave = false; become(me, world || newWorld()); moveMenu(false); $('start').focus(); };
+$('moveYes').onclick = () => { if (!coming) return; const { me, world } = coming; ({ cast, worlds } = coming); hasSave = false; become(me, world || newWorld()); guests(); keepCast(); moveMenu(false); $('start').focus(); };
 function fromLink() { if (!location.hash.startsWith('#move=')) return; if (mode !== 'title') toTitle(); const text = location.hash; moveMenu(true); lookInside(text); }
 addEventListener('hashchange', fromLink);
 

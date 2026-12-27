@@ -369,7 +369,7 @@ if (location.hostname.endsWith('.github.io')) (async () => {
   let touched = false; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = true; }, { once: true, capture: true });
   try {
     const now = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
-    if (!/^[0-9a-f]{12}$/.test(now) || now === '996ce8b788d1' || sessionStorage.getItem('glimmertide-fetched') === now) return;
+    if (!/^[0-9a-f]{12}$/.test(now) || now === '26bd5092f720' || sessionStorage.getItem('glimmertide-fetched') === now) return;
     const page = await fetch(location.pathname + location.search, { cache: 'reload' }); await page.text(); if (!page.ok) return;
     if (!touched) { sessionStorage.setItem('glimmertide-fetched', now); location.reload(); }
   } catch { /* offline: play the copy that is here */ }
@@ -15307,6 +15307,25 @@ addEventListener('error', e => {
     return { cast: cast2, worlds: worlds2, me: cast2.find((c2) => c2.id === me3.id), world: worlds2.find((w2) => w2.id === there.in) || worlds2.find((w2) => w2.spots[me3.id]), people, places: there.worlds.length };
   }
 
+  // js/star.js
+  var STARS = [
+    {
+      id: "star-co-owner",
+      name: "Co-owner",
+      lv: 33,
+      hp: 11,
+      maxhp: 11,
+      did: 4,
+      lesson: -1,
+      powers: { wood: true, ruins: true, peak: true },
+      mount: "ray",
+      rides: 6,
+      look: { who: "boy", skin: 0, hair: 6, style: "spiky", scarf: 0, outfit: "angel", blade: "light", glider: "shell" },
+      won: ["slime", "crab", "root", "mine", "kitchen", "heart", "web", "manor", "clock", "jelly", "turtle"],
+      outfits: ["traveller", "sailor", "ranger", "explorer", "frost", "royal", "captain", "murkbane", "dawn", "angel", "slime", "crab", "root", "mine", "kitchen", "heart", "web", "manor", "clock", "jelly", "turtle", "ace", "ninja", "wizard"]
+    }
+  ];
+
   // js/ui.js
   var ui_exports = {};
   __export(ui_exports, {
@@ -16428,8 +16447,8 @@ addEventListener('error', e => {
     }, list = (l2) => Array.isArray(l2) ? l2.filter((o2) => o2?.id) : [];
     cast = list(hot2?.cast || read2(CAST));
     worlds = list(hot2?.worlds || read2(WORLDS)).filter((w2) => w2.spots);
-    const d2 = hot2 || read2(SAVE) || cast[0] && joined(cast[0], worlds[0] || newWorld());
-    if (d2?.v !== 1) return;
+    const d2 = hot2 || read2(SAVE) || cast.some((c2) => !isStar(c2)) && joined(cast.find((c2) => !isStar(c2)), worlds[0] || newWorld());
+    if (d2?.v !== 1) return guests();
     const shared = !d2.own;
     S2 = { ...blank(), ...d2 };
     for (const k2 of ["cast", "worlds", "resting"]) delete S2[k2];
@@ -16456,8 +16475,15 @@ addEventListener('error', e => {
       worlds = worlds.map((w2) => shareOut(w2, everyone));
       S2 = joined({ ...charOf(S2), own: 1 }, here);
     }
+    guests();
     save();
     keepCast();
+  }
+  var isStar = (c2) => c2.id.startsWith("star-");
+  var starUsed = (id2) => S2.id === id2 || worlds.some((w2) => w2.spots[id2]);
+  function guests() {
+    cast = cast.filter((c2) => !isStar(c2) || starUsed(c2.id));
+    for (const { from, ...c2 } of copy(STARS)) if (!roster().some((o2) => o2.id === c2.id || o2.id === from)) cast.push({ ...charOf(blank()), ...c2 });
   }
   var reach = (n2) => {
     S2.stage = n2;
@@ -19432,6 +19458,7 @@ addEventListener('error', e => {
     $4("titleNow").textContent = hasSave ? `${heroName(S2)}, level ${S2.lv}, in ${S2.world.name}` : "";
     $4("titleNow").hidden = !hasSave;
     for (const id2 of ["titleNew", "titleWorlds", "titleCast", "titleDress"]) $4(id2).hidden = !hasSave;
+    if (cast.length) $4("titleCast").hidden = false;
     if (S2.name) {
       $4("nick").value = S2.name;
       keep(NICK, S2.name);
@@ -19471,7 +19498,7 @@ addEventListener('error', e => {
   var toWorlds = false;
   function become(c2, w2) {
     keepCast();
-    S2 = joined(c2 || charOf(S2), w2 || worldOf(S2));
+    S2 = joined(c2 || charOf(S2), w2 || (hasSave ? worldOf(S2) : worlds[0] || newWorld()));
     hasSave = true;
     save();
     keepCast();
@@ -19488,14 +19515,15 @@ addEventListener('error', e => {
     dressing(true);
   }
   function forget(id2) {
-    const rest = roster().filter((c2) => c2.id !== id2), all = atlas();
+    if (isStar({ id: id2 })) return;
+    const rest = roster().filter((c2) => c2.id !== id2).sort((a2, b2) => isStar(a2) - isStar(b2)), all = atlas();
     for (const w2 of all) delete w2.spots[id2];
     cast = rest;
     worlds = all;
     if (id2 === S2.id) {
       const w2 = all.find((o2) => o2.id === S2.world.id);
       hasSave = false;
-      if (rest[0]) become(rest[0], w2);
+      if (rest[0] && (!isStar(rest[0]) || starUsed(rest[0].id))) become(rest[0], w2);
       else {
         S2 = blank();
         try {
@@ -19580,7 +19608,7 @@ addEventListener('error', e => {
   function castMenu(on3) {
     $4("cast").hidden = !on3;
     if (!on3) return;
-    const all = roster(), full = all.length >= MOST;
+    const all = roster(), full = all.filter((c2) => !isStar(c2)).length >= MOST;
     $4("castNew").hidden = full;
     $4("castNote").textContent = full ? `You have ${MOST} characters, and that is the most. Delete one to make another.` : "Your characters keep their level, outfits, creatures and boats in every world. Each one has their own story and dungeon count.";
     $4("castList").replaceChildren(...all.map((c2) => {
@@ -19594,7 +19622,7 @@ addEventListener('error', e => {
       }], ["Customize", () => {
         use();
         dressing(true);
-      }], ["Delete", sure(heroName(c2), () => forget(c2.id))]], portrait(c2));
+      }], ...isStar(c2) ? [] : [["Delete", sure(heroName(c2), () => forget(c2.id))]]], portrait(c2));
     }));
     $4("castBack").focus();
   }
@@ -19622,7 +19650,7 @@ addEventListener('error', e => {
       };
       return b2;
     }));
-    if (roster().length < MOST) {
+    if (roster().filter((c2) => !isStar(c2)).length < MOST) {
       const b2 = document.createElement("button");
       b2.textContent = "New character";
       b2.onclick = () => create(true);
@@ -19699,7 +19727,7 @@ addEventListener('error', e => {
     code = "";
     $4("moveSite").removeAttribute("href");
     $4("moveCopy").disabled = true;
-    pack({ me: S2.id, in: S2.world.id, cast: roster(), worlds: atlas() }).then((c2) => {
+    pack({ me: S2.id, in: S2.world.id, cast: roster().filter((c2) => !isStar(c2) || starUsed(c2.id)), worlds: atlas() }).then((c2) => {
       code = c2;
       $4("moveSite").href = `${SITE}#move=${c2}`;
       $4("moveCopy").disabled = false;
@@ -19744,6 +19772,8 @@ addEventListener('error', e => {
     ({ cast, worlds } = coming);
     hasSave = false;
     become(me3, world2 || newWorld());
+    guests();
+    keepCast();
     moveMenu(false);
     $4("start").focus();
   };
