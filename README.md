@@ -31,4 +31,6 @@ Start `GlimmerTide.exe` in the output folder. The build is unsigned, so Windows 
 
 ## Third-party files
 
+The character voices in `audio/` were made with ElevenLabs. `js/lines.js` lists where each line is in the recordings.
+
 three.js is under the MIT license (`lib/three-LICENSE.txt`). The Atkinson Hyperlegible and Caprasimo fonts have their own licenses in `desktop/fonts/`.

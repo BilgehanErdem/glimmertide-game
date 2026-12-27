@@ -2,7 +2,7 @@
 // Run: npm i esbuild, then node build.mjs
 import { build } from 'esbuild';
 import { readFileSync as read, writeFileSync } from 'node:fs';
-const r = await build({ entryPoints: ['js/main.js'], bundle: true, format: 'iife', write: false, target: 'es2022', charset: 'utf8', legalComments: 'inline', alias: { three: './lib/three.module.min.js' } });
+const r = await build({ entryPoints: ['js/main.js'], bundle: true, format: 'iife', write: false, target: 'es2022', charset: 'utf8', loader: { '.mp3': 'binary' }, legalComments: 'inline', alias: { three: './lib/three.module.min.js' } });
 const js = r.outputFiles[0].text.replaceAll('</script', '<\\/script');
 const guard = `<script>
 addEventListener('error', e => {

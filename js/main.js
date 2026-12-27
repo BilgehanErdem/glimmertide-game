@@ -8,7 +8,7 @@ import { makeFun, busySites, doorOf } from './fun.js';
 import { opens } from './secret.js';
 import * as K from './models.js';
 import { startAudio, setSound, hush, sound, sfx } from './audio.js';
-import { voices, setVoices, quiet, speaking } from './voice.js';
+import { voices, setVoices, quiet, speaking, loudness, clips } from './voice.js';
 import { chat, setChat, chatNow, myMouth, mouthOf, linked, hush as muteMic } from './chat.js';
 import * as UI from './ui.js';
 import { net, join, leave, restyle, send, newCode, cleanCode, cleanName } from './net.js';
@@ -1226,10 +1226,10 @@ function mouth(m, ear, dt) { // opens with the loudness, narrow and round for "o
   const q = m?.userData.mouth; if (!q) return; const o = ear ? ear.open : 0, w = ear ? ear.wide : 0.5, k = 1 - Math.exp(-dt * 30), to = (a, v) => { q.scale[a] = lerp(q.scale[a], v, k); };
   to('x', o < 0.03 ? 0.62 : 0.5 + w * 0.65); to('y', 0.12 + o * (0.45 + 0.9 * w * (1.3 - w))); to('z', 0.35 + o * 0.2);
 }
-const babble = { open: 0, wide: 0 }; // for the island's own people, who are read aloud by the computer
+const babble = { open: 0, wide: 0 }; // for the island's own people, who speak with recorded voices
 function mouths(dt) {
   mouth(hero, myMouth(dt), dt); for (const f of friends.values()) mouth(f.m, mouthOf(f.id, dt), dt);
-  const loud = speaking(); babble.open = loud ? Math.max(0, 0.45 + 0.4 * Math.sin(clock * 17) + 0.3 * Math.sin(clock * 29 + 1)) : 0; babble.wide = 0.5 + 0.5 * Math.sin(clock * 11);
+  const loud = speaking(); babble.open = loudness(); babble.wide = 0.5 + 0.5 * Math.sin(clock * 11);
   for (const n of npcs) mouth(n.m, loud && UI.talker() === n.name ? babble : null, dt);
 }
 
@@ -1262,7 +1262,8 @@ function toTitle() { // save everything, then clear the stage behind the title
 /* Characters and worlds: pick who you are, then where you go. */
 const MOST = 8, MOST_WORLDS = 12; let toWorlds = false; // toWorlds: Customize was opened from the worlds list, so Done goes back there
 function become(c, w) { keepCast(); S = joined(c || charOf(S), w || worldOf(S)); hasSave = true; save(); keepCast(); dressHero(); restage(); titleButtons(); }
-function create(back) { const world = hasSave ? null : worlds[0] || newWorld(); toWorlds = !!back; become(charOf(blank()), world); castMenu(false); worldMenu(false); dressing(true); }
+// A new character starts in a world of their own, so the story begins at the beginning. They can still visit any other world.
+function create(back) { const world = atlas().length < MOST_WORLDS ? newWorld() : hasSave ? null : worlds[0]; toWorlds = !!back; become(charOf(blank()), world); castMenu(false); worldMenu(false); dressing(true); }
 function forget(id) {
   const rest = roster().filter(c => c.id !== id), all = atlas(); for (const w of all) delete w.spots[id]; cast = rest; worlds = all;
   if (id === S.id) { const w = all.find(o => o.id === S.world.id); hasSave = false; if (rest[0]) become(rest[0], w); else { S = blank(); try { localStorage.removeItem(SAVE); } catch { /* fine without */ } dressHero(); restage(); } } else delete S.world.spots[id];
@@ -1289,7 +1290,7 @@ function card(title, note, on, buttons, picture) { // one line of the characters
 const sure = (what, act) => b => { if (b.dataset.sure) return act(); b.dataset.sure = 1; b.textContent = `Really delete ${what}?`; }; // one stray click must never wipe anything
 function castMenu(on) {
   $('cast').hidden = !on; if (!on) return; const all = roster(), full = all.length >= MOST; $('castNew').hidden = full;
-  $('castNote').textContent = full ? `You have ${MOST} characters, and that is the most. Delete one to make another.` : 'Your characters keep their level, outfits, creatures and boats in every world.';
+  $('castNote').textContent = full ? `You have ${MOST} characters, and that is the most. Delete one to make another.` : 'Your characters keep their level, outfits, creatures and boats in every world. A new character begins in a new world.';
   $('castList').replaceChildren(...all.map(c => { const me = c.id === S.id, use = () => { if (!me) become(c); castMenu(false); };
     return card(heroName(c), `Level ${c.lv}, ${c.won.length} dungeon boss${c.won.length === 1 ? '' : 'es'} beaten`, me, [['Pick a world', () => { use(); worldMenu(true); }], ['Customize', () => { use(); dressing(true); }], ['Delete', sure(heroName(c), () => forget(c.id))]], portrait(c));
   })); $('castBack').focus();
@@ -1392,7 +1393,7 @@ function boot(hot) {
     begin(); step(0.001); pause(true); $('pauseTitle').textContent = 'Right where you left off'; $('resume').textContent = 'Carry on';
     let code = ''; try { code = sessionStorage.getItem(GROUP) || ''; } catch { /* fine without */ } if (code) join(code, kept(NICK), { ...S.look }, null); // back to the same friends
   }
-  if (window.__manual) window.game = { B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, near: () => near, talking: UI.talking, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
+  if (window.__manual) window.game = { B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, speaking, loudness, clips, near: () => near, talking: UI.talking, talkText: UI.sentence, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
   else requestAnimationFrame(loop);
 }
 const hot = window.claude?.hot;

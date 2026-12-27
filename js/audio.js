@@ -1,4 +1,4 @@
-// All sound is synthesised, so there are no audio files to load.
+// Music and effects are synthesised here. Only the voices are recordings, see voice.js.
 let ac, out, musicBus, next = 0, step = 0, timer;
 export const sound = { on: true, mood: 'calm' };
 
@@ -13,6 +13,7 @@ export function startAudio() {
     next = ac.currentTime + 0.2; timer = setInterval(schedule, 90);
   } catch { ac = null; }
 }
+export const player = () => ({ ac, out }); // for the recorded voices
 export function setSound(on) { sound.on = on; if (out) out.gain.setTargetAtTime(on ? 0.5 : 0, ac.currentTime, 0.05); }
 export function hush(quiet) { if (ac) quiet ? ac.suspend() : ac.resume(); }
 
