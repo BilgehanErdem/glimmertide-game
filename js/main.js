@@ -1063,7 +1063,7 @@ function book(on) {
 }
 let near = null;
 function press(code) {
-  if (!$('friends').hidden) { if (code === 'Escape') friendsMenu(false); return; }
+  if (!$('friends').hidden) { if (code === 'Escape') closeFriends(); return; }
   if (mode === 'pause') { if (code === 'Escape' || code === 'KeyP') pause(false); return; }
   if (mode === 'title') { if (code === 'Escape') { if (!$('worlds').hidden) $('worldBack').click(); else if (!$('cast').hidden) $('castBack').click(); } return; }
   if (mode === 'dress') { if (code === 'Escape') { if ($('secret').hidden) dressing(false); else secret(false); } return; }
@@ -1213,8 +1213,12 @@ function crewNow() { // keeps the panel and the small badge up to date
   $('friendsDone').textContent = mode === 'title' ? (on ? 'Play' : 'Play alone') : 'Back to the island';
 }
 net.change = why => { chatNow(); $('crewNote').textContent = net.state === 'joining' ? 'Connecting...' : WHY[why] || ''; if (why && $('friends').hidden) UI.toast(WHY[why] || '', 5000); crewNow(); };
+let fromPlay = false; // opened while walking around, not from the pause menu
+function closeFriends() { // the X: back to wherever it was opened from, without starting anything
+  $('friends').hidden = true; if (mode === 'pause') { if (fromPlay) pause(false); else $('resume').focus(); } else if (mode === 'title') $('titleFriends').focus();
+}
 function friendsMenu(on) {
-  if (on) { if (mode === 'play') pause(true); $('friends').hidden = false; crewNow(); (net.on ? $('friendsDone') : $('nick')).focus(); return; }
+  if (on) { fromPlay = mode === 'play'; if (fromPlay) pause(true); $('friends').hidden = false; crewNow(); (net.on ? $('friendsDone') : $('nick')).focus(); return; }
   $('friends').hidden = true; if (mode === 'title') { if (!hasSave) become({ ...charOf(blank()), name: cleanName($('nick').value) }, worlds[0] || newWorld()); begin(); } else if (mode === 'pause') pause(false);
 }
 function goOnline(code) {
@@ -1224,7 +1228,7 @@ function goOnline(code) {
 }
 $('nick').value = kept(NICK);
 $('titleFriends').onclick = $('pauseFriends').onclick = $('crew').onclick = () => friendsMenu(true);
-$('friendsDone').onclick = () => friendsMenu(false);
+$('friendsDone').onclick = () => friendsMenu(false); $('friendsClose').onclick = closeFriends;
 $('makeCode').onclick = () => goOnline(newCode());
 $('joinCode').onclick = () => goOnline(cleanCode($('codeIn').value));
 $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('joinCode').click(); });

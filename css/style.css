@@ -148,6 +148,7 @@ body.touch #hud #bag button{width:56px;height:56px}
 #boss b{letter-spacing:.02em}#boss span{margin-left:10px;color:#ffd98a;font-weight:700;text-shadow:0 2px 5px #000}
 
 /* playing with friends */
+.sheet>div:has(>.close){position:relative}.close{position:absolute;top:16px;right:16px;width:48px;height:48px;padding:0;border-radius:50%;font-size:30px;line-height:1}#friends h2{padding-right:52px}
 #friends{z-index:5}#friends label{display:grid;gap:7px;font-weight:700}#joinForm,#crewInfo{display:grid;gap:18px}
 #joinForm[hidden],#crewInfo[hidden]{display:none}
 #friends input{font:inherit;font-size:20px;font-weight:700;min-width:0;width:100%;box-sizing:border-box;color:var(--ink);background:var(--cream);border:0;border-radius:12px;padding:12px 16px}
