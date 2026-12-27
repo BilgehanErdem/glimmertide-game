@@ -83,6 +83,7 @@ function recall(hot) {
 const isStar = c => c.id.startsWith('star-'), starUsed = id => S.id === id || worlds.some(w => w.spots[id]);
 function guests() {
   cast = cast.filter(c => !isStar(c) || starUsed(c.id));
+  for (const h of STARS) for (const c of hasSave ? [...cast, S] : cast) if (h.from && c.id === h.from && !c.titled) { c.name = h.name; c.titled = true; } // a name given to the original later on stays
   for (const { from, ...c } of copy(STARS)) if (!roster().some(o => o.id === c.id || o.id === from)) cast.push({ ...charOf(blank()), ...c });
 }
 const reach = n => { S.stage = n; S.did = Math.max(S.did, n); };
@@ -1361,7 +1362,7 @@ $('moveCopy').onclick = async () => {
   }
   $('moveNote').textContent = 'Copied! Open the other game, choose Move my game and paste it there.';
 };
-$('moveYes').onclick = () => { if (!coming) return; const { me, world } = coming; ({ cast, worlds } = coming); hasSave = false; become(me, world || newWorld()); guests(); keepCast(); moveMenu(false); $('start').focus(); };
+$('moveYes').onclick = () => { if (!coming) return; const { me, world } = coming; ({ cast, worlds } = coming); hasSave = false; become(me, world || newWorld()); guests(); save(); keepCast(); titleButtons(); moveMenu(false); $('start').focus(); };
 function fromLink() { if (!location.hash.startsWith('#move=')) return; if (mode !== 'title') toTitle(); const text = location.hash; moveMenu(true); lookInside(text); }
 addEventListener('hashchange', fromLink);
 

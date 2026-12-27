@@ -369,7 +369,7 @@ if (location.hostname.endsWith('.github.io')) (async () => {
   let touched = false; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = true; }, { once: true, capture: true });
   try {
     const now = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
-    if (!/^[0-9a-f]{12}$/.test(now) || now === '26bd5092f720' || sessionStorage.getItem('glimmertide-fetched') === now) return;
+    if (!/^[0-9a-f]{12}$/.test(now) || now === '38dca1188e2b' || sessionStorage.getItem('glimmertide-fetched') === now) return;
     const page = await fetch(location.pathname + location.search, { cache: 'reload' }); await page.text(); if (!page.ok) return;
     if (!touched) { sessionStorage.setItem('glimmertide-fetched', now); location.reload(); }
   } catch { /* offline: play the copy that is here */ }
@@ -15310,6 +15310,30 @@ addEventListener('error', e => {
   // js/star.js
   var STARS = [
     {
+      id: "star-main-owner",
+      from: "c1lgvi1m",
+      name: "Main owner",
+      lv: 43,
+      xp: 129,
+      hp: 18,
+      maxhp: 18,
+      coins: 722,
+      blade: 2,
+      bought: 3,
+      did: 4,
+      lesson: -1,
+      powers: { wood: true, ruins: true, peak: true },
+      mount: "owl",
+      rides: 7,
+      boats: [3],
+      boat: 3,
+      bag: { apple: 49, water: 100 },
+      look: { skin: 1, hair: 0, scarf: 4, style: "long", outfit: "angel", who: "girl", glider: "dragon", blade: "ice" },
+      won: ["crab", "slime", "root", "mine", "kitchen", "heart", "web", "manor", "clock", "palace", "den", "jelly", "octo", "puffer", "eel", "ginger"],
+      outfits: ["traveller", "sailor", "ranger", "explorer", "frost", "murkbane", "dawn", "royal", "captain", "angel", "crab", "slime", "ace", "root", "mine", "kitchen", "ninja", "heart", "web", "manor", "clock", "wizard", "palace", "den", "jelly", "octo", "puffer", "dino", "eel", "ginger", "cat", "bunny", "flower", "candy", "astro", "disco"],
+      found: { shells: 37, chests: 6, hearts: 2 }
+    },
+    {
       id: "star-co-owner",
       name: "Co-owner",
       lv: 33,
@@ -16483,6 +16507,10 @@ addEventListener('error', e => {
   var starUsed = (id2) => S2.id === id2 || worlds.some((w2) => w2.spots[id2]);
   function guests() {
     cast = cast.filter((c2) => !isStar(c2) || starUsed(c2.id));
+    for (const h2 of STARS) for (const c2 of hasSave ? [...cast, S2] : cast) if (h2.from && c2.id === h2.from && !c2.titled) {
+      c2.name = h2.name;
+      c2.titled = true;
+    }
     for (const { from, ...c2 } of copy(STARS)) if (!roster().some((o2) => o2.id === c2.id || o2.id === from)) cast.push({ ...charOf(blank()), ...c2 });
   }
   var reach = (n2) => {
@@ -19773,7 +19801,9 @@ addEventListener('error', e => {
     hasSave = false;
     become(me3, world2 || newWorld());
     guests();
+    save();
     keepCast();
+    titleButtons();
     moveMenu(false);
     $4("start").focus();
   };
