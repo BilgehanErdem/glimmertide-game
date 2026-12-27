@@ -376,13 +376,14 @@ export function person({ coat = '#2f6f9f', trim = '#ffd166', skin = '#f2bf94', h
     ...(scarf ? (boy ? BOY_HAIR : HAIR)[style](hair, hairTop) : []), ...headGear,
   ], soft);
   head.position.y = 1.18;
+  const mouth = mesh([[G.ball(0.1, 12, 8), '#7a2c38'], [G.ball(0.06, 8, 6), '#ff8f8a', [0, -0.045, 0.045], [0, 0, 0], [1, 0.6, 1]]], soft, false); mouth.position.set(0, beard ? 0.1 : 0.085, beard ? 0.385 : 0.345); mouth.scale.set(0.62, 0.12, 0.35); head.add(mouth);
   const limb = (parts, x, y) => { const m = mesh(parts, soft); m.position.set(x, y, 0); return m; };
   const arm = [[G.pill(0.1, 0.32), coat, [0, -0.2, 0]], [G.ball(0.12, 8, 6), skin, [0, -0.46, 0]]];
   const leg = [[G.pill(0.12, 0.2), legs, [0, -0.14, 0]], [G.ball(0.16, 8, 6), shoes, [0, -0.36, 0.06], [0, 0, 0], [0.9, 0.7, 1.3]]];
   const armL = limb(arm, -0.36, 1.1), armR = limb(arm, 0.36, 1.1), legL = limb(leg, -0.17, 0.46), legR = limb(leg, 0.17, 0.46);
   armL.rotation.z = -0.25; armR.rotation.z = 0.25;
   const rig = group(body, head, armL, armR, legL, legR), root = group(rig);
-  const u = { rig, body, head, armL, armR, legL, legR };
+  const u = { rig, body, head, mouth, armL, armR, legL, legR };
   if (angel) {
     u.angel = [-1, 1].map(angelWing); u.halo = new THREE.Mesh(G.ring(0.32, 0.04, 28).clone().rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: '#ffe28a' })); u.halo.position.set(0, 2.32, -0.05); rig.add(...u.angel, u.halo);
   }

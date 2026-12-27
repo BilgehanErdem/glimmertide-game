@@ -8,7 +8,8 @@ import { makeFun, busySites, doorOf } from './fun.js';
 import { opens } from './secret.js';
 import * as K from './models.js';
 import { startAudio, setSound, hush, sound, sfx } from './audio.js';
-import { voices, setVoices, quiet } from './voice.js';
+import { voices, setVoices, quiet, speaking } from './voice.js';
+import { chat, setChat, chatNow, myMouth, mouthOf, linked, hush as muteMic } from './chat.js';
 import * as UI from './ui.js';
 import { net, join, leave, restyle, send, newCode, cleanCode, cleanName } from './net.js';
 
@@ -348,6 +349,14 @@ function hurt(n, fromX, fromZ, e) {
   if (P.safe > 0 || P.dodge > 0 || P.dead || mode !== 'play') return;
   S.hp -= n; P.safe = P.blink = 1.3; sfx('hurt'); shake = 0.5; $('flash').style.opacity = 0.7;
   const a = Math.atan2(P.x - fromX, P.z - fromZ); P.vx = Math.sin(a) * 11; P.vz = Math.cos(a) * 11; P.vy = 5; P.grounded = false; if (P.ride) { P.vx *= 0.4; P.vz *= 0.4; P.vy = 0; }
+  faint();
+}
+function fallHurt(v) { // landing hard on solid ground; gliding, a second jump, water and bouncy mushrooms all break the fall
+  const n = v > 31 ? 3 : v > 27 ? 2 : v > 22 ? 1 : 0; if (!n || P.soft || P.angel || P.dead || mode !== 'play') return;
+  S.hp -= n; P.blink = 1; P.squash = 0.3; sfx('hurt'); shake = 0.6; $('flash').style.opacity = 0.7; burst(P.x, P.y + 0.2, P.z, 16, '#f0e2c0', 6, 3, 1);
+  if (S.hp > 0 && !fallHurt.told) { fallHurt.told = true; UI.toast(has('wood') ? 'Ouch! Hold jump in the air to glide down safely.' : 'Ouch! Big falls hurt. Look for a lower way down.', 4500); } faint();
+}
+function faint() {
   if (S.hp <= 0) { if (P.ride) fun.setRide(null); P.launch = 0; S.hp = 0; P.dead = 1.8; S.falls++; burst(P.x, P.y + 1, P.z, 24, '#ff7d5c'); }
 }
 function toFire(i = S.fire) {
@@ -413,10 +422,11 @@ function movePlayer(dt) {
   const stick = P.grounded && P.vy <= 0 && P.y - floor < 0.42;
   if (P.y <= floor || stick) {
     if (!P.grounded && P.vy < -9) { sfx('land'); P.squash = 0.16; burst(P.x, floor + 0.1, P.z, 6, g < sea ? '#d8fff8' : '#f0e2c0', 3, 1.5, 0.7); }
-    P.y = floor; P.vy = 0; P.grounded = true; P.launch = 0; P.on = floor === g ? on : null;
+    const hard = !P.grounded && floor === g && !P.launch && !bouncers.some(b => Math.hypot(P.x - b.x, P.z - b.z) < 1.8) ? -P.vy : 0;
+    P.y = floor; P.vy = 0; P.grounded = true; P.launch = 0; P.on = floor === g ? on : null; if (hard) fallHurt(hard); P.soft = false;
   } else { P.grounded = false; P.on = null; }
   for (const b of bouncers) if (P.vy <= 0 && Math.hypot(P.x - b.x, P.z - b.z) < 1.8 && P.y < b.y + 1.9 && P.y > b.y + 0.6 || (P.grounded && Math.hypot(P.x - b.x, P.z - b.z) < 1.5)) {
-    P.y = Math.max(P.y, b.y + 1.9); P.vy = 19; P.grounded = false; P.jumps = 0; b.t = 0.4; sfx('bounce'); burst(b.x, b.y + 2, b.z, 10, '#ffd9c4');
+    P.y = Math.max(P.y, b.y + 1.9); P.vy = 19; P.soft = true; P.grounded = false; P.jumps = 0; b.t = 0.4; sfx('bounce'); burst(b.x, b.y + 2, b.z, 10, '#ffd9c4');
   }
   const run = Math.hypot(P.vx, P.vz);
   if (P.grounded) { const w = P.walk; P.walk += run * dt * 1.35; if (P.boost > 0 && run > 4 && Math.random() < dt * 26) burst(P.x, P.y + 0.5, P.z, 1, '#ffd166', 1.2, 2, 0.9); if (P.angel) { if (Math.random() < dt * (3 + run * 1.6)) burst(P.x - Math.sin(P.yaw) * 0.6, P.y + 0.7 + Math.random() * 0.8, P.z - Math.cos(P.yaw) * 0.6, 1, Math.random() < 0.5 ? '#ffffff' : '#ffe9a8', 0.8, 1, 0.8); }
@@ -1057,6 +1067,7 @@ function press(code) {
   if (code === 'Digit1') snack('apple');
   if (code === 'Digit2') snack('water');
   if (code === 'KeyE' || code === 'Enter') near?.act();
+  if (code === 'KeyV' && chat.on) { muteMic(!chat.muted); UI.toast(chat.muted ? 'You are muted' : 'Friends can hear you', 1800); }
   if (code === 'KeyR') fun.fly();
   if (code === 'KeyB') fun.sail();
   if (code === 'KeyL') book(true);
@@ -1119,7 +1130,7 @@ $('onward').onclick = () => { $('ending').hidden = true; mode = 'play'; toFire()
 $('again').onclick = () => { toTitle(); worldMenu(true, true); };
 $('controls').innerHTML = (UI.touch
   ? [['Left circle', 'Move'], ['Drag the screen', 'Look around'], ['Jump', 'Tap to jump, hold to glide once you have the leaf'], ['Block', 'Hold to block. Block just before a hit to knock the enemy down for 5 seconds'], ['Parry', 'Tap as a hit comes in to knock the enemy down'], ['Dodge', 'Roll through danger'], ['Apple, water', 'Tap for a heart and 10 seconds of speed'], ['Wing button', 'Ride your creature, from level 10'], ['Boat button', 'Board your boat, or step ashore'], ['Book button', 'See all 40 dungeons'], ['Round map', 'Open the island map']]
-  : [['W A S D', 'Move (arrow keys work too)'], ['Mouse', 'Look around'], ['Space', 'Jump, hold to glide once you have the leaf'], ['Click or J', 'Swing sword, and knock shots back. After three swings your arm rests for a moment'], ['Right click or F', 'Hold to block. Block just before a hit to knock the enemy down for 5 seconds'], ['C', 'Parry: press it as a hit comes in to knock the enemy down'], ['Shift or K', 'Dodge through danger'], ['Q', 'Sun bolt, once you have it'], ['1 and 2', 'Eat an apple, drink water: a heart and 10 seconds of speed'], ['E', 'Talk, open, read, rest'], ['R', 'Ride your creature, from level 10. Space goes up, Shift goes down, click shoots'], ['B', 'Board your boat, or step ashore'], ['L', 'Adventure book with all 40 dungeons'], ['Tab', 'Free the mouse to click buttons on the screen'], ['M', 'Island map'], ['P or Esc', 'Pause']]
+  : [['W A S D', 'Move (arrow keys work too)'], ['Mouse', 'Look around'], ['Space', 'Jump, hold to glide once you have the leaf'], ['Click or J', 'Swing sword, and knock shots back. After three swings your arm rests for a moment'], ['Right click or F', 'Hold to block. Block just before a hit to knock the enemy down for 5 seconds'], ['C', 'Parry: press it as a hit comes in to knock the enemy down'], ['Shift or K', 'Dodge through danger'], ['Q', 'Sun bolt, once you have it'], ['1 and 2', 'Eat an apple, drink water: a heart and 10 seconds of speed'], ['E', 'Talk, open, read, rest'], ['V', 'Mute or unmute yourself in voice chat'], ['R', 'Ride your creature, from level 10. Space goes up, Shift goes down, click shoots'], ['B', 'Board your boat, or step ashore'], ['L', 'Adventure book with all 40 dungeons'], ['Tab', 'Free the mouse to click buttons on the screen'], ['M', 'Island map'], ['P or Esc', 'Pause']]
 ).map(([k, v]) => `<dt><kbd>${k}</kbd></dt><dd>${v}</dd>`).join('');
 
 /* ================= friends ================= */
@@ -1181,11 +1192,12 @@ const WHY = { full: 'That group is full. Eight players can play together.', lost
 function crewNow() { // keeps the panel and the small badge up to date
   const on = net.on, busy = net.state === 'joining'; $('joinForm').hidden = on || busy; $('crewInfo').hidden = !on; $('leaveCrew').hidden = !on && !busy;
   $('codeOut').textContent = net.code; document.body.classList.toggle('crew', on); $('crew').hidden = !on; $('crew').textContent = `${friends.size + 1} playing · ${net.code}`;
+  const said = id => (!chat.on ? '' : linked(id) === 'connected' ? ', voice on' : linked(id) === 'failed' ? ', voice could not connect' : '');
   const row = (name, colour, note) => { const li = document.createElement('li'), i = document.createElement('i'), s = document.createElement('span'); i.style.background = colour; s.textContent = note; li.append(i, name, s); return li; };
-  $('crewList').replaceChildren(row(cleanName($('nick').value), '#ff5a3c', 'You'), ...[...friends.values()].map(f => row(f.name || 'Explorer', f.colour, f.seen ? `${Math.round(dist(f, P))} m away` : 'Joining')));
+  $('crewList').replaceChildren(row(cleanName($('nick').value), '#ff5a3c', 'You'), ...[...friends.values()].map(f => row(f.name || 'Explorer', f.colour, f.seen ? `${Math.round(dist(f, P))} m away${said(f.id)}` : 'Joining')));
   $('friendsDone').textContent = mode === 'title' ? (on ? 'Play' : 'Play alone') : 'Back to the island';
 }
-net.change = why => { $('crewNote').textContent = net.state === 'joining' ? 'Connecting...' : WHY[why] || ''; if (why && $('friends').hidden) UI.toast(WHY[why] || '', 5000); crewNow(); };
+net.change = why => { chatNow(); $('crewNote').textContent = net.state === 'joining' ? 'Connecting...' : WHY[why] || ''; if (why && $('friends').hidden) UI.toast(WHY[why] || '', 5000); crewNow(); };
 function friendsMenu(on) {
   if (on) { if (mode === 'play') pause(true); $('friends').hidden = false; crewNow(); (net.on ? $('friendsDone') : $('nick')).focus(); return; }
   $('friends').hidden = true; if (mode === 'title') { if (!hasSave) become({ ...charOf(blank()), name: cleanName($('nick').value) }, worlds[0] || newWorld()); begin(); } else if (mode === 'pause') pause(false);
@@ -1203,7 +1215,23 @@ $('joinCode').onclick = () => goOnline(cleanCode($('codeIn').value));
 $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('joinCode').click(); });
 $('leaveCrew').onclick = () => { leave(); try { sessionStorage.removeItem(GROUP); } catch { /* fine without */ } };
 $('copyCode').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(net.code); } catch { ok = false; } $('crewNote').textContent = ok ? 'Copied! Send it to your friend.' : 'Copying is blocked here. Tell your friend the code instead.'; };
-addEventListener('pagehide', () => leave());
+addEventListener('pagehide', () => { setChat(false); leave(); });
+chat.change = () => {
+  $('voiceChat').textContent = `Voice chat: ${chat.busy ? 'starting' : chat.on ? 'on' : 'off'}`; $('voiceNote').hidden = !chat.on && !chat.why; $('voiceChat').setAttribute('aria-pressed', chat.on);
+  $('voiceNote').textContent = chat.why || (net.on ? 'Friends in your group who turn on voice chat can hear you. Press V to mute yourself.' : 'Your mouth moves when you talk. Join a group with Play with friends to be heard.');
+  $('micBtn').hidden = !chat.on; $('micBtn').classList.toggle('off', chat.muted); $('micBtn').setAttribute('aria-label', chat.muted ? 'Microphone muted' : 'Microphone on'); crewNow();
+};
+$('voiceChat').onclick = () => setChat(!chat.on && !chat.busy); $('micBtn').onclick = () => muteMic(!chat.muted);
+function mouth(m, ear, dt) { // opens with the loudness, narrow and round for "oo", wide for "ee"
+  const q = m?.userData.mouth; if (!q) return; const o = ear ? ear.open : 0, w = ear ? ear.wide : 0.5, k = 1 - Math.exp(-dt * 30), to = (a, v) => { q.scale[a] = lerp(q.scale[a], v, k); };
+  to('x', o < 0.03 ? 0.62 : 0.5 + w * 0.65); to('y', 0.12 + o * (0.45 + 0.9 * w * (1.3 - w))); to('z', 0.35 + o * 0.2);
+}
+const babble = { open: 0, wide: 0 }; // for the island's own people, who are read aloud by the computer
+function mouths(dt) {
+  mouth(hero, myMouth(dt), dt); for (const f of friends.values()) mouth(f.m, mouthOf(f.id, dt), dt);
+  const loud = speaking(); babble.open = loud ? Math.max(0, 0.45 + 0.4 * Math.sin(clock * 17) + 0.3 * Math.sin(clock * 29 + 1)) : 0; babble.wide = 0.5 + 0.5 * Math.sin(clock * 11);
+  for (const n of npcs) mouth(n.m, loud && UI.talker() === n.name ? babble : null, dt);
+}
 
 /* ================= loop ================= */
 function begin() {
@@ -1228,7 +1256,7 @@ function titleButtons() {
 function restage() { const saved = copy(S); populate(); S = saved; hero.visible = false; } // an empty island behind the title, without touching the save
 function toTitle() { // save everything, then clear the stage behind the title
   if (!['pause', 'play', 'end'].includes(mode)) return; store(); keepCast();
-  for (const id of ['pause', 'ending']) $(id).hidden = true; $('leaveCrew').click(); if (UI.talking()) UI.hush(); unlock(); restage(); snapCam = true;
+  for (const id of ['pause', 'ending']) $(id).hidden = true; $('leaveCrew').click(); setChat(false); if (UI.talking()) UI.hush(); unlock(); restage(); snapCam = true;
   S.seen = 0; save(); mode = 'title'; document.body.classList.remove('cine'); document.body.classList.add('title'); titleButtons(); try { sessionStorage.removeItem(ALIVE); } catch { /* fine without */ } $('start').focus();
 }
 /* Characters and worlds: pick who you are, then where you go. */
@@ -1314,7 +1342,7 @@ function hud(dt) {
 }
 function step(dt) {
   clock += dt; sky.time.value = clock;
-  if (mode === 'pause' || mode === 'map' || mode === 'book') return runFriends(dt); // friends keep moving while you are paused
+  if (mode === 'pause' || mode === 'map' || mode === 'book') { runFriends(dt); return mouths(dt); } // friends keep moving while you are paused
   if (freeze > 0) { freeze -= dt; dt *= 0.08; }
   if (mode === 'play') { S.time += dt; if ((saveT += dt) > 3) { saveT = 0; store(); } if (!UI.talking() && !bossFight) { checkOutfits(dt); if (newT === 0) checkRides(); calm(); runReturns(); if (askRide && !dungeons.on && !P.ride && P.grounded && !P.dead) { askRide = false; if (!S.mount) fun.pickRide(); } } }
   ROOM.m.visible = mode === 'dress';
@@ -1337,7 +1365,7 @@ function step(dt) {
   for (const c of chests) c.m.userData.lid.rotation.x = lerp(c.m.userData.lid.rotation.x, S.chests.includes(c.i) ? -1.9 : 0, Math.min(1, dt * 7));
   boats.forEach((b, i) => { b.position.y = 0.15 + Math.sin(clock * 1.2 + i * 2) * 0.12; b.rotation.z = Math.sin(clock * 0.9 + i) * 0.05; });
   const l = lighthouse.userData; l.beams.rotation.y = clock * 0.5; l.beamMat.opacity = lampOn * 0.13; l.beams.visible = lampOn > 0; l.lamp.material.color.set('#35424c').lerp(cb.set('#fff6c8'), lampOn); l.lamp.scale.setScalar(1 + lampOn * 0.3);
-  applyMood(dt); runCamera(dt); runFriends(dt);
+  applyMood(dt); runCamera(dt); runFriends(dt); mouths(dt);
   const f = mode === 'title' || (shot && !bossFight) ? { x: 0, y: 14, z: 0 } : mode === 'dress' ? ROOM : P; // shadows follow the action
   const span = mode === 'title' ? 75 : 42, sc = sunLight.shadow.camera; if (sc.right !== span) { sc.left = sc.bottom = -span; sc.right = sc.top = span; sc.updateProjectionMatrix(); }
   sunLight.target.position.set(Math.round(f.x), f.y, Math.round(f.z)); sunLight.position.copy(sunLight.target.position).addScaledVector(sky.sun.value, 95);
@@ -1364,7 +1392,7 @@ function boot(hot) {
     begin(); step(0.001); pause(true); $('pauseTitle').textContent = 'Right where you left off'; $('resume').textContent = 'Carry on';
     let code = ''; try { code = sessionStorage.getItem(GROUP) || ''; } catch { /* fine without */ } if (code) join(code, kept(NICK), { ...S.look }, null); // back to the same friends
   }
-  if (window.__manual) window.game = { B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, near: () => near, talking: UI.talking, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
+  if (window.__manual) window.game = { B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, near: () => near, talking: UI.talking, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
   else requestAnimationFrame(loop);
 }
 const hot = window.claude?.hot;

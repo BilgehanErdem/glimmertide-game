@@ -195,3 +195,7 @@ body.touch #hud #bag button{width:56px;height:56px}
 #touch button.wait{opacity:.45}#tParry{right:26px;bottom:288px}@media(max-height:520px){#tParry{right:204px;bottom:110px}}
 [hidden]{display:none!important}
 #titleScreen .row+.row button{background:#0c3440a6}#titleScreen .row+.row button:hover{background:var(--gold)}
+
+/* voice chat */
+#micBtn{justify-self:start;align-self:flex-start;width:44px;height:44px;min-height:0;padding:7px;border-radius:50%;background:#0c3440cc;border:2px solid #9be37a}#micBtn svg{width:100%;height:100%;fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round}#micBtn rect{fill:var(--cream);stroke:none}
+#micBtn .slash{display:none}#micBtn.off{border-color:var(--coral)}#micBtn.off .slash{display:block;stroke:var(--coral);stroke-width:3}

@@ -18,6 +18,7 @@
     <div id="level"><b id="levelText">Level 1</b><div><i></i></div></div>
     <div id="purse"><svg viewBox="0 0 24 24"><path d="M12 21 3 10a9 9 0 0 1 18 0z"/><path d="M12 20V3M12 20 7 5M12 20l5-15" class="line"/></svg><b id="shells">0</b></div>
     <button id="crew" hidden></button>
+    <button id="micBtn" aria-label="Microphone on" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/><path class="slash" d="M4 3l16 18"/></svg></button>
     <div id="quest"><b id="questName"></b><ul id="questList"></ul></div>
   </div>
   <button id="mapBtn" aria-label="Open map"><canvas id="mini" width="320" height="320"></canvas></button>
@@ -65,7 +66,8 @@
 
 <section id="pause" class="sheet" hidden><div>
   <h2 id="pauseTitle">Paused</h2>
-  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseRide">Creature to ride</button><button id="pauseBook">Dungeons</button><button id="mute">Sound: on</button><button id="voices">Voices: on</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
+  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseRide">Creature to ride</button><button id="pauseBook">Dungeons</button><button id="mute">Sound: on</button><button id="voices">Voices: on</button><button id="voiceChat" aria-pressed="false">Voice chat: off</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
+  <p id="voiceNote" role="status" hidden></p>
   <label for="sens">Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
   <dl id="controls"></dl>
 </div></section>

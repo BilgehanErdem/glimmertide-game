@@ -1,5 +1,5 @@
 // Desktop window for the game. Works offline.
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, session, shell } = require('electron');
 const path = require('node:path');
 app.commandLine.appendSwitch('ignore-gpu-blocklist');          // use the graphics card even with an older driver
 app.commandLine.appendSwitch('enable-unsafe-swiftshader');     // no usable card: draw in software instead of failing
@@ -8,6 +8,9 @@ let win;
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
+  const fine = (what, d) => ['pointerLock', 'fullscreen', 'clipboard-sanitized-write'].includes(what) || (what === 'media' && !(d.mediaTypes || [d.mediaType]).includes('video')); // the microphone is for voice chat; never the camera
+  session.defaultSession.setPermissionRequestHandler((_, what, done, d) => done(fine(what, d)));
+  session.defaultSession.setPermissionCheckHandler((_, what, __, d) => fine(what, d));
   win = new BrowserWindow({ width: 1280, height: 760, minWidth: 640, minHeight: 420, backgroundColor: '#e8a07c', title: 'GlimmerTide', webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
   win.webContents.setWindowOpenHandler(({ url }) => { if (url.startsWith('https://')) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', e => e.preventDefault());

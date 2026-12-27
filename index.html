@@ -204,6 +204,10 @@ body.touch #hud #bag button{width:56px;height:56px}
 #touch button.wait{opacity:.45}#tParry{right:26px;bottom:288px}@media(max-height:520px){#tParry{right:204px;bottom:110px}}
 [hidden]{display:none!important}
 #titleScreen .row+.row button{background:#0c3440a6}#titleScreen .row+.row button:hover{background:var(--gold)}
+
+/* voice chat */
+#micBtn{justify-self:start;align-self:flex-start;width:44px;height:44px;min-height:0;padding:7px;border-radius:50%;background:#0c3440cc;border:2px solid #9be37a}#micBtn svg{width:100%;height:100%;fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round}#micBtn rect{fill:var(--cream);stroke:none}
+#micBtn .slash{display:none}#micBtn.off{border-color:var(--coral)}#micBtn.off .slash{display:block;stroke:var(--coral);stroke-width:3}
 </style>
 </head>
 <body class="title">
@@ -216,6 +220,7 @@ body.touch #hud #bag button{width:56px;height:56px}
     <div id="level"><b id="levelText">Level 1</b><div><i></i></div></div>
     <div id="purse"><svg viewBox="0 0 24 24"><path d="M12 21 3 10a9 9 0 0 1 18 0z"/><path d="M12 20V3M12 20 7 5M12 20l5-15" class="line"/></svg><b id="shells">0</b></div>
     <button id="crew" hidden></button>
+    <button id="micBtn" aria-label="Microphone on" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/><path class="slash" d="M4 3l16 18"/></svg></button>
     <div id="quest"><b id="questName"></b><ul id="questList"></ul></div>
   </div>
   <button id="mapBtn" aria-label="Open map"><canvas id="mini" width="320" height="320"></canvas></button>
@@ -263,7 +268,8 @@ body.touch #hud #bag button{width:56px;height:56px}
 
 <section id="pause" class="sheet" hidden><div>
   <h2 id="pauseTitle">Paused</h2>
-  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseRide">Creature to ride</button><button id="pauseBook">Dungeons</button><button id="mute">Sound: on</button><button id="voices">Voices: on</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
+  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseRide">Creature to ride</button><button id="pauseBook">Dungeons</button><button id="mute">Sound: on</button><button id="voices">Voices: on</button><button id="voiceChat" aria-pressed="false">Voice chat: off</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
+  <p id="voiceNote" role="status" hidden></p>
   <label for="sens">Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
   <dl id="controls"></dl>
 </div></section>
@@ -11922,6 +11928,10 @@ addEventListener('error', e => {
       ...headGear
     ], soft);
     head.position.y = 1.18;
+    const mouth2 = mesh([[G2.ball(0.1, 12, 8), "#7a2c38"], [G2.ball(0.06, 8, 6), "#ff8f8a", [0, -0.045, 0.045], [0, 0, 0], [1, 0.6, 1]]], soft, false);
+    mouth2.position.set(0, beard ? 0.1 : 0.085, beard ? 0.385 : 0.345);
+    mouth2.scale.set(0.62, 0.12, 0.35);
+    head.add(mouth2);
     const limb2 = (parts, x2, y2) => {
       const m2 = mesh(parts, soft);
       m2.position.set(x2, y2, 0);
@@ -11933,7 +11943,7 @@ addEventListener('error', e => {
     armL.rotation.z = -0.25;
     armR.rotation.z = 0.25;
     const rig = group2(body, head, armL, armR, legL, legR), root = group2(rig);
-    const u2 = { rig, body, head, armL, armR, legL, legR };
+    const u2 = { rig, body, head, mouth: mouth2, armL, armR, legL, legR };
     if (angel) {
       u2.angel = [-1, 1].map(angelWing);
       u2.halo = new Ra(G2.ring(0.32, 0.04, 28).clone().rotateX(PI2 / 2), new Ma({ color: "#ffe28a" }));
@@ -14540,9 +14550,9 @@ addEventListener('error', e => {
     }
     let wet = false;
     function swims(dt2, up2) {
-      const sea = P3.ride === "ray" && ground(P3.x, P3.z) < -1.7, was = wet;
+      const sea = P3.ride === "ray" && ground(P3.x, P3.z) < -1.7, was2 = wet;
       wet = sea && up2 <= 0 && (wet || P3.y < 0.6);
-      if (wet !== was) {
+      if (wet !== was2) {
         sfx2("land");
         burst2(P3.x, 0.2, P3.z, 40, "#d8fff8", 7, 7);
         if (!wet && up2 > 0) P3.vy = 13;
@@ -15271,6 +15281,336 @@ addEventListener('error', e => {
   });
   addEventListener("pagehide", quiet);
 
+  // js/net.js
+  var SERVER = "wss://glimmertide-mp.bilgehane.workers.dev";
+  var LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  var newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (v2) => LETTERS[v2 % LETTERS.length]).join("");
+  var cleanCode = (s2) => String(s2).toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 5);
+  var cleanName = (s2) => String(s2 ?? "").normalize("NFC").replace(/[^\p{L}\p{N} ._'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 14) || "Explorer";
+  var place = (p2) => Array.isArray(p2) && p2.length === 7 && p2.every((v2) => Number.isFinite(v2) && Math.abs(v2) < 1e5) ? p2 : null;
+  var net = { code: "", id: "", on: false, state: "off", peers: /* @__PURE__ */ new Map(), change: () => {
+  }, heard: () => {
+  } };
+  var link = null;
+  var me2 = null;
+  var lastP = "";
+  var lastSent = 0;
+  var turn = 0;
+  var put = (id2, n2, look2, p2) => {
+    const o2 = net.peers.get(id2);
+    net.peers.set(id2, { name: cleanName(n2), look: look2 && typeof look2 === "object" ? look2 : {}, p: place(p2) ?? o2?.p ?? null, at: performance.now() });
+  };
+  var status = (s2, why) => {
+    net.state = s2;
+    net.on = s2 === "on";
+    net.change(why);
+  };
+  function viaServer(code, mine) {
+    const base = window.__mpServer || SERVER;
+    let ws2, stop = false, tries = 0, timer2 = 0;
+    const open = () => {
+      ws2 = new WebSocket(`${base}/room/${code}`);
+      ws2.onopen = () => ws2.send(JSON.stringify({ t: "hi", ...me2 }));
+      ws2.onmessage = (e2) => {
+        if (mine !== turn) return;
+        let m2;
+        try {
+          m2 = JSON.parse(e2.data);
+        } catch {
+          return;
+        }
+        if (m2.t === "full") {
+          stop = true;
+          leave("full");
+        } else if (m2.t === "all") {
+          tries = 0;
+          net.id = String(m2.i);
+          net.peers.clear();
+          for (const a2 of Array.isArray(m2.all) ? m2.all : []) put(String(a2.i), a2.n, a2.l, a2.p);
+          status("on");
+        } else if (m2.t === "hi") {
+          put(String(m2.i), m2.n, m2.l, m2.p);
+          net.change();
+        } else if (m2.t === "at") {
+          const o2 = net.peers.get(String(m2.i)), p2 = place(m2.p);
+          if (o2 && p2) {
+            o2.p = p2;
+            o2.at = performance.now();
+          }
+        } else if (m2.t === "rtc") net.heard(String(m2.i), m2.d);
+        else if (m2.t === "bye") {
+          net.peers.delete(String(m2.i));
+          net.change();
+        }
+      };
+      ws2.onclose = () => {
+        if (stop || mine !== turn) return;
+        if (++tries > 6) return leave("lost");
+        net.peers.clear();
+        status("joining");
+        timer2 = setTimeout(open, Math.min(8e3, 500 * 2 ** tries));
+      };
+    };
+    open();
+    return { hi: () => ws2.readyState === 1 && ws2.send(JSON.stringify({ t: "hi", ...me2 })), at: (p2) => ws2.readyState === 1 && ws2.send(JSON.stringify({ t: "at", p: p2 })), rtc: (to2, d2) => ws2.readyState === 1 && ws2.send(JSON.stringify({ t: "rtc", to: to2, d: d2 })), close() {
+      stop = true;
+      clearTimeout(timer2);
+      ws2.close();
+    }, idle: 5e3 };
+  }
+  async function viaRoom(code, mine) {
+    const lobby = await window.claude.use("room");
+    if (mine !== turn) return null;
+    if (!lobby) throw new Error("none");
+    const room = await lobby.join("tide-" + code.toLowerCase());
+    if (mine !== turn) {
+      room.leave();
+      return null;
+    }
+    const hi3 = () => room.presence({ n: me2.n, l: me2.l, p: me2.p }).catch(() => {
+    });
+    room.onPeers((c2) => {
+      if (mine !== turn) return;
+      const n2 = net.peers.size;
+      for (const q2 of c2.left) net.peers.delete(q2.peer);
+      for (const q2 of [...c2.joined, ...c2.updated]) if (!q2.sameTab && q2.kind === "viewer" && q2.presence.n && (net.peers.has(q2.peer) || net.peers.size < 12)) {
+        const o2 = net.peers.get(q2.peer);
+        put(q2.peer, q2.presence.n, q2.presence.l, q2.presence.p);
+        if (!o2 || JSON.stringify(o2.look) !== JSON.stringify(q2.presence.l) || o2.name !== cleanName(q2.presence.n)) net.change();
+      }
+      if (net.peers.size !== n2) net.change();
+    }, () => {
+      if (mine === turn) leave("lost");
+    });
+    room.on("voice", (q2) => {
+      if (mine === turn && !q2.sameTab && q2.kind === "viewer" && (q2.data?.to === "*" || q2.data?.to === net.id)) net.heard(q2.peer, q2.data.d);
+    }, () => {
+    });
+    const self2 = () => {
+      net.id = room.peers().find((q2) => q2.sameTab)?.peer || net.id;
+    };
+    self2();
+    room.onPeers(self2);
+    hi3();
+    status("on");
+    return { hi: hi3, at: (p2) => room.presence({ p: p2 }).catch(() => {
+    }), rtc: (to2, d2) => room.emit("voice", { to: to2, d: d2 }).catch(() => {
+    }), close: () => room.leave().catch(() => {
+    }), idle: 1e9 };
+  }
+  async function join(code, name, look2, p2) {
+    leave();
+    const mine = ++turn;
+    net.code = code;
+    me2 = { n: cleanName(name), l: look2, p: p2 };
+    net.name = me2.n;
+    status("joining");
+    net.quiet = !!window.claude?.use && !window.__mpServer;
+    try {
+      const l2 = window.claude?.use && !window.__mpServer ? await viaRoom(code, mine) : viaServer(code, mine);
+      if (mine === turn) link = l2;
+    } catch {
+      if (mine === turn) leave("none");
+    }
+  }
+  function leave(why = "") {
+    turn++;
+    const l2 = link;
+    link = null;
+    l2?.close();
+    net.peers.clear();
+    net.code = "";
+    lastP = "";
+    if (net.state !== "off") status("off", why);
+  }
+  function restyle(look2) {
+    if (!me2) return;
+    me2 = { ...me2, l: look2 };
+    if (net.on) link?.hi();
+  }
+  var signal = (to2, d2) => {
+    if (net.on) link?.rtc(to2, d2);
+  };
+  function send(p2) {
+    const now2 = performance.now();
+    if (!net.on || !link || now2 - lastSent < 95) return;
+    const s2 = JSON.stringify(p2);
+    if (s2 === lastP && now2 - lastSent < link.idle) return;
+    lastP = s2;
+    lastSent = now2;
+    me2.p = p2;
+    link.at(p2);
+  }
+
+  // js/chat.js
+  var ICE = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+  var chat = { on: false, busy: false, muted: false, why: "", change: () => {
+  } };
+  var links = /* @__PURE__ */ new Map();
+  var mic = null;
+  var ac3 = null;
+  var own = null;
+  var turn2 = 0;
+  function makeEar(stream) {
+    const from = ac3.createMediaStreamSource(stream), node = ac3.createAnalyser();
+    node.fftSize = 1024;
+    node.smoothingTimeConstant = 0.35;
+    from.connect(node);
+    return { from, node, bins: new Uint8Array(node.frequencyBinCount), wave: new Uint8Array(node.fftSize), open: 0, wide: 0 };
+  }
+  function hear(ear, dt2) {
+    ear.node.getByteTimeDomainData(ear.wave);
+    ear.node.getByteFrequencyData(ear.bins);
+    let sum = 0;
+    for (const v2 of ear.wave) sum += (v2 - 128) ** 2;
+    const loud = Math.sqrt(sum / ear.wave.length) / 128, hz2 = ac3.sampleRate / ear.node.fftSize;
+    const band = (a2, b2) => {
+      let s2 = 0, n2 = 0;
+      for (let i2 = Math.floor(a2 / hz2); i2 < b2 / hz2 && i2 < ear.bins.length; i2++) {
+        s2 += ear.bins[i2];
+        n2++;
+      }
+      return n2 ? s2 / n2 : 0;
+    };
+    const low = band(200, 750), mid = band(750, 1600), high = band(1700, 3600), all = low + mid + high || 1, k2 = 1 - Math.exp(-dt2 * 26);
+    const open = loud < 0.012 ? 0 : Math.min(1, (loud - 0.012) * 9) * (0.7 + 0.9 * mid / all);
+    ear.open += (Math.min(1, open) - ear.open) * k2;
+    ear.wide += (Math.min(1, high / all * 2.6) - ear.wide) * k2;
+    return ear;
+  }
+  var myMouth = (dt2) => own && !chat.muted ? hear(own, dt2) : null;
+  var mouthOf = (id2, dt2) => {
+    const l2 = links.get(id2);
+    return l2?.ear ? hear(l2.ear, dt2) : null;
+  };
+  var linked = (id2) => links.get(id2)?.pc.connectionState || "";
+  function drop(id2) {
+    const l2 = links.get(id2);
+    if (!l2) return;
+    links.delete(id2);
+    l2.pc.onconnectionstatechange = l2.pc.ontrack = null;
+    l2.pc.close();
+    l2.ear?.from.disconnect();
+    if (l2.audio) {
+      l2.audio.pause();
+      l2.audio.srcObject = null;
+    }
+    chat.change();
+  }
+  function connect(id2) {
+    drop(id2);
+    const pc2 = new RTCPeerConnection({ iceServers: ICE }), l2 = { pc: pc2, audio: null, ear: null };
+    links.set(id2, l2);
+    pc2.ontrack = (e2) => {
+      const s2 = e2.streams[0] || new MediaStream([e2.track]);
+      l2.audio = new Audio();
+      l2.audio.srcObject = s2;
+      l2.audio.autoplay = true;
+      l2.audio.play().catch(() => {
+      });
+      l2.ear = makeEar(s2);
+      chat.change();
+    };
+    pc2.onconnectionstatechange = () => {
+      if (pc2.connectionState === "failed") l2.failed = true;
+      chat.change();
+    };
+    for (const t2 of mic.getTracks()) pc2.addTrack(t2, mic);
+    return l2;
+  }
+  async function describe(pc2, make) {
+    const opus = RTCRtpReceiver.getCapabilities?.("audio")?.codecs.filter((c2) => /opus/i.test(c2.mimeType));
+    if (opus?.length) for (const t2 of pc2.getTransceivers()) t2.setCodecPreferences?.(opus);
+    await pc2.setLocalDescription(await pc2[make]());
+    if (pc2.iceGatheringState !== "complete") await new Promise((done) => {
+      const t2 = setTimeout(done, 1800);
+      pc2.addEventListener("icegatheringstatechange", () => {
+        if (pc2.iceGatheringState === "complete") {
+          clearTimeout(t2);
+          done();
+        }
+      });
+    });
+    return pc2.localDescription.sdp;
+  }
+  async function offer(id2) {
+    const { pc: pc2 } = connect(id2);
+    try {
+      const sdp = await describe(pc2, "createOffer");
+      if (links.get(id2)?.pc === pc2) signal(id2, { k: "offer", sdp });
+    } catch {
+      drop(id2);
+    }
+  }
+  net.heard = async (id2, m2) => {
+    if (!chat.on || !net.peers.has(id2) || !m2 || typeof m2 !== "object") return;
+    const l2 = links.get(id2), sdp = typeof m2.sdp === "string" ? m2.sdp : "";
+    try {
+      if (m2.k === "here") {
+        if (!l2 || l2.pc.connectionState !== "connected") offer(id2);
+      } else if (m2.k === "gone") drop(id2);
+      else if (m2.k === "offer" && sdp) {
+        if (l2 && l2.pc.signalingState !== "stable" && net.id < id2) return;
+        const { pc: pc2 } = connect(id2);
+        await pc2.setRemoteDescription({ type: "offer", sdp });
+        const back = await describe(pc2, "createAnswer");
+        if (links.get(id2)?.pc === pc2) signal(id2, { k: "answer", sdp: back });
+      } else if (m2.k === "answer" && sdp && l2?.pc.signalingState === "have-local-offer") await l2.pc.setRemoteDescription({ type: "answer", sdp });
+    } catch {
+      drop(id2);
+    }
+  };
+  var was = false;
+  function chatNow() {
+    for (const id2 of links.keys()) if (!net.on || !net.peers.has(id2)) drop(id2);
+    if (net.on && !was && chat.on) signal("*", { k: "here" });
+    was = net.on;
+  }
+  var WHY = { NotAllowedError: "The microphone is not allowed here. Allow it for this game, or use the Windows game.", NotFoundError: "No microphone was found. Plug one in and try again." };
+  async function setChat(on3) {
+    const mine = ++turn2;
+    if (!on3) {
+      if (chat.on && net.on) signal("*", { k: "gone" });
+      chat.on = chat.busy = false;
+      for (const id2 of [...links.keys()]) drop(id2);
+      own?.from.disconnect();
+      own = null;
+      mic?.getTracks().forEach((t2) => t2.stop());
+      mic = null;
+      return chat.change();
+    }
+    if (chat.on || chat.busy) return;
+    chat.busy = true;
+    chat.why = "";
+    chat.change();
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error(), { name: "NotAllowedError" });
+      ac3 ||= new (window.AudioContext || window.webkitAudioContext)();
+      ac3.resume();
+      const s2 = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      if (mine !== turn2) return s2.getTracks().forEach((t2) => t2.stop());
+      mic = s2;
+      own = makeEar(s2);
+      chat.on = true;
+      chat.busy = false;
+      hush2(false);
+      s2.getTracks()[0].onended = () => setChat(false);
+      if (net.on) signal("*", { k: "here" });
+    } catch (e2) {
+      if (mine !== turn2) return;
+      chat.busy = false;
+      chat.why = WHY[e2.name] || "The microphone could not start. Close other apps that use it and try again.";
+    }
+    chat.change();
+  }
+  function hush2(v2) {
+    chat.muted = v2;
+    mic?.getAudioTracks().forEach((t2) => {
+      t2.enabled = !v2;
+    });
+    chat.change();
+  }
+
   // js/ui.js
   var ui_exports = {};
   __export(ui_exports, {
@@ -15279,9 +15619,9 @@ addEventListener('error', e => {
     bigMap: () => bigMap,
     book: () => book,
     bossBar: () => bossBar,
-    hush: () => hush2,
+    hush: () => hush3,
     miniMap: () => miniMap,
-    place: () => place,
+    place: () => place2,
     prompt: () => prompt,
     say: () => say,
     showBag: () => showBag,
@@ -15289,6 +15629,7 @@ addEventListener('error', e => {
     showQuest: () => showQuest,
     showStats: () => showStats,
     talkKey: () => talkKey,
+    talker: () => talker,
     talking: () => talking,
     toast: () => toast,
     touch: () => touch,
@@ -15363,7 +15704,7 @@ addEventListener('error', e => {
     clearTimeout(toastT);
     toastT = setTimeout(() => $2("toast").classList.remove("on"), ms);
   }
-  function place(text) {
+  function place2(text) {
     $2("place").textContent = text;
     $2("place").classList.add("on");
     clearTimeout(placeT);
@@ -15386,7 +15727,8 @@ addEventListener('error', e => {
   }
   var talk = null;
   var talking = () => !!talk;
-  function hush2() {
+  var talker = () => talk?.who;
+  function hush3() {
     quiet();
     talk = null;
     $2("talk").classList.remove("on");
@@ -15650,158 +15992,13 @@ addEventListener('error', e => {
     }));
   }
 
-  // js/net.js
-  var SERVER = "wss://glimmertide-mp.bilgehane.workers.dev";
-  var LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  var newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (v2) => LETTERS[v2 % LETTERS.length]).join("");
-  var cleanCode = (s2) => String(s2).toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 5);
-  var cleanName = (s2) => String(s2 ?? "").normalize("NFC").replace(/[^\p{L}\p{N} ._'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 14) || "Explorer";
-  var place2 = (p2) => Array.isArray(p2) && p2.length === 7 && p2.every((v2) => Number.isFinite(v2) && Math.abs(v2) < 1e5) ? p2 : null;
-  var net = { code: "", on: false, state: "off", peers: /* @__PURE__ */ new Map(), change: () => {
-  } };
-  var link = null;
-  var me2 = null;
-  var lastP = "";
-  var lastSent = 0;
-  var turn = 0;
-  var put = (id2, n2, look2, p2) => {
-    const o2 = net.peers.get(id2);
-    net.peers.set(id2, { name: cleanName(n2), look: look2 && typeof look2 === "object" ? look2 : {}, p: place2(p2) ?? o2?.p ?? null, at: performance.now() });
-  };
-  var status = (s2, why) => {
-    net.state = s2;
-    net.on = s2 === "on";
-    net.change(why);
-  };
-  function viaServer(code, mine) {
-    const base = window.__mpServer || SERVER;
-    let ws2, stop = false, tries = 0, timer2 = 0;
-    const open = () => {
-      ws2 = new WebSocket(`${base}/room/${code}`);
-      ws2.onopen = () => ws2.send(JSON.stringify({ t: "hi", ...me2 }));
-      ws2.onmessage = (e2) => {
-        if (mine !== turn) return;
-        let m2;
-        try {
-          m2 = JSON.parse(e2.data);
-        } catch {
-          return;
-        }
-        if (m2.t === "full") {
-          stop = true;
-          leave("full");
-        } else if (m2.t === "all") {
-          tries = 0;
-          net.peers.clear();
-          for (const a2 of Array.isArray(m2.all) ? m2.all : []) put(String(a2.i), a2.n, a2.l, a2.p);
-          status("on");
-        } else if (m2.t === "hi") {
-          put(String(m2.i), m2.n, m2.l, m2.p);
-          net.change();
-        } else if (m2.t === "at") {
-          const o2 = net.peers.get(String(m2.i)), p2 = place2(m2.p);
-          if (o2 && p2) {
-            o2.p = p2;
-            o2.at = performance.now();
-          }
-        } else if (m2.t === "bye") {
-          net.peers.delete(String(m2.i));
-          net.change();
-        }
-      };
-      ws2.onclose = () => {
-        if (stop || mine !== turn) return;
-        if (++tries > 6) return leave("lost");
-        net.peers.clear();
-        status("joining");
-        timer2 = setTimeout(open, Math.min(8e3, 500 * 2 ** tries));
-      };
-    };
-    open();
-    return { hi: () => ws2.readyState === 1 && ws2.send(JSON.stringify({ t: "hi", ...me2 })), at: (p2) => ws2.readyState === 1 && ws2.send(JSON.stringify({ t: "at", p: p2 })), close() {
-      stop = true;
-      clearTimeout(timer2);
-      ws2.close();
-    }, idle: 5e3 };
-  }
-  async function viaRoom(code, mine) {
-    const lobby = await window.claude.use("room");
-    if (mine !== turn) return null;
-    if (!lobby) throw new Error("none");
-    const room = await lobby.join("tide-" + code.toLowerCase());
-    if (mine !== turn) {
-      room.leave();
-      return null;
-    }
-    const hi3 = () => room.presence({ n: me2.n, l: me2.l, p: me2.p }).catch(() => {
-    });
-    room.onPeers((c2) => {
-      if (mine !== turn) return;
-      const n2 = net.peers.size;
-      for (const q2 of c2.left) net.peers.delete(q2.peer);
-      for (const q2 of [...c2.joined, ...c2.updated]) if (!q2.sameTab && q2.kind === "viewer" && q2.presence.n && (net.peers.has(q2.peer) || net.peers.size < 12)) {
-        const o2 = net.peers.get(q2.peer);
-        put(q2.peer, q2.presence.n, q2.presence.l, q2.presence.p);
-        if (!o2 || JSON.stringify(o2.look) !== JSON.stringify(q2.presence.l) || o2.name !== cleanName(q2.presence.n)) net.change();
-      }
-      if (net.peers.size !== n2) net.change();
-    }, () => {
-      if (mine === turn) leave("lost");
-    });
-    hi3();
-    status("on");
-    return { hi: hi3, at: (p2) => room.presence({ p: p2 }).catch(() => {
-    }), close: () => room.leave().catch(() => {
-    }), idle: 1e9 };
-  }
-  async function join(code, name, look2, p2) {
-    leave();
-    const mine = ++turn;
-    net.code = code;
-    me2 = { n: cleanName(name), l: look2, p: p2 };
-    net.name = me2.n;
-    status("joining");
-    net.quiet = !!window.claude?.use && !window.__mpServer;
-    try {
-      const l2 = window.claude?.use && !window.__mpServer ? await viaRoom(code, mine) : viaServer(code, mine);
-      if (mine === turn) link = l2;
-    } catch {
-      if (mine === turn) leave("none");
-    }
-  }
-  function leave(why = "") {
-    turn++;
-    const l2 = link;
-    link = null;
-    l2?.close();
-    net.peers.clear();
-    net.code = "";
-    lastP = "";
-    if (net.state !== "off") status("off", why);
-  }
-  function restyle(look2) {
-    if (!me2) return;
-    me2 = { ...me2, l: look2 };
-    if (net.on) link?.hi();
-  }
-  function send(p2) {
-    const now2 = performance.now();
-    if (!net.on || !link || now2 - lastSent < 95) return;
-    const s2 = JSON.stringify(p2);
-    if (s2 === lastP && now2 - lastSent < link.idle) return;
-    lastP = s2;
-    lastSent = now2;
-    me2.p = p2;
-    link.at(p2);
-  }
-
   // js/main.js
   var { $: $3 } = ui_exports;
   var { PI: PI6 } = Math;
   var reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
   var dist = (a2, b2) => Math.hypot(a2.x - b2.x, a2.z - b2.z);
   var angTo = (a2, b2) => Math.atan2(b2.x - a2.x, b2.z - a2.z);
-  var turn2 = (a2, b2, t2) => a2 + (((b2 - a2 + PI6) % (2 * PI6) + 2 * PI6) % (2 * PI6) - PI6) * t2;
+  var turn3 = (a2, b2, t2) => a2 + (((b2 - a2 + PI6) % (2 * PI6) + 2 * PI6) % (2 * PI6) - PI6) * t2;
   var SAVE = "tidelight-save-1";
   var blank = () => ({
     v: 1,
@@ -16228,7 +16425,7 @@ addEventListener('error', e => {
   var shots = [];
   var rings = [];
   var lootShell = shellGeo();
-  function drop(x2, y2, z2, kind) {
+  function drop2(x2, y2, z2, kind) {
     const m2 = kind === "heart" ? heart() : kind === "apple" || kind === "water" ? food(kind) : new Ra(lootShell, soft);
     m2.position.set(x2, y2 + 0.5, z2);
     scene.add(m2);
@@ -16405,6 +16602,25 @@ addEventListener('error', e => {
       P2.vz *= 0.4;
       P2.vy = 0;
     }
+    faint();
+  }
+  function fallHurt(v2) {
+    const n2 = v2 > 31 ? 3 : v2 > 27 ? 2 : v2 > 22 ? 1 : 0;
+    if (!n2 || P2.soft || P2.angel || P2.dead || mode !== "play") return;
+    S2.hp -= n2;
+    P2.blink = 1;
+    P2.squash = 0.3;
+    sfx("hurt");
+    shake = 0.6;
+    $3("flash").style.opacity = 0.7;
+    burst(P2.x, P2.y + 0.2, P2.z, 16, "#f0e2c0", 6, 3, 1);
+    if (S2.hp > 0 && !fallHurt.told) {
+      fallHurt.told = true;
+      toast(has("wood") ? "Ouch! Hold jump in the air to glide down safely." : "Ouch! Big falls hurt. Look for a lower way down.", 4500);
+    }
+    faint();
+  }
+  function faint() {
     if (S2.hp <= 0) {
       if (P2.ride) fun.setRide(null);
       P2.launch = 0;
@@ -16474,7 +16690,7 @@ addEventListener('error', e => {
       const top = (P2.slow > 0 ? 0.45 : 1) * (P2.block ? 3.4 : P2.swim ? 5 : P2.swing > 0.12 ? 5.5 : 8.6) * (P2.boost > 0 ? 1.4 : 1), k2 = 1 - Math.exp(-dt2 * (P2.angel ? 5 : P2.grounded ? 14 : 6));
       P2.vx = lerp(P2.vx, wx * top, k2);
       P2.vz = lerp(P2.vz, wz * top, k2);
-      if (P2.swing > 0.15) P2.yaw = turn2(P2.yaw, P2.aim, 1 - Math.exp(-dt2 * 38));
+      if (P2.swing > 0.15) P2.yaw = turn3(P2.yaw, P2.aim, 1 - Math.exp(-dt2 * 38));
       else if (P2.block) {
         let near3 = 9, a2 = locked() ? view.yaw + PI6 : P2.yaw;
         for (const e2 of foes) {
@@ -16491,8 +16707,8 @@ addEventListener('error', e => {
             a2 = Math.atan2(q2.m.position.x - P2.x, q2.m.position.z - P2.z);
           }
         }
-        P2.yaw = turn2(P2.yaw, a2, 1 - Math.exp(-dt2 * 30));
-      } else if (push > 0.1 && P2.swing < 0.15) P2.yaw = turn2(P2.yaw, Math.atan2(wx, wz), 1 - Math.exp(-dt2 * 14));
+        P2.yaw = turn3(P2.yaw, a2, 1 - Math.exp(-dt2 * 30));
+      } else if (push > 0.1 && P2.swing < 0.15) P2.yaw = turn3(P2.yaw, Math.atan2(wx, wz), 1 - Math.exp(-dt2 * 14));
     }
     const sl2 = !P2.on && P2.grounded && slope(P2.x, P2.z);
     const steep = sl2 && sl2.s > 1.5;
@@ -16556,11 +16772,14 @@ addEventListener('error', e => {
         P2.squash = 0.16;
         burst(P2.x, floor + 0.1, P2.z, 6, g2 < sea ? "#d8fff8" : "#f0e2c0", 3, 1.5, 0.7);
       }
+      const hard = !P2.grounded && floor === g2 && !P2.launch && !bouncers.some((b2) => Math.hypot(P2.x - b2.x, P2.z - b2.z) < 1.8) ? -P2.vy : 0;
       P2.y = floor;
       P2.vy = 0;
       P2.grounded = true;
       P2.launch = 0;
       P2.on = floor === g2 ? on3 : null;
+      if (hard) fallHurt(hard);
+      P2.soft = false;
     } else {
       P2.grounded = false;
       P2.on = null;
@@ -16568,6 +16787,7 @@ addEventListener('error', e => {
     for (const b2 of bouncers) if (P2.vy <= 0 && Math.hypot(P2.x - b2.x, P2.z - b2.z) < 1.8 && P2.y < b2.y + 1.9 && P2.y > b2.y + 0.6 || P2.grounded && Math.hypot(P2.x - b2.x, P2.z - b2.z) < 1.5) {
       P2.y = Math.max(P2.y, b2.y + 1.9);
       P2.vy = 19;
+      P2.soft = true;
       P2.grounded = false;
       P2.jumps = 0;
       b2.t = 0.4;
@@ -16825,9 +17045,9 @@ addEventListener('error', e => {
     if (e2.kind === "boss") return dungeons.bossDown(e2);
     gain(e2.xp ?? XP[e2.kind] ?? 6);
     if (e2.back) returns.push({ kind: e2.kind, ...e2.home, t: clock + 60 });
-    for (let i2 = 0; i2 < e2.gold; i2++) drop(e2.x, e2.y, e2.z, "shell");
-    if (Math.random() < 0.5) drop(e2.x, e2.y, e2.z, Math.random() < 0.5 ? "apple" : "water");
-    else if (Math.random() < (S2.hp < 3 ? 0.6 : 0.25)) drop(e2.x, e2.y, e2.z, "heart");
+    for (let i2 = 0; i2 < e2.gold; i2++) drop2(e2.x, e2.y, e2.z, "shell");
+    if (Math.random() < 0.5) drop2(e2.x, e2.y, e2.z, Math.random() < 0.5 ? "apple" : "water");
+    else if (Math.random() < (S2.hp < 3 ? 0.6 : 0.25)) drop2(e2.x, e2.y, e2.z, "heart");
     if (e2.guard && S2.gloops < 6) {
       S2.gloops++;
       if (S2.gloops >= 6) {
@@ -16861,7 +17081,7 @@ addEventListener('error', e => {
     S2.maxhp += hearts(S2.lv) - hearts(old);
     S2.hp = S2.maxhp;
     sfx("level");
-    place(S2.lv === MAXLV ? "Level 60! The very top!" : `Level ${S2.lv}!`);
+    place2(S2.lv === MAXLV ? "Level 60! The very top!" : `Level ${S2.lv}!`);
     for (const c2 of ["#ffd166", "#ffffff", "#7dffd6"]) burst(P2.x, P2.y + 1, P2.z, 20, c2, 6, 10, 1.3);
     if (old < RIDE_LV && S2.lv >= RIDE_LV) askRide = true;
   }
@@ -16968,7 +17188,7 @@ addEventListener('error', e => {
         b2.scale.set(1 / Math.sqrt(st2), st2, 1 / Math.sqrt(st2));
       } else if (e2.kind === "crab") {
         if (e2.state === "idle") {
-          e2.yaw = turn2(e2.yaw, angTo(e2, aim), dt2 * 5);
+          e2.yaw = turn3(e2.yaw, angTo(e2, aim), dt2 * 5);
           if (chase || leash) {
             const side = Math.sin(clock * 1.4 + i2 * 2) * 3, a2 = e2.yaw;
             e2.vx = Math.sin(a2) * 2.4 + Math.cos(a2) * side;
@@ -16981,7 +17201,7 @@ addEventListener('error', e => {
         } else if (e2.state === "wind") {
           e2.vx *= 0.8;
           e2.vz *= 0.8;
-          e2.yaw = turn2(e2.yaw, angTo(e2, P2), dt2 * 8);
+          e2.yaw = turn3(e2.yaw, angTo(e2, P2), dt2 * 8);
           if (e2.t <= 0) {
             e2.state = "charge";
             e2.t = 0.65;
@@ -17000,7 +17220,7 @@ addEventListener('error', e => {
         b2.position.y = Math.abs(Math.sin(clock * 12 + i2)) * 0.08;
         b2.rotation.x = e2.state === "wind" ? -0.3 : 0;
       } else if (e2.kind === "wisp") {
-        e2.yaw = turn2(e2.yaw, angTo(e2, P2), dt2 * 4);
+        e2.yaw = turn3(e2.yaw, angTo(e2, P2), dt2 * 4);
         const want = d2 < 6 ? -4 : d2 > 10 ? 4 : 0, sx = Math.cos(e2.yaw) * Math.sin(clock + i2) * 2.4, sz = -Math.sin(e2.yaw) * Math.sin(clock + i2) * 2.4;
         const tx = chase ? Math.sin(e2.yaw) * want + sx : (e2.home.x - e2.x) * 0.5, tz = chase ? Math.cos(e2.yaw) * want + sz : (e2.home.z - e2.z) * 0.5, k2 = 1 - Math.exp(-dt2 * 3);
         e2.vx = lerp(e2.vx, tx, k2);
@@ -17020,7 +17240,7 @@ addEventListener('error', e => {
       else if (e2.kind === "bat") {
         const dive = e2.state === "charge", a2 = chase ? angTo(e2, P2) : angTo(e2, { x: e2.home.x + Math.sin(clock * 0.6 + i2) * 5, z: e2.home.z + Math.cos(clock * 0.6 + i2) * 5 }), k2 = 1 - Math.exp(-dt2 * 3);
         if (!dive) {
-          e2.yaw = turn2(e2.yaw, a2, dt2 * 5);
+          e2.yaw = turn3(e2.yaw, a2, dt2 * 5);
           const v2 = chase && d2 > 5 ? 5 : 1.5, side = Math.sin(clock * 1.3 + i2 * 2) * 3;
           e2.vx = lerp(e2.vx, Math.sin(e2.yaw) * v2 + Math.cos(e2.yaw) * side, k2);
           e2.vz = lerp(e2.vz, Math.cos(e2.yaw) * v2 - Math.sin(e2.yaw) * side, k2);
@@ -17048,7 +17268,7 @@ addEventListener('error', e => {
         });
       } else if (e2.kind === "bones") {
         const arm = e2.m.userData.arm;
-        e2.yaw = turn2(e2.yaw, angTo(e2, aim), dt2 * 6);
+        e2.yaw = turn3(e2.yaw, angTo(e2, aim), dt2 * 6);
         if (e2.state === "idle") {
           if (chase && d2 > 1.8 || !chase && dist(e2, e2.home) > 2) {
             e2.vx = Math.sin(e2.yaw) * 3.8;
@@ -17081,7 +17301,7 @@ addEventListener('error', e => {
         b2.rotation.z = Math.sin(clock * 10 + i2) * Math.min(0.1, v2 * 0.03);
         b2.position.y = Math.abs(Math.sin(clock * 10 + i2)) * Math.min(0.1, v2 * 0.03);
       } else if (e2.kind === "imp") {
-        e2.yaw = turn2(e2.yaw, angTo(e2, aim), dt2 * 7);
+        e2.yaw = turn3(e2.yaw, angTo(e2, aim), dt2 * 7);
         if (e2.t <= 0 && !e2.air) {
           if (chase && (e2.throws = !e2.throws) && d2 < 15) {
             shoot(new Ts(e2.x, e2.y + 1, e2.z), new Ts(P2.x - e2.x, P2.y - e2.y, P2.z - e2.z), false, "#ff8a3c", 11, e2.dmg || 1);
@@ -17099,7 +17319,7 @@ addEventListener('error', e => {
         const st2 = e2.air ? 1.1 : e2.t < 0.25 ? 0.8 : 1;
         b2.scale.set(1 / Math.sqrt(st2), st2, 1 / Math.sqrt(st2));
       } else if (e2.kind === "shroom") {
-        e2.yaw = turn2(e2.yaw, angTo(e2, aim), dt2 * 3);
+        e2.yaw = turn3(e2.yaw, angTo(e2, aim), dt2 * 3);
         const near3 = chase && d2 < 13;
         if (e2.t <= 0) {
           if (near3) {
@@ -17223,8 +17443,8 @@ addEventListener('error', e => {
       sfx("roar");
       sfx("slam");
       shake = 0.8;
-      drop(e2.x, e2.y + 2, e2.z, "heart");
-      drop(e2.x, e2.y + 2, e2.z, "heart");
+      drop2(e2.x, e2.y + 2, e2.z, "heart");
+      drop2(e2.x, e2.y + 2, e2.z, "heart");
       for (let i2 = 0; i2 < 4; i2++) burst(e2.x, e2.y + 5 + i2 * 0.6, e2.z, 12, ["#c4473a", "#efe2c8", "#34434c", "#7d7a76"][i2], 10, 7, 2.2);
       if (phase > 1) u2.top.visible = false;
       if (phase > 2) {
@@ -17247,7 +17467,7 @@ addEventListener('error', e => {
         e2.y = g2;
       }
     } else if (e2.state === "think") {
-      e2.yaw = turn2(e2.yaw, angTo(e2, P2), dt2 * 4);
+      e2.yaw = turn3(e2.yaw, angTo(e2, P2), dt2 * 4);
       if (d2 > 5.5) {
         e2.x += Math.sin(e2.yaw) * dt2 * 3.4;
         e2.z += Math.cos(e2.yaw) * dt2 * 3.4;
@@ -17256,7 +17476,7 @@ addEventListener('error', e => {
       }
       if (e2.t <= 0) murkPick(e2, d2, phase);
     } else if (e2.state === "claw") {
-      if (e2.t > 0.25) e2.yaw = turn2(e2.yaw, angTo(e2, P2), dt2 * 7);
+      if (e2.t > 0.25) e2.yaw = turn3(e2.yaw, angTo(e2, P2), dt2 * 7);
       if (e2.t <= 0) {
         e2.state = "slam";
         e2.t = 0.75;
@@ -17277,14 +17497,14 @@ addEventListener('error', e => {
         e2.t = 0.9 - phase * 0.15;
       }
     } else if (e2.state === "call") {
-      e2.yaw = turn2(e2.yaw, angTo(e2, P2), dt2 * 3);
+      e2.yaw = turn3(e2.yaw, angTo(e2, P2), dt2 * 3);
       if (e2.t <= 0) {
         for (let i2 = 0; i2 < 1 + phase * 2; i2++) grabs.push({ wait: i2 * 0.42, t: 0, hit: false, m: null });
         e2.state = "think";
         e2.t = 2;
       }
     } else if (e2.state === "aim") {
-      e2.yaw = turn2(e2.yaw, angTo(e2, P2) - e2.way * 1.1, dt2 * 6);
+      e2.yaw = turn3(e2.yaw, angTo(e2, P2) - e2.way * 1.1, dt2 * 6);
       if (e2.t <= 0) {
         e2.state = "beam";
         e2.t = 1.7;
@@ -17301,7 +17521,7 @@ addEventListener('error', e => {
       }
     } else if (e2.state === "crouch") {
       sq = 0.78;
-      e2.yaw = turn2(e2.yaw, angTo(e2, P2), dt2 * 8);
+      e2.yaw = turn3(e2.yaw, angTo(e2, P2), dt2 * 8);
       if (e2.t <= 0) {
         e2.state = "leap";
         const far = Math.min(d2, 13), air = 1;
@@ -17339,7 +17559,7 @@ addEventListener('error', e => {
         e2.t = 0.7 - phase * 0.1;
       }
     } else if (e2.state === "spit") {
-      e2.yaw = turn2(e2.yaw, angTo(e2, P2), dt2 * 8);
+      e2.yaw = turn3(e2.yaw, angTo(e2, P2), dt2 * 8);
       if (e2.t <= 0) {
         const n2 = 1 + phase * 2;
         for (let i2 = 0; i2 < n2; i2++) {
@@ -17930,9 +18150,9 @@ addEventListener('error', e => {
   var outfitName = ([id2, name]) => GEAR_NAMES[id2]?.[S2.look.who === "boy" ? 1 : 0] ?? (S2.look.who === "boy" ? BOY_NAMES[id2] : name);
   var lastHair = {};
   function wardrobe2() {
-    const own = closet(S2.look.who);
+    const own2 = closet(S2.look.who);
     const open = (o2) => S2.outfits.includes(o2[0]);
-    wardrobe({ ...S2.look, mount: S2.mount, rides: RIDES.map((r2) => ({ ...r2, open: r2.lv <= S2.lv })) }, LOOK2, Object.keys(own.hair), [...OUTFITS].sort((a2, b2) => open(b2) - open(a2)).map((o2) => ({ id: o2[0], name: outfitName(o2), how: o2[2], open: open(o2), secret: o2[0] === "angel", coat: own.outfits[o2[0]].coat, trim: own.outfits[o2[0]].trim })), (key, value) => {
+    wardrobe({ ...S2.look, mount: S2.mount, rides: RIDES.map((r2) => ({ ...r2, open: r2.lv <= S2.lv })) }, LOOK2, Object.keys(own2.hair), [...OUTFITS].sort((a2, b2) => open(b2) - open(a2)).map((o2) => ({ id: o2[0], name: outfitName(o2), how: o2[2], open: open(o2), secret: o2[0] === "angel", coat: own2.outfits[o2[0]].coat, trim: own2.outfits[o2[0]].trim })), (key, value) => {
       if (key === "outfit" && !S2.outfits.includes(value)) return secret(true);
       if (key === "mount") {
         if (rideOf(value).lv > S2.lv) {
@@ -18055,7 +18275,7 @@ addEventListener('error', e => {
       }
     } else {
       view.idle += dt2;
-      if (!locked() && view.idle > 1.2 && P2.grounded && Math.hypot(P2.vx, P2.vz) > 3) view.yaw = turn2(view.yaw, P2.yaw + PI6, dt2 * 1.1 * Math.abs(Math.sin(P2.yaw - view.yaw)));
+      if (!locked() && view.idle > 1.2 && P2.grounded && Math.hypot(P2.vx, P2.vz) > 3) view.yaw = turn3(view.yaw, P2.yaw + PI6, dt2 * 1.1 * Math.abs(Math.sin(P2.yaw - view.yaw)));
       const k2 = snapCam ? 1 : 1 - Math.exp(-dt2 * 14), ky = snapCam ? 1 : 1 - Math.exp(-dt2 * 9);
       snapCam = false;
       view.x = lerp(view.x, P2.x, k2);
@@ -18115,11 +18335,11 @@ addEventListener('error', e => {
     spawn,
     shoot,
     shockwave,
-    drop,
+    drop: drop2,
     hurt,
     film,
     store,
-    turn: turn2,
+    turn: turn3,
     angTo,
     dist,
     put: put2,
@@ -18311,6 +18531,10 @@ addEventListener('error', e => {
     if (code === "Digit1") snack("apple");
     if (code === "Digit2") snack("water");
     if (code === "KeyE" || code === "Enter") near2?.act();
+    if (code === "KeyV" && chat.on) {
+      hush2(!chat.muted);
+      toast(chat.muted ? "You are muted" : "Friends can hear you", 1800);
+    }
     if (code === "KeyR") fun.fly();
     if (code === "KeyB") fun.sail();
     if (code === "KeyL") book2(true);
@@ -18491,7 +18715,7 @@ addEventListener('error', e => {
     toTitle();
     worldMenu(true, true);
   };
-  $3("controls").innerHTML = (touch ? [["Left circle", "Move"], ["Drag the screen", "Look around"], ["Jump", "Tap to jump, hold to glide once you have the leaf"], ["Block", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["Parry", "Tap as a hit comes in to knock the enemy down"], ["Dodge", "Roll through danger"], ["Apple, water", "Tap for a heart and 10 seconds of speed"], ["Wing button", "Ride your creature, from level 10"], ["Boat button", "Board your boat, or step ashore"], ["Book button", "See all 40 dungeons"], ["Round map", "Open the island map"]] : [["W A S D", "Move (arrow keys work too)"], ["Mouse", "Look around"], ["Space", "Jump, hold to glide once you have the leaf"], ["Click or J", "Swing sword, and knock shots back. After three swings your arm rests for a moment"], ["Right click or F", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["C", "Parry: press it as a hit comes in to knock the enemy down"], ["Shift or K", "Dodge through danger"], ["Q", "Sun bolt, once you have it"], ["1 and 2", "Eat an apple, drink water: a heart and 10 seconds of speed"], ["E", "Talk, open, read, rest"], ["R", "Ride your creature, from level 10. Space goes up, Shift goes down, click shoots"], ["B", "Board your boat, or step ashore"], ["L", "Adventure book with all 40 dungeons"], ["Tab", "Free the mouse to click buttons on the screen"], ["M", "Island map"], ["P or Esc", "Pause"]]).map(([k2, v2]) => `<dt><kbd>${k2}</kbd></dt><dd>${v2}</dd>`).join("");
+  $3("controls").innerHTML = (touch ? [["Left circle", "Move"], ["Drag the screen", "Look around"], ["Jump", "Tap to jump, hold to glide once you have the leaf"], ["Block", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["Parry", "Tap as a hit comes in to knock the enemy down"], ["Dodge", "Roll through danger"], ["Apple, water", "Tap for a heart and 10 seconds of speed"], ["Wing button", "Ride your creature, from level 10"], ["Boat button", "Board your boat, or step ashore"], ["Book button", "See all 40 dungeons"], ["Round map", "Open the island map"]] : [["W A S D", "Move (arrow keys work too)"], ["Mouse", "Look around"], ["Space", "Jump, hold to glide once you have the leaf"], ["Click or J", "Swing sword, and knock shots back. After three swings your arm rests for a moment"], ["Right click or F", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["C", "Parry: press it as a hit comes in to knock the enemy down"], ["Shift or K", "Dodge through danger"], ["Q", "Sun bolt, once you have it"], ["1 and 2", "Eat an apple, drink water: a heart and 10 seconds of speed"], ["E", "Talk, open, read, rest"], ["V", "Mute or unmute yourself in voice chat"], ["R", "Ride your creature, from level 10. Space goes up, Shift goes down, click shoots"], ["B", "Board your boat, or step ashore"], ["L", "Adventure book with all 40 dungeons"], ["Tab", "Free the mouse to click buttons on the screen"], ["M", "Island map"], ["P or Esc", "Pause"]]).map(([k2, v2]) => `<dt><kbd>${k2}</kbd></dt><dd>${v2}</dd>`).join("");
   var friends = /* @__PURE__ */ new Map();
   var PAL = ["#ffd166", "#7fe0ee", "#ff8fa3", "#9be37a", "#c9a2ff", "#ffa45c", "#8fb8ff", "#f4f1e8"];
   var DO = { air: 1, glide: 2, swim: 4, block: 8, dodge: 16, dead: 32, owl: 64, dragon: 128, boat: 256, crew: 2048 };
@@ -18503,7 +18727,7 @@ addEventListener('error', e => {
   var BLADE = Object.keys(SWORDS);
   var GLIDE = Object.keys(GLIDERS);
   function friendModel(f2) {
-    const k2 = f2.peer.look, boy = k2.who === "boy", set = closet(k2.who), own = (o2, v2, d2) => Object.hasOwn(o2, v2) ? v2 : d2;
+    const k2 = f2.peer.look, boy = k2.who === "boy", set = closet(k2.who), own2 = (o2, v2, d2) => Object.hasOwn(o2, v2) ? v2 : d2;
     if (f2.m) {
       scene.remove(f2.m);
       f2.m.traverse((o2) => {
@@ -18514,7 +18738,7 @@ addEventListener('error', e => {
         }
       });
     }
-    f2.m = person({ boy, ...set.outfits[own(set.outfits, k2.outfit, "traveller")], skin: pick2(LOOK2.skin, k2.skin), hair: pick2(LOOK2.hair, k2.hair), scarf: pick2(LOOK2.scarf, k2.scarf), style: own(set.hair, k2.style, Object.keys(set.hair)[0]), sword: true, blade: BLADE[f2.kit >> 3], glider: GLIDE[f2.kit & 7] });
+    f2.m = person({ boy, ...set.outfits[own2(set.outfits, k2.outfit, "traveller")], skin: pick2(LOOK2.skin, k2.skin), hair: pick2(LOOK2.hair, k2.hair), scarf: pick2(LOOK2.scarf, k2.scarf), style: own2(set.hair, k2.style, Object.keys(set.hair)[0]), sword: true, blade: BLADE[f2.kit >> 3], glider: GLIDE[f2.kit & 7] });
     f2.tag = nameTag(f2.name, f2.colour);
     f2.tag.position.y = 2.75;
     f2.m.add(f2.tag);
@@ -18571,7 +18795,7 @@ addEventListener('error', e => {
         f2.on = null;
         continue;
       }
-      const [x2, , z2, , sum] = f2.peer.p, was = f2.on;
+      const [x2, , z2, , sum] = f2.peer.p, was2 = f2.on;
       if (!(f2.on === P2 ? P2.ride === "boat" : f2.on && friends.get(f2.on.id) === f2.on && f2.on.kind === "boat")) {
         f2.on = null;
         let best = 60;
@@ -18579,7 +18803,7 @@ addEventListener('error', e => {
           best = dist(o2, { x: x2, z: z2 });
           f2.on = o2;
         }
-        if (f2.on === P2 && was !== P2) {
+        if (f2.on === P2 && was2 !== P2) {
           toast(`${f2.name} climbed aboard!`, 3e3);
           sfx("heal");
         }
@@ -18624,7 +18848,7 @@ addEventListener('error', e => {
     f2.x = lerp(f2.x, x2, k2);
     f2.y = lerp(f2.y, y2, k2);
     f2.z = lerp(f2.z, z2, k2);
-    f2.yaw = turn2(f2.yaw, yaw, k2);
+    f2.yaw = turn3(f2.yaw, yaw, k2);
     f2.m.position.set(f2.x, f2.y, f2.z);
     f2.m.rotation.y = f2.yaw;
     f2.walk += speed * dt2 * 1.55;
@@ -18687,7 +18911,7 @@ addEventListener('error', e => {
       return "";
     }
   };
-  var WHY = { full: "That group is full. Eight players can play together.", lost: "The connection was lost. Check the internet and join again.", none: "This window cannot connect to other players. Ask the owner to share the game with you, or use the Windows game." };
+  var WHY2 = { full: "That group is full. Eight players can play together.", lost: "The connection was lost. Check the internet and join again.", none: "This window cannot connect to other players. Ask the owner to share the game with you, or use the Windows game." };
   function crewNow() {
     const on3 = net.on, busy = net.state === "joining";
     $3("joinForm").hidden = on3 || busy;
@@ -18697,6 +18921,7 @@ addEventListener('error', e => {
     document.body.classList.toggle("crew", on3);
     $3("crew").hidden = !on3;
     $3("crew").textContent = `${friends.size + 1} playing · ${net.code}`;
+    const said = (id2) => !chat.on ? "" : linked(id2) === "connected" ? ", voice on" : linked(id2) === "failed" ? ", voice could not connect" : "";
     const row = (name, colour, note) => {
       const li3 = document.createElement("li"), i2 = document.createElement("i"), s2 = document.createElement("span");
       i2.style.background = colour;
@@ -18704,12 +18929,13 @@ addEventListener('error', e => {
       li3.append(i2, name, s2);
       return li3;
     };
-    $3("crewList").replaceChildren(row(cleanName($3("nick").value), "#ff5a3c", "You"), ...[...friends.values()].map((f2) => row(f2.name || "Explorer", f2.colour, f2.seen ? `${Math.round(dist(f2, P2))} m away` : "Joining")));
+    $3("crewList").replaceChildren(row(cleanName($3("nick").value), "#ff5a3c", "You"), ...[...friends.values()].map((f2) => row(f2.name || "Explorer", f2.colour, f2.seen ? `${Math.round(dist(f2, P2))} m away${said(f2.id)}` : "Joining")));
     $3("friendsDone").textContent = mode === "title" ? on3 ? "Play" : "Play alone" : "Back to the island";
   }
   net.change = (why) => {
-    $3("crewNote").textContent = net.state === "joining" ? "Connecting..." : WHY[why] || "";
-    if (why && $3("friends").hidden) toast(WHY[why] || "", 5e3);
+    chatNow();
+    $3("crewNote").textContent = net.state === "joining" ? "Connecting..." : WHY2[why] || "";
+    if (why && $3("friends").hidden) toast(WHY2[why] || "", 5e3);
     crewNow();
   };
   function friendsMenu(on3) {
@@ -18766,7 +18992,41 @@ addEventListener('error', e => {
     }
     $3("crewNote").textContent = ok ? "Copied! Send it to your friend." : "Copying is blocked here. Tell your friend the code instead.";
   };
-  addEventListener("pagehide", () => leave());
+  addEventListener("pagehide", () => {
+    setChat(false);
+    leave();
+  });
+  chat.change = () => {
+    $3("voiceChat").textContent = `Voice chat: ${chat.busy ? "starting" : chat.on ? "on" : "off"}`;
+    $3("voiceNote").hidden = !chat.on && !chat.why;
+    $3("voiceChat").setAttribute("aria-pressed", chat.on);
+    $3("voiceNote").textContent = chat.why || (net.on ? "Friends in your group who turn on voice chat can hear you. Press V to mute yourself." : "Your mouth moves when you talk. Join a group with Play with friends to be heard.");
+    $3("micBtn").hidden = !chat.on;
+    $3("micBtn").classList.toggle("off", chat.muted);
+    $3("micBtn").setAttribute("aria-label", chat.muted ? "Microphone muted" : "Microphone on");
+    crewNow();
+  };
+  $3("voiceChat").onclick = () => setChat(!chat.on && !chat.busy);
+  $3("micBtn").onclick = () => hush2(!chat.muted);
+  function mouth(m2, ear, dt2) {
+    const q2 = m2?.userData.mouth;
+    if (!q2) return;
+    const o2 = ear ? ear.open : 0, w2 = ear ? ear.wide : 0.5, k2 = 1 - Math.exp(-dt2 * 30), to2 = (a2, v2) => {
+      q2.scale[a2] = lerp(q2.scale[a2], v2, k2);
+    };
+    to2("x", o2 < 0.03 ? 0.62 : 0.5 + w2 * 0.65);
+    to2("y", 0.12 + o2 * (0.45 + 0.9 * w2 * (1.3 - w2)));
+    to2("z", 0.35 + o2 * 0.2);
+  }
+  var babble = { open: 0, wide: 0 };
+  function mouths(dt2) {
+    mouth(hero, myMouth(dt2), dt2);
+    for (const f2 of friends.values()) mouth(f2.m, mouthOf(f2.id, dt2), dt2);
+    const loud = speaking();
+    babble.open = loud ? Math.max(0, 0.45 + 0.4 * Math.sin(clock * 17) + 0.3 * Math.sin(clock * 29 + 1)) : 0;
+    babble.wide = 0.5 + 0.5 * Math.sin(clock * 11);
+    for (const n2 of npcs) mouth(n2.m, loud && talker() === n2.name ? babble : null, dt2);
+  }
   function begin() {
     const fight = S2.at && S2.stage === 2 && !S2.dun && S2.boss;
     startAudio();
@@ -18832,7 +19092,8 @@ addEventListener('error', e => {
     keepCast();
     for (const id2 of ["pause", "ending"]) $3(id2).hidden = true;
     $3("leaveCrew").click();
-    if (talking()) hush2();
+    setChat(false);
+    if (talking()) hush3();
     unlock();
     restage();
     snapCam = true;
@@ -19141,7 +19402,7 @@ addEventListener('error', e => {
     if (dungeons.on) region = "";
     else if (spot && spot !== region) {
       region = spot;
-      place(isle ? isle.name : PLACE[area].name);
+      place2(isle ? isle.name : PLACE[area].name);
     }
     const g2 = goal(), d2 = S2.stage > 0 && !dungeons.on && !fun.race && nextDungeon(), p2 = d2 && doorOf(d2), door = p2 && { x: p2.front.x, z: p2.front.z, y: ground(p2.x, p2.z) + 6.5, name: S2.lv < d2.need ? `${d2.name} (level ${d2.need})` : d2.name };
     mark($3("marker"), g2);
@@ -19154,7 +19415,10 @@ addEventListener('error', e => {
   function step2(dt2) {
     clock += dt2;
     sky.time.value = clock;
-    if (mode === "pause" || mode === "map" || mode === "book") return runFriends(dt2);
+    if (mode === "pause" || mode === "map" || mode === "book") {
+      runFriends(dt2);
+      return mouths(dt2);
+    }
     if (freeze > 0) {
       freeze -= dt2;
       dt2 *= 0.08;
@@ -19232,7 +19496,7 @@ addEventListener('error', e => {
     });
     for (const n3 of npcs) {
       const t2 = talking() ? n3.face ?? n3.yaw : n3.yaw;
-      n3.m.rotation.y = turn2(n3.m.rotation.y, t2, dt2 * 6);
+      n3.m.rotation.y = turn3(n3.m.rotation.y, t2, dt2 * 6);
       if (n3.m.userData.head) {
         n3.m.userData.head.rotation.z = Math.sin(clock * 1.3 + n3.x) * 0.06;
         n3.m.userData.armR.rotation.x = Math.sin(clock * 1.8 + n3.x) * 0.12;
@@ -19259,6 +19523,7 @@ addEventListener('error', e => {
     applyMood(dt2);
     runCamera(dt2);
     runFriends(dt2);
+    mouths(dt2);
     const f2 = mode === "title" || shot && !bossFight ? { x: 0, y: 14, z: 0 } : mode === "dress" ? ROOM : P2;
     const span = mode === "title" ? 75 : 42, sc2 = sunLight.shadow.camera;
     if (sc2.right !== span) {
@@ -19334,7 +19599,7 @@ addEventListener('error', e => {
     }
     if (window.__manual) window.game = { B: bosses_exports, K: models_exports, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book: book2, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S2, P: P2, view, keys, press, step: step2, render, foes, ledges, goal, solids, get mode() {
       return mode;
-    }, SHARD, begin, toTitle, roster, atlas, near: () => near2, talking, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory };
+    }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, near: () => near2, talking, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory };
     else requestAnimationFrame(loop);
   }
   var hot = window.claude?.hot;
