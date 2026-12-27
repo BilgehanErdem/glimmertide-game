@@ -369,7 +369,7 @@ if (location.hostname.endsWith('.github.io')) (async () => {
   let touched = false; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = true; }, { once: true, capture: true });
   try {
     const now = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
-    if (!/^[0-9a-f]{12}$/.test(now) || now === '386bbdbb4ea9' || sessionStorage.getItem('glimmertide-fetched') === now) return;
+    if (!/^[0-9a-f]{12}$/.test(now) || now === '1230989d77c3' || sessionStorage.getItem('glimmertide-fetched') === now) return;
     const page = await fetch(location.pathname + location.search, { cache: 'reload' }); await page.text(); if (!page.ok) return;
     if (!touched) { sessionStorage.setItem('glimmertide-fetched', now); location.reload(); }
   } catch { /* offline: play the copy that is here */ }
@@ -14328,14 +14328,14 @@ addEventListener('error', e => {
     person3("penny", "Penny", { coat: "#ff8fc4", trim: "#7fe0ee", hair: "#5a3022", bun: true, skin: "#e0a377" }, -8.5, 101.5, clothes);
     function clothes(who) {
       const list = Object.entries(SHOP_OUTFITS).filter(([id2]) => !W4.S.outfits.includes(id2)).slice(0, 5).map(([id2, cost]) => [`${W4.outfitName(id2)}, ${cost} shells`, () => {
-        if (W4.S.coins < cost) return UI.say(who, [`That one is ${cost} shells and you have ${W4.S.coins}. Dungeon chests are full of them!`]);
+        if (W4.S.coins < cost) return UI.say(who, [`That one is ${cost} shells and you have ${UI.purse(W4.S.coins)}. Dungeon chests are full of them!`]);
         W4.S.coins -= cost;
         W4.S.outfits.push(id2);
         W4.store();
         sfx2("chest");
         UI.toast(`${W4.outfitName(id2)} is yours! Put it on in Customize on the title screen.`, 5e3);
       }]);
-      UI.ask(who, list.length ? `Handmade costumes! You have ${W4.S.coins} golden shells. Which one is you?` : "You bought my whole shop! I have to start sewing again.", [...list, ["Just looking", null]]);
+      UI.ask(who, list.length ? `Handmade costumes! You have ${UI.purse(W4.S.coins)} golden shells. Which one is you?` : "You bought my whole shop! I have to start sewing again.", [...list, ["Just looking", null]]);
     }
     let ride = null;
     const afloat = () => P3.ride === "boat" || P3.ride === "crew", hull = () => P3.ride === "crew" ? mate.host?.hull ?? 0 : W4.S.boat;
@@ -14528,7 +14528,7 @@ addEventListener('error', e => {
         sfx2("chest");
         UI.toast(`${b2.name} is ready. ${UI.touch ? "Tap the boat button" : "Press B"} by the water.`);
       }] : [`${b2.name}, ${b2.cost} shells. ${b2.text}`, () => {
-        if (W4.S.coins < b2.cost) return UI.say(who, [`The ${b2.name} is ${b2.cost} shells and you have ${W4.S.coins}. Beat a few dungeons and come back!`]);
+        if (W4.S.coins < b2.cost) return UI.say(who, [`The ${b2.name} is ${b2.cost} shells and you have ${UI.purse(W4.S.coins)}. Beat a few dungeons and come back!`]);
         W4.S.coins -= b2.cost;
         W4.S.boats.push(i2);
         W4.S.boat = i2;
@@ -14537,7 +14537,7 @@ addEventListener('error', e => {
         burst2(P3.x, P3.y + 2, P3.z, 40, "#ffd166", 7, 8);
         UI.toast(`The ${b2.name} is yours! ${UI.touch ? "Tap the boat button" : "Press B"} by the water to sail.`, 6e3);
       }]).filter(Boolean);
-      UI.ask(who, `Finest boats on the sea! You have ${W4.S.coins} golden shells.`, [...list, ["Back", back]]);
+      UI.ask(who, `Finest boats on the sea! You have ${UI.purse(W4.S.coins)} golden shells.`, [...list, ["Back", back]]);
     }
     function runRide(dt2, wx, wz) {
       if (P3.ride === "crew") {
@@ -15273,9 +15273,9 @@ addEventListener('error', e => {
   var ahead = (a2, b2) => a2.lv - b2.lv || a2.xp - b2.xp || a2.did - b2.did;
   function combine(here, there, model, spotKeys) {
     if (!isObj(there) || !Array.isArray(there.cast) || !Array.isArray(there.worlds)) return null;
-    const { world: _2, ...hero2 } = { ...model, lesson: 0 }, spotModel = { at: [], seen: 0, dun: null, ride: null, boss: null, ...model }, cast2 = [...here.cast], worlds2 = [...here.worlds], came = /* @__PURE__ */ new Set();
+    const { world: _2, ...hero2 } = { ...model, lesson: 0, titled: 0 }, spotModel = { at: [], seen: 0, dun: null, ride: null, boss: null, ...model }, cast2 = [...here.cast], worlds2 = [...here.worlds], came = /* @__PURE__ */ new Set();
     const people = there.cast.filter((c2) => isObj(c2) && ID.test(c2.id)).slice(0, 20).map((c2) => {
-      const n2 = { ...hero2, lesson: void 0, ...like(c2, hero2) };
+      const n2 = { ...hero2, lesson: void 0, titled: void 0, ...like(c2, hero2) };
       for (const k2 of spotKeys) delete n2[k2];
       n2.look = { ...hero2.look, ...like(n2.look, hero2.look) };
       n2.name = n2.name.slice(0, 14);
@@ -15314,6 +15314,7 @@ addEventListener('error', e => {
       from: "c1lgvi1m",
       home: "wlvfdf3i",
       homeName: "Owners world",
+      endless: true,
       name: "Main owner",
       lv: 43,
       xp: 129,
@@ -15356,6 +15357,7 @@ addEventListener('error', e => {
   var ui_exports = {};
   __export(ui_exports, {
     $: () => $2,
+    ENDLESS: () => ENDLESS,
     ask: () => ask,
     bigMap: () => bigMap,
     book: () => book,
@@ -15364,6 +15366,7 @@ addEventListener('error', e => {
     miniMap: () => miniMap,
     place: () => place,
     prompt: () => prompt,
+    purse: () => purse,
     say: () => say,
     sentence: () => sentence,
     showBag: () => showBag,
@@ -15560,6 +15563,8 @@ addEventListener('error', e => {
       fn();
     }
   };
+  var ENDLESS = 1e10;
+  var purse = (n2) => n2 >= ENDLESS ? "endless" : n2.toLocaleString("en");
   function showStats(s2, xp) {
     once("lv", s2.lv, () => {
       $2("levelText").textContent = `Level ${s2.lv}`;
@@ -15573,7 +15578,7 @@ addEventListener('error', e => {
       [...$2("hearts").children].forEach((h2, i2) => h2.classList.toggle("on", i2 < s2.hp));
     });
     once("coins", s2.coins, () => {
-      $2("shells").textContent = s2.coins;
+      $2("shells").textContent = s2.coins >= ENDLESS ? "∞" : s2.coins.toLocaleString("en");
     });
   }
   function showBag(bag, boost, low) {
@@ -16445,7 +16450,7 @@ addEventListener('error', e => {
     return { id: w2.id, name: w2.name, spots: spots2 };
   }
   var merged = (list, now) => !now ? list : list.some((o2) => o2.id === now.id) ? list.map((o2) => o2.id === now.id ? now : o2) : [...list, now];
-  var roster = () => merged(cast, hasSave && charOf(S2));
+  var roster = () => merged(cast, hasSave && charOf(S2)).toSorted((a2, b2) => isStar(a2) - isStar(b2));
   var atlas = () => merged(worlds, hasSave && worldOf(S2));
   var keepCast = () => {
     cast = roster();
@@ -16505,21 +16510,27 @@ addEventListener('error', e => {
     save();
     keepCast();
   }
+  var refill = () => {
+    if (STARS.some((h2) => h2.endless && h2.from === S2.id)) S2.coins = ENDLESS;
+  };
   var isStar = (c2) => c2.id.startsWith("star-");
   var starUsed = (id2) => S2.id === id2 || worlds.some((w2) => w2.spots[id2]);
   function guests() {
     cast = cast.filter((c2) => !isStar(c2) || starUsed(c2.id));
     for (const h2 of STARS) for (const c2 of hasSave ? [...cast, S2] : cast) {
       if (!h2.from || c2.id !== h2.from || c2.titled === 2) continue;
-      if (!c2.titled) c2.name = h2.name;
+      const old = +(c2.titled || 0);
       c2.titled = 2;
-      for (const w2 of [...worlds, S2.world]) if (w2.id === h2.home) w2.name = h2.homeName;
+      if (old < 1) c2.name = h2.name;
+      if (old < 2) {
+        for (const w2 of [...worlds, S2.world]) if (w2.id === h2.home) w2.name = h2.homeName;
+      }
       if (c2 === S2) {
         $4("nick").value = c2.name;
         keep(NICK, c2.name);
       }
     }
-    for (const { from, home, homeName, ...c2 } of copy(STARS)) if (!roster().some((o2) => o2.id === c2.id || o2.id === from)) cast.push({ ...charOf(blank()), ...c2 });
+    for (const { from, home, homeName, endless, ...c2 } of copy(STARS)) if (!roster().some((o2) => o2.id === c2.id || o2.id === from)) cast.push({ ...charOf(blank()), ...c2 });
   }
   var reach = (n2) => {
     S2.stage = n2;
@@ -17084,7 +17095,7 @@ addEventListener('error', e => {
       P2.vz = lerp(P2.vz, wz * top, k2);
       if (P2.swing > 0.15) P2.yaw = turn4(P2.yaw, P2.aim, 1 - Math.exp(-dt2 * 38));
       else if (P2.block) {
-        let near3 = 9, a2 = locked() ? view.yaw + PI6 : P2.yaw;
+        let near3 = 9, a2 = locked() && Math.cos(P2.yaw - view.yaw - PI6) > 0.3 ? view.yaw + PI6 : P2.yaw;
         for (const e2 of foes) {
           const d2 = dist(e2, P2) - e2.r;
           if (d2 < near3 && !e2.dead && e2.state !== "down") {
@@ -17213,7 +17224,7 @@ addEventListener('error', e => {
     P2.again = 0;
     view.idle = Math.min(view.idle, -1);
     sfx("swing");
-    const eye4 = view.yaw + PI6, face = P2.push > 0.1 ? P2.way : !touch && locked() ? eye4 : P2.yaw;
+    const eye4 = view.yaw + PI6, face = P2.push > 0.1 ? P2.way : !touch && locked() && Math.cos(P2.yaw - eye4) > 0.3 ? eye4 : P2.yaw;
     let best = 1e9, aim = null;
     for (const e2 of foes) {
       const d2 = dist(e2, P2) - e2.r;
@@ -18254,7 +18265,7 @@ addEventListener('error', e => {
   person2("goat", "Mountain Goat", {}, 6, -72, (who) => say(who, has("peak") ? ["Meh. You reached the top. The goat nods, once, with great respect."] : ["Meh-eh-eh.", has("wood") ? "The goat looks at your leaf, then at the ledges. Hold jump in the air to glide, it seems to say." : "The goat looks at the floating ledges, then at your short legs. A gliding leaf from the Wood would help, it seems to say."]), goat());
   function shop(who) {
     const deal = (cost2, fn) => () => {
-      if (S2.coins < cost2) return say(who, [`That is ${cost2} shells, friend. You have ${S2.coins}. They glitter all over the island!`]);
+      if (S2.coins < cost2) return say(who, [`That is ${cost2} shells, friend. You have ${purse(S2.coins)}. They glitter all over the island!`]);
       S2.coins -= cost2;
       fn();
       store();
@@ -18278,7 +18289,7 @@ addEventListener('error', e => {
       toast("Delicious. All hearts restored.");
     })]);
     list.push(["Just looking", null]);
-    ask(who, list.length > 2 ? `Fresh catch and fine goods! You have ${S2.coins} golden shells. What will it be?` : "You bought everything except the boats. I might retire!", list);
+    ask(who, list.length > 2 ? `Fresh catch and fine goods! You have ${purse(S2.coins)} golden shells. What will it be?` : "You bought everything except the boats. I might retire!", list);
   }
   var NTH = ["first", "second", "third", "last"];
   TABLET.forEach((t2, i2) => spots.push({ ...t2, r: 2.6, label: () => "Read the tablet", act: () => say("Stone tablet", [`The ${NTH[i2]} flame to wake is the ${S2.order[i2]}.`]) }));
@@ -19928,6 +19939,7 @@ addEventListener('error', e => {
       dt2 *= 0.08;
     }
     if (mode === "play") {
+      refill();
       S2.time += dt2;
       if ((saveT += dt2) > 3) {
         saveT = 0;

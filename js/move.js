@@ -22,8 +22,8 @@ const ahead = (a, b) => a.lv - b.lv || a.xp - b.xp || a.did - b.did;
 // Puts what was carried here next to what is already here. Nothing here is removed: a character that is in both places stays as the one who got further.
 export function combine(here, there, model, spotKeys) {
   if (!isObj(there) || !Array.isArray(there.cast) || !Array.isArray(there.worlds)) return null;
-  const { world: _, ...hero } = { ...model, lesson: 0 }, spotModel = { at: [], seen: 0, dun: null, ride: null, boss: null, ...model }, cast = [...here.cast], worlds = [...here.worlds], came = new Set();
-  const people = there.cast.filter(c => isObj(c) && ID.test(c.id)).slice(0, 20).map(c => { const n = { ...hero, lesson: undefined, ...like(c, hero) }; for (const k of spotKeys) delete n[k]; n.look = { ...hero.look, ...like(n.look, hero.look) }; n.name = n.name.slice(0, 14); return n; });
+  const { world: _, ...hero } = { ...model, lesson: 0, titled: 0 }, spotModel = { at: [], seen: 0, dun: null, ride: null, boss: null, ...model }, cast = [...here.cast], worlds = [...here.worlds], came = new Set();
+  const people = there.cast.filter(c => isObj(c) && ID.test(c.id)).slice(0, 20).map(c => { const n = { ...hero, lesson: undefined, titled: undefined, ...like(c, hero) }; for (const k of spotKeys) delete n[k]; n.look = { ...hero.look, ...like(n.look, hero.look) }; n.name = n.name.slice(0, 14); return n; });
   for (const c of people) { const i = cast.findIndex(o => o.id === c.id); if (i < 0) { cast.push(c); came.add(c.id); } else if (ahead(c, cast[i]) >= 0) { cast[i] = c; came.add(c.id); } }
   for (const w of there.worlds.filter(w => isObj(w) && ID.test(w.id) && isObj(w.spots)).slice(0, 20)) {
     const spots = Object.fromEntries(Object.entries(w.spots).filter(([id, s]) => ID.test(id) && isObj(s)).map(([id, s]) => [id, Object.fromEntries(Object.entries(like(s, spotModel)).filter(([k]) => spotKeys.includes(k)))]));

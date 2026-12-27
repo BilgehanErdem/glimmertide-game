@@ -56,7 +56,8 @@ function shareOut(w, everyone) { // worlds used to hold one story for all charac
   return { id: w.id, name: w.name, spots };
 }
 const merged = (list, now) => (!now ? list : list.some(o => o.id === now.id) ? list.map(o => (o.id === now.id ? now : o)) : [...list, now]);
-const roster = () => merged(cast, hasSave && charOf(S)), atlas = () => merged(worlds, hasSave && worldOf(S));
+const roster = () => merged(cast, hasSave && charOf(S)).toSorted((a, b) => isStar(a) - isStar(b)), // your own characters first
+  atlas = () => merged(worlds, hasSave && worldOf(S));
 const keepCast = () => { cast = roster(); worlds = atlas(); try { localStorage.setItem(CAST, JSON.stringify(cast)); localStorage.setItem(WORLDS, JSON.stringify(worlds)); } catch { /* private browsing */ } };
 const heroName = c => c.name || 'Explorer';
 const freeName = () => { let n = 1; while (atlas().some(w => w.name === `World ${n}`)) n++; return `World ${n}`; };
@@ -80,14 +81,15 @@ function recall(hot) {
   guests(); save(); keepCast();
 }
 // The ready-made heroes are in everybody's list and cannot be deleted. Each player levels up their own copy. Whoever one was copied from has the real one instead.
+const refill = () => { if (STARS.some(h => h.endless && h.from === S.id)) S.coins = UI.ENDLESS; }; // the owner never runs out of golden shells
 const isStar = c => c.id.startsWith('star-'), starUsed = id => S.id === id || worlds.some(w => w.spots[id]);
 function guests() {
   cast = cast.filter(c => !isStar(c) || starUsed(c.id));
   for (const h of STARS) for (const c of hasSave ? [...cast, S] : cast) { // names given to the original or their world later on stay
-    if (!h.from || c.id !== h.from || c.titled === 2) continue; if (!c.titled) c.name = h.name; c.titled = 2;
-    for (const w of [...worlds, S.world]) if (w.id === h.home) w.name = h.homeName; if (c === S) { $('nick').value = c.name; keep(NICK, c.name); }
+    if (!h.from || c.id !== h.from || c.titled === 2) continue; const old = +(c.titled || 0); c.titled = 2; if (old < 1) c.name = h.name;
+    if (old < 2) for (const w of [...worlds, S.world]) if (w.id === h.home) w.name = h.homeName; if (c === S) { $('nick').value = c.name; keep(NICK, c.name); }
   }
-  for (const { from, home, homeName, ...c } of copy(STARS)) if (!roster().some(o => o.id === c.id || o.id === from)) cast.push({ ...charOf(blank()), ...c });
+  for (const { from, home, homeName, endless, ...c } of copy(STARS)) if (!roster().some(o => o.id === c.id || o.id === from)) cast.push({ ...charOf(blank()), ...c });
 }
 const reach = n => { S.stage = n; S.did = Math.max(S.did, n); };
 
@@ -417,7 +419,7 @@ function movePlayer(dt) {
     P.vx = lerp(P.vx, wx * top, k); P.vz = lerp(P.vz, wz * top, k);
     if (P.swing > 0.15) P.yaw = turn(P.yaw, P.aim, 1 - Math.exp(-dt * 38)); // turn into the swing instead of snapping
     else if (P.block) { // face the closest danger, or where you look
-      let near = 9, a = locked() ? view.yaw + PI : P.yaw; for (const e of foes) { const d = dist(e, P) - e.r; if (d < near && !e.dead && e.state !== 'down') { near = d; a = angTo(P, e); } }
+      let near = 9, a = locked() && Math.cos(P.yaw - view.yaw - PI) > 0.3 ? view.yaw + PI : P.yaw; for (const e of foes) { const d = dist(e, P) - e.r; if (d < near && !e.dead && e.state !== 'down') { near = d; a = angTo(P, e); } }
       for (const q of shots) if (!q.mine) { const d = Math.hypot(q.m.position.x - P.x, q.m.position.z - P.z); if (d < Math.min(near, 5)) { near = d; a = Math.atan2(q.m.position.x - P.x, q.m.position.z - P.z); } }
       P.yaw = turn(P.yaw, a, 1 - Math.exp(-dt * 30));
     } else if (push > 0.1 && P.swing < 0.15) P.yaw = turn(P.yaw, Math.atan2(wx, wz), 1 - Math.exp(-dt * 14));
@@ -463,8 +465,8 @@ function strike() {
   if (P.rest > 0 || P.parry > 0) return; // catching your breath after three swings
   if (P.swing > 0.1 || P.dodge > 0) { P.again = 0.3; return; } // clicked a little early: swing as soon as this one ends
   P.swing = 0.34; P.combo = clock - P.swung > 1 ? 1 : (P.combo + 1) % 3; P.swung = clock; if (P.combo === 0) P.rest = REST; P.landed = false; P.struck = new Set(); P.again = 0; view.idle = Math.min(view.idle, -1); sfx('swing');
-  // Swing where you are running, or where you look when standing still. Only enemies on that side or in view can pull the aim, never one behind you.
-  const eye = view.yaw + PI, face = P.push > 0.1 ? P.way : !UI.touch && locked() ? eye : P.yaw; let best = 1e9, aim = null;
+  // Swing where you are running, or where you look when standing still. Looking at your own face or side, you keep facing that way. Only enemies on that side or in view can pull the aim.
+  const eye = view.yaw + PI, face = P.push > 0.1 ? P.way : !UI.touch && locked() && Math.cos(P.yaw - eye) > 0.3 ? eye : P.yaw; let best = 1e9, aim = null;
   for (const e of foes) { const d = dist(e, P) - e.r; if (d > 4.6 || e.dead || e.hidden || Math.abs(e.y - P.y) > 3.2) continue; const a = angTo(P, e), side = Math.max(Math.cos(a - face), Math.cos(a - eye) - 0.15); if (side < 0.35) continue; const s = d + (1 - side) * 4; if (s < best) { best = s; aim = e; } }
   P.aim = aim ? angTo(P, aim) : face;
   if (aim && P.grounded && !P.swim) { const gap = dist(aim, P) - aim.r; if (gap > 1.1) { const v = Math.min(11, gap * 4.5); P.vx = Math.sin(P.aim) * v; P.vz = Math.cos(P.aim) * v; } } // step into the hit
@@ -827,14 +829,14 @@ person('goat', 'Mountain Goat', {}, 6, -72, who => UI.say(who, has('peak')
   : ['Meh-eh-eh.', has('wood') ? 'The goat looks at your leaf, then at the ledges. Hold jump in the air to glide, it seems to say.' : 'The goat looks at the floating ledges, then at your short legs. A gliding leaf from the Wood would help, it seems to say.']), K.goat());
 
 function shop(who) {
-  const deal = (cost, fn) => () => { if (S.coins < cost) return UI.say(who, [`That is ${cost} shells, friend. You have ${S.coins}. They glitter all over the island!`]); S.coins -= cost; fn(); store(); sfx('chest'); };
+  const deal = (cost, fn) => () => { if (S.coins < cost) return UI.say(who, [`That is ${cost} shells, friend. You have ${UI.purse(S.coins)}. They glitter all over the island!`]); S.coins -= cost; fn(); store(); sfx('chest'); };
   const list = [];
   if (S.bought < 3) list.push([`Extra heart, ${12 + S.bought * 6} shells`, deal(12 + S.bought * 6, () => { S.bought++; S.maxhp++; S.hp = S.maxhp; UI.toast('You feel tougher. One more heart!'); })]);
   list.push(['Show me your boats', () => fun.boatShop(who, () => shop(who))]);
   const cost = [20, 90, 220][S.blade - 1]; if (cost) list.push([`Sharpen my sword, ${cost} shells`, deal(cost, () => { S.blade++; UI.toast('Your sword hums. It hits much harder!'); })]);
   if (S.hp < S.maxhp) list.push(['Hot fish soup, 3 shells', deal(3, () => { S.hp = S.maxhp; UI.toast('Delicious. All hearts restored.'); })]);
   list.push(['Just looking', null]);
-  UI.ask(who, list.length > 2 ? `Fresh catch and fine goods! You have ${S.coins} golden shells. What will it be?` : 'You bought everything except the boats. I might retire!', list);
+  UI.ask(who, list.length > 2 ? `Fresh catch and fine goods! You have ${UI.purse(S.coins)} golden shells. What will it be?` : 'You bought everything except the boats. I might retire!', list);
 }
 const NTH = ['first', 'second', 'third', 'last'];
 TABLET.forEach((t, i) => spots.push({ ...t, r: 2.6, label: () => 'Read the tablet', act: () => UI.say('Stone tablet', [`The ${NTH[i]} flame to wake is the ${S.order[i]}.`]) }));
@@ -1403,7 +1405,7 @@ function step(dt) {
   clock += dt; sky.time.value = clock;
   if (mode === 'pause' || mode === 'map' || mode === 'book') { runFriends(dt); return mouths(dt); } // friends keep moving while you are paused
   if (freeze > 0) { freeze -= dt; dt *= 0.08; }
-  if (mode === 'play') { S.time += dt; if ((saveT += dt) > 3) { saveT = 0; store(); } if (!UI.talking() && !bossFight) { checkOutfits(dt); if (newT === 0) checkRides(); calm(); runReturns(); if (askRide && !dungeons.on && !P.ride && P.grounded && !P.dead) { askRide = false; if (!S.mount) fun.pickRide(); } } }
+  if (mode === 'play') { refill(); S.time += dt; if ((saveT += dt) > 3) { saveT = 0; store(); } if (!UI.talking() && !bossFight) { checkOutfits(dt); if (newT === 0) checkRides(); calm(); runReturns(); if (askRide && !dungeons.on && !P.ride && P.grounded && !P.dead) { askRide = false; if (!S.mount) fun.pickRide(); } } }
   ROOM.m.visible = mode === 'dress';
   for (const s of movers.length ? movers : ledges) if (s.move) { const o = Math.sin(clock * 0.9 + s.ph) * s.move, nx = s.x0 + Math.cos(s.ang ?? s.ph) * o, nz = s.z0 + Math.sin(s.ang ?? s.ph) * o; s.dx = nx - s.x; s.dz = nz - s.z; s.x = nx; s.z = nz; if (mode === 'dress' && P.on === s) { P.x += s.dx; P.z += s.dz; } s.m.position.set(nx, s.y0, nz); }
   if (mode !== 'title') {
