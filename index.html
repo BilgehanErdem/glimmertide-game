@@ -321,7 +321,7 @@ body.lesson #toast{top:200px}body.lesson #place{top:36%}
   <div id="moveAsk" hidden><p id="moveWho"></p><p>Everything that is already saved here stays.</p><div class="row"><button id="moveYes" class="big">Yes, bring them here</button><button id="moveNo">No</button></div></div>
   <div id="moveMain">
     <div id="moveOut"><h3>Take everyone with you</h3><p>All your characters and worlds, with their levels, outfits and creatures. They stay here too.</p><div class="row"><a id="moveSite" class="big" target="_blank" rel="noopener">Open them on the website</a><button id="moveCopy">Copy my code</button></div></div>
-    <div id="moveIn"><h3>Bring them here</h3><label>Paste the code from the other game<textarea id="moveCode" rows="3" autocomplete="off" spellcheck="false"></textarea></label><div class="row"><button id="moveLook">Bring them here</button></div></div>
+    <div id="moveIn"><h3>Bring them here</h3><label>Paste the code from the other game, or a secret code<textarea id="moveCode" rows="3" autocomplete="off" spellcheck="false"></textarea></label><div class="row"><button id="moveLook">Bring them here</button><button id="moveEnter" class="big">Enter</button></div></div>
   </div>
   <p id="moveNote" role="status"></p>
 </div></section>
@@ -369,7 +369,7 @@ if (location.hostname.endsWith('.github.io')) (async () => {
   let touched = false; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = true; }, { once: true, capture: true });
   try {
     const now = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
-    if (!/^[0-9a-f]{12}$/.test(now) || now === '58c2f701a922' || sessionStorage.getItem('glimmertide-fetched') === now) return;
+    if (!/^[0-9a-f]{12}$/.test(now) || now === 'a84c1f882441' || sessionStorage.getItem('glimmertide-fetched') === now) return;
     const page = await fetch(location.pathname + location.search, { cache: 'reload' }); await page.text(); if (!page.ok) return;
     if (!touched) { sessionStorage.setItem('glimmertide-fetched', now); location.reload(); }
   } catch { /* offline: play the copy that is here */ }
@@ -19851,7 +19851,7 @@ addEventListener('error', e => {
   async function lookInside(text) {
     const all = await unpack(text), got = combine({ cast: roster(), worlds: atlas() }, all, blank(), OF_SPOT);
     if (!got) {
-      $4("moveNote").textContent = "That code is not complete. Copy it again in the other game and paste all of it.";
+      $4("moveNote").textContent = text.length > 64 ? "That code is not complete. Copy it again in the other game and paste all of it." : "That code does not work. Check it and try again.";
       return;
     }
     coming = got;
@@ -19864,7 +19864,26 @@ addEventListener('error', e => {
   }
   $4("titleMove").onclick = () => moveMenu(true);
   $4("moveClose").onclick = $4("moveNo").onclick = () => moveMenu(false);
-  $4("moveLook").onclick = () => lookInside($4("moveCode").value);
+  var enterCode = () => {
+    const text = $4("moveCode").value.trim();
+    if (!text) {
+      $4("moveNote").textContent = "Type or paste a code in the box first.";
+      $4("moveCode").focus();
+      return;
+    }
+    if (text.length > 64 || !owner.unlock(text)) return lookInside(text);
+    $4("moveCode").value = "";
+    owner.setHearts(true);
+    sfx("shard");
+    $4("moveNote").textContent = "Unlocked! You have infinite hearts and golden shells now. Turn the hearts off or on in the pause menu.";
+  };
+  $4("moveLook").onclick = $4("moveEnter").onclick = enterCode;
+  $4("moveCode").addEventListener("keydown", (e2) => {
+    if (e2.key === "Enter") {
+      e2.preventDefault();
+      enterCode();
+    }
+  });
   $4("moveCopy").onclick = async () => {
     try {
       await navigator.clipboard.writeText(code);

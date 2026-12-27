@@ -1364,11 +1364,17 @@ function moveMenu(on) {
   pack({ me: S.id, in: S.world.id, cast: roster().filter(c => !isStar(c) || starUsed(c.id)), worlds: atlas() }).then(c => { code = c; $('moveSite').href = `${SITE}#move=${c}`; $('moveCopy').disabled = false; });
 }
 async function lookInside(text) { // show who is in the code before anything changes
-  const all = await unpack(text), got = combine({ cast: roster(), worlds: atlas() }, all, blank(), OF_SPOT); if (!got) { $('moveNote').textContent = 'That code is not complete. Copy it again in the other game and paste all of it.'; return; }
+  const all = await unpack(text), got = combine({ cast: roster(), worlds: atlas() }, all, blank(), OF_SPOT); if (!got) { $('moveNote').textContent = text.length > 64 ? 'That code is not complete. Copy it again in the other game and paste all of it.' : 'That code does not work. Check it and try again.'; return; }
   coming = got; $('moveNote').textContent = ''; $('moveMain').hidden = true; $('moveAsk').hidden = false; const n = got.places;
   $('moveWho').textContent = `Bring ${got.people.map(c => `${heroName(c)}, level ${c.lv}`).join(' and ')} with ${n} ${n === 1 ? 'world' : 'worlds'} to this game?`; $('moveYes').focus();
 }
-$('titleMove').onclick = () => moveMenu(true); $('moveClose').onclick = $('moveNo').onclick = () => moveMenu(false); $('moveLook').onclick = () => lookInside($('moveCode').value);
+$('titleMove').onclick = () => moveMenu(true); $('moveClose').onclick = $('moveNo').onclick = () => moveMenu(false); 
+const enterCode = () => { // the box takes a moved game, and the owner's secret code as well
+  const text = $('moveCode').value.trim(); if (!text) { $('moveNote').textContent = 'Type or paste a code in the box first.'; $('moveCode').focus(); return; }
+  if (text.length > 64 || !owner.unlock(text)) return lookInside(text);
+  $('moveCode').value = ''; owner.setHearts(true); sfx('shard'); $('moveNote').textContent = 'Unlocked! You have infinite hearts and golden shells now. Turn the hearts off or on in the pause menu.';
+};
+$('moveLook').onclick = $('moveEnter').onclick = enterCode; $('moveCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); enterCode(); } });
 $('moveCopy').onclick = async () => {
   try { await navigator.clipboard.writeText(code); } catch { // some windows do not allow it: copy it the old way
     const box = $('moveCode'), old = box.value; box.value = code; box.select(); const ok = document.execCommand('copy'); if (!ok) { $('moveNote').textContent = 'Your code is in the box below. Press Ctrl and C to copy it.'; return; } box.value = old;
