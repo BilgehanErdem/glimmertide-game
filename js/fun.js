@@ -137,7 +137,7 @@ export function makeFun(W) {
   }
   function runRide(dt, wx, wz) { // moves you while you are riding
     if (P.ride === 'crew') { P.jumps = 0; P.grounded = false; P.swim = P.block = P.glide = false; return; } // the captain steers
-    const boat = P.ride === 'boat', b = boatNow(), top = (boat ? b.speed : rideOf(P.ride).speed) * (P.boost > 0 ? 1.35 : 1), push = Math.hypot(wx, wz), k = 1 - Math.exp(-dt * (boat ? 1.1 : 2.6));
+    const boat = P.ride === 'boat', b = boatNow(), top = (boat ? b.speed : rideOf(P.ride).speed * (wet ? 1.3 : 1)) * (P.boost > 0 ? 1.35 : 1), push = Math.hypot(wx, wz), k = 1 - Math.exp(-dt * (boat ? 1.1 : 2.6));
     const old = P.yaw; if (push > 0.1) P.yaw = W.turn(P.yaw, Math.atan2(wx, wz), 1 - Math.exp(-dt * (boat ? 2.1 / b.size + 0.7 : 3.4)));
     P.roll = lerp(P.roll || 0, clamp((((P.yaw - old + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI) / (dt || 1) * -0.3, -0.55, 0.55), 1 - Math.exp(-dt * 5));
     P.vx = lerp(P.vx, Math.sin(P.yaw) * top * push, k); P.vz = lerp(P.vz, Math.cos(P.yaw) * top * push, k); P.jumps = 0; P.grounded = false; P.swim = P.block = P.glide = false;
@@ -145,9 +145,22 @@ export function makeFun(W) {
       const r = 1.2 * b.size, nx = P.x + P.vx * dt, nz = P.z + P.vz * dt; if (deep(nx, nz, r)) { P.x = nx; P.z = nz; } else if (deep(nx, P.z, r)) { P.x = nx; P.vz *= 0.5; } else if (deep(P.x, nz, r)) { P.z = nz; P.vx *= 0.5; } else { P.vx *= -0.3; P.vz *= -0.3; }
       W.pushOut(P, r); P.y = SEA + Math.sin(W.clock * 1.6) * 0.1; const v = Math.hypot(P.vx, P.vz); if (Math.random() < dt * v * 1.6) burst(P.x - Math.sin(P.yaw) * r * 1.6, 0.1, P.z - Math.cos(P.yaw) * r * 1.6, 2, '#d8fff8', 2.5, 1.8);
     } else {
-      const up = (keys.has('Space') ? 1 : 0) - (keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyK') ? 1 : 0); P.vy = lerp(P.vy, up * 15, 1 - Math.exp(-dt * 4));
+      const up = (keys.has('Space') ? 1 : 0) - (keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyK') ? 1 : 0); P.vy = lerp(P.vy, up * 15, 1 - Math.exp(-dt * 4)); if (swims(dt, up)) return edge();
       P.x += P.vx * dt; P.z += P.vz * dt; W.pushOut(P, 1.1); P.y += P.vy * dt; const low = Math.max(ground(P.x, P.z), -0.6) + 0.35; if (P.y < low) { P.y = low; if (up < 0) { bits.touch = (bits.touch || 0) + dt; if (bits.touch > 0.25 && ground(P.x, P.z) > 0) { bits.touch = 0; off(); } } } else bits.touch = 0; P.y = Math.min(P.y, 85);
     }
+    edge();
+  }
+  let wet = false; // the Sky Ray is in the water
+  function swims(dt, up) {
+    const sea = P.ride === 'ray' && ground(P.x, P.z) < -1.7, was = wet; wet = sea && up <= 0 && (wet || P.y < 0);
+    if (wet !== was) { sfx('land'); burst(P.x, 0.2, P.z, 40, '#d8fff8', 7, 7); if (!wet && up > 0) P.vy = 13; }
+    if (!wet) return false;
+    P.x += P.vx * dt; P.z += P.vz * dt; W.pushOut(P, 1.1); P.vy = 0; bits.touch = 0; P.y = lerp(P.y, -1.15 + Math.sin(W.clock * 2) * 0.1, 1 - Math.exp(-dt * 7));
+    const v = Math.hypot(P.vx, P.vz); if (Math.random() < dt * v * 1.3) for (const s of [-1, 1]) burst(P.x + Math.cos(P.yaw) * s * 2 - Math.sin(P.yaw), 0.15, P.z - Math.sin(P.yaw) * s * 2 - Math.cos(P.yaw), 2, '#d8fff8', 2.5, 2.2);
+    if (!bits.surf) { bits.surf = true; UI.toast(`The Sky Ray can swim, and it is faster in the water! ${UI.touch ? 'Hold Jump' : 'Press Space'} to leap out.`, 4500); }
+    return true;
+  }
+  function edge() {
     const far = Math.hypot(P.x, P.z); if (far > 1040) { P.x *= 1040 / far; P.z *= 1040 / far; UI.toast('Nothing but open sea out there.', 1500); }
   }
   let reload = 0;
@@ -166,7 +179,7 @@ export function makeFun(W) {
   }
   function pose(m, at, dt, kind, clock, roll, speed, vy = 0) { // also used for friends' rides
     const u = m.userData; m.position.set(at.x, at.y, at.z); m.rotation.set(0, at.yaw, 0, 'YXZ'); m.rotation.z = kind === 'boat' ? roll * -0.35 + Math.sin(clock * 1.3) * 0.03 : roll; m.rotation.x = kind === 'boat' ? Math.sin(clock * 1.7) * 0.03 - Math.min(0.06, speed * 0.003) : clamp(-vy * 0.025, -0.35, 0.35);
-    if (kind === 'boat') return; const fast = (vy > 2 ? 11 : speed > 4 ? 6 : 8) * (kind === 'bee' ? 5 : 1), f = Math.sin(clock * fast); u.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (f * 0.55 + 0.12); }); u.tails.forEach(t => { if (kind === 'whale') t.rotation.x = Math.sin(clock * 2.6) * 0.3; else t.rotation.y = Math.sin(clock * 2.2) * 0.2; }); u.body.position.y = -(kind === 'bee' || kind === 'serpent' ? Math.sin(clock * 3) : f) * 0.13;
+    if (kind === 'boat') return; const swim = kind === 'ray' && at.y < -0.5, fast = swim ? 3 : (vy > 2 ? 11 : speed > 4 ? 6 : 8) * (kind === 'bee' ? 5 : 1), f = Math.sin(clock * fast); u.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (f * (swim ? 0.16 : 0.55) + 0.12); }); u.tails.forEach(t => { if (kind === 'whale') t.rotation.x = Math.sin(clock * 2.6) * 0.3; else t.rotation.y = Math.sin(clock * 2.2) * 0.2; }); u.body.position.y = -(kind === 'bee' || kind === 'serpent' ? Math.sin(clock * 3) : f) * 0.13;
   }
 
   /* ---------- toys on Pebble Island ---------- */

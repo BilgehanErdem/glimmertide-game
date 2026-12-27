@@ -10,7 +10,7 @@ export const RIDES = [
   { id: 'owl', name: 'Owl', lv: 10, speed: 27, shot: '#bfe6ff', text: 'who throws moonlight' },
   { id: 'bee', name: 'Giant Bee', lv: 15, speed: 28, shot: '#ffd166', text: 'who shoots honey' },
   { id: 'pegasus', name: 'Pegasus', lv: 20, speed: 31, shot: '#ff9fe4', text: 'who gallops on air' },
-  { id: 'ray', name: 'Sky Ray', lv: 26, speed: 32, shot: '#7fe0ff', text: 'who glides like a kite' },
+  { id: 'ray', name: 'Sky Ray', lv: 26, speed: 32, shot: '#7fe0ff', text: 'who flies and also swims' },
   { id: 'griffin', name: 'Griffin', lv: 32, speed: 34, shot: '#ffe45c', text: 'half eagle, half lion' },
   { id: 'phoenix', name: 'Phoenix', lv: 38, speed: 36, shot: '#ff5a2c', shots: 2, text: 'who throws two fireballs' },
   { id: 'whale', name: 'Cloud Whale', lv: 45, speed: 33, shot: '#e4f6ff', shots: 3, text: 'who blows three bubbles at once' },

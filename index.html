@@ -11013,7 +11013,7 @@ addEventListener('error', e => {
     { id: "owl", name: "Owl", lv: 10, speed: 27, shot: "#bfe6ff", text: "who throws moonlight" },
     { id: "bee", name: "Giant Bee", lv: 15, speed: 28, shot: "#ffd166", text: "who shoots honey" },
     { id: "pegasus", name: "Pegasus", lv: 20, speed: 31, shot: "#ff9fe4", text: "who gallops on air" },
-    { id: "ray", name: "Sky Ray", lv: 26, speed: 32, shot: "#7fe0ff", text: "who glides like a kite" },
+    { id: "ray", name: "Sky Ray", lv: 26, speed: 32, shot: "#7fe0ff", text: "who flies and also swims" },
     { id: "griffin", name: "Griffin", lv: 32, speed: 34, shot: "#ffe45c", text: "half eagle, half lion" },
     { id: "phoenix", name: "Phoenix", lv: 38, speed: 36, shot: "#ff5a2c", shots: 2, text: "who throws two fireballs" },
     { id: "whale", name: "Cloud Whale", lv: 45, speed: 33, shot: "#e4f6ff", shots: 3, text: "who blows three bubbles at once" },
@@ -14453,7 +14453,7 @@ addEventListener('error', e => {
         P3.swim = P3.block = P3.glide = false;
         return;
       }
-      const boat2 = P3.ride === "boat", b2 = boatNow(), top = (boat2 ? b2.speed : rideOf(P3.ride).speed) * (P3.boost > 0 ? 1.35 : 1), push = Math.hypot(wx, wz), k2 = 1 - Math.exp(-dt2 * (boat2 ? 1.1 : 2.6));
+      const boat2 = P3.ride === "boat", b2 = boatNow(), top = (boat2 ? b2.speed : rideOf(P3.ride).speed * (wet ? 1.3 : 1)) * (P3.boost > 0 ? 1.35 : 1), push = Math.hypot(wx, wz), k2 = 1 - Math.exp(-dt2 * (boat2 ? 1.1 : 2.6));
       const old = P3.yaw;
       if (push > 0.1) P3.yaw = W4.turn(P3.yaw, Math.atan2(wx, wz), 1 - Math.exp(-dt2 * (boat2 ? 2.1 / b2.size + 0.7 : 3.4)));
       P3.roll = lerp(P3.roll || 0, clamp((((P3.yaw - old + PI5) % (2 * PI5) + 2 * PI5) % (2 * PI5) - PI5) / (dt2 || 1) * -0.3, -0.55, 0.55), 1 - Math.exp(-dt2 * 5));
@@ -14484,6 +14484,7 @@ addEventListener('error', e => {
       } else {
         const up2 = (keys2.has("Space") ? 1 : 0) - (keys2.has("ShiftLeft") || keys2.has("ShiftRight") || keys2.has("KeyK") ? 1 : 0);
         P3.vy = lerp(P3.vy, up2 * 15, 1 - Math.exp(-dt2 * 4));
+        if (swims(dt2, up2)) return edge();
         P3.x += P3.vx * dt2;
         P3.z += P3.vz * dt2;
         W4.pushOut(P3, 1.1);
@@ -14501,6 +14502,33 @@ addEventListener('error', e => {
         } else bits2.touch = 0;
         P3.y = Math.min(P3.y, 85);
       }
+      edge();
+    }
+    let wet = false;
+    function swims(dt2, up2) {
+      const sea = P3.ride === "ray" && ground(P3.x, P3.z) < -1.7, was = wet;
+      wet = sea && up2 <= 0 && (wet || P3.y < 0);
+      if (wet !== was) {
+        sfx2("land");
+        burst2(P3.x, 0.2, P3.z, 40, "#d8fff8", 7, 7);
+        if (!wet && up2 > 0) P3.vy = 13;
+      }
+      if (!wet) return false;
+      P3.x += P3.vx * dt2;
+      P3.z += P3.vz * dt2;
+      W4.pushOut(P3, 1.1);
+      P3.vy = 0;
+      bits2.touch = 0;
+      P3.y = lerp(P3.y, -1.15 + Math.sin(W4.clock * 2) * 0.1, 1 - Math.exp(-dt2 * 7));
+      const v2 = Math.hypot(P3.vx, P3.vz);
+      if (Math.random() < dt2 * v2 * 1.3) for (const s2 of [-1, 1]) burst2(P3.x + Math.cos(P3.yaw) * s2 * 2 - Math.sin(P3.yaw), 0.15, P3.z - Math.sin(P3.yaw) * s2 * 2 - Math.cos(P3.yaw), 2, "#d8fff8", 2.5, 2.2);
+      if (!bits2.surf) {
+        bits2.surf = true;
+        UI.toast(`The Sky Ray can swim, and it is faster in the water! ${UI.touch ? "Hold Jump" : "Press Space"} to leap out.`, 4500);
+      }
+      return true;
+    }
+    function edge() {
       const far = Math.hypot(P3.x, P3.z);
       if (far > 1040) {
         P3.x *= 1040 / far;
@@ -14567,9 +14595,9 @@ addEventListener('error', e => {
       m2.rotation.z = kind === "boat" ? roll * -0.35 + Math.sin(clock2 * 1.3) * 0.03 : roll;
       m2.rotation.x = kind === "boat" ? Math.sin(clock2 * 1.7) * 0.03 - Math.min(0.06, speed * 3e-3) : clamp(-vy * 0.025, -0.35, 0.35);
       if (kind === "boat") return;
-      const fast = (vy > 2 ? 11 : speed > 4 ? 6 : 8) * (kind === "bee" ? 5 : 1), f2 = Math.sin(clock2 * fast);
+      const swim = kind === "ray" && at3.y < -0.5, fast = swim ? 3 : (vy > 2 ? 11 : speed > 4 ? 6 : 8) * (kind === "bee" ? 5 : 1), f2 = Math.sin(clock2 * fast);
       u2.wings.forEach((w2, i2) => {
-        w2.rotation.z = (i2 ? 1 : -1) * (f2 * 0.55 + 0.12);
+        w2.rotation.z = (i2 ? 1 : -1) * (f2 * (swim ? 0.16 : 0.55) + 0.12);
       });
       u2.tails.forEach((t2) => {
         if (kind === "whale") t2.rotation.x = Math.sin(clock2 * 2.6) * 0.3;
