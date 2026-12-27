@@ -6,6 +6,7 @@ import bram from '../audio/bram.mp3';
 import cogsworth from '../audio/cogsworth.mp3';
 import cole from '../audio/cole.mp3';
 import finn from '../audio/finn.mp3';
+import guide from '../audio/guide.mp3';
 import goat from '../audio/goat.mp3';
 import maren from '../audio/maren.mp3';
 import marina from '../audio/marina.mp3';
@@ -19,7 +20,8 @@ import teller from '../audio/teller.mp3';
 import tilly from '../audio/tilly.mp3';
 import toffee from '../audio/toffee.mp3';
 
-const FILES = { ash, bram, cogsworth, cole, finn, goat, maren, marina, moth, nadia, nils, pell, penny, stella, teller, tilly, toffee }, KEY = 'glimmertide-voices', ready = {};
+const FILES = { ash, bram, cogsworth, cole, finn, goat, guide, maren, marina, moth, nadia, nils, pell, penny, stella, teller, tilly, toffee }, KEY = 'glimmertide-voices', ready = {};
+const GUIDE = /^(Welcome to GlimmerTide|You reached level 10!)$/; // these speak with the tutorial's voice
 const COUNTED = { '@down': /^\d+ down/, '@beaten': /^\d+ of \d+ dungeons/ }; // lines that begin with a number
 
 let on = true, turn = 0, playing = [], ear = null, wave = null; try { on = localStorage.getItem(KEY) !== 'off'; } catch { /* on */ }
@@ -32,7 +34,7 @@ export function quiet() { turn++; for (const s of playing) { s.onended = null; t
 export function setVoices(v) { on = v; try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch { /* fine without */ } if (!v) quiet(); }
 
 export function clips(who, text) { // the pieces of recording that say these words, or none
-  const [file, rows] = LINES[who] || LINES.teller, flame = /^The \w+ flame to wake is the (\w+)\./.exec(text);
+  const [file, rows] = LINES[GUIDE.test(who) ? 'Tutorial' : who] || LINES.teller, flame = /^The \w+ flame to wake is the (\w+)\./.exec(text);
   const found = [rows.find(([k]) => (COUNTED[k] ? COUNTED[k].test(text) : text.startsWith(k))), flame && rows.find(([k]) => k === `=${flame[1]}`)].filter(Boolean);
   return { file, rows: found };
 }

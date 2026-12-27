@@ -199,3 +199,9 @@ body.touch #hud #bag button{width:56px;height:56px}
 /* voice chat */
 #micBtn{justify-self:start;align-self:flex-start;width:44px;height:44px;min-height:0;padding:7px;border-radius:50%;background:#0c3440cc;border:2px solid #9be37a}#micBtn svg{width:100%;height:100%;fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round}#micBtn rect{fill:var(--cream);stroke:none}
 #micBtn .slash{display:none}#micBtn.off{border-color:var(--coral)}#micBtn.off .slash{display:block;stroke:var(--coral);stroke-width:3}
+#lesson{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:min(440px,44vw);background:var(--cream);color:var(--ink);border-radius:18px;padding:14px 20px 12px;text-align:center;box-shadow:0 8px 28px #0005}
+#lesson[hidden]{display:none}#lesson b{font-size:14px;color:#a8432c}#lesson p{margin:4px 0 10px;font-size:20px;font-weight:700;line-height:1.25}#lessonKeys{font-weight:700;margin-bottom:8px}#lessonKeys kbd{background:var(--ink);color:var(--cream);font-size:18px;padding:5px 12px;margin:0 3px}
+#lessonSkip{background:none;color:var(--ink);box-shadow:none;font-size:14px;padding:6px 10px;pointer-events:auto}#lessonSkip kbd{background:#1c243022;color:var(--ink);margin-right:4px}body.touch #lessonSkip kbd{display:none}
+body.lesson #toast{top:200px}body.lesson #place{top:36%}
+@media(max-width:760px){#lesson{top:auto;bottom:250px;width:84vw;padding:10px 14px 8px}#lesson p{font-size:17px;margin:2px 0 6px}body.lesson #toast{top:228px}}
+@media(max-height:520px){#lesson{top:8px;bottom:auto;width:42vw;padding:8px 12px 6px}#lesson p{font-size:15px;margin:2px 0 4px}#lessonKeys{font-size:14px;margin-bottom:2px}body.lesson #toast{top:150px}}

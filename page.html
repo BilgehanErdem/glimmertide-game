@@ -33,6 +33,7 @@
   <div id="swordRest" role="img" aria-label="Sword is resting" hidden><i></i></div>
   <div id="place"></div>
   <div id="toast" role="status"></div>
+  <div id="lesson" role="status" hidden><b id="lessonCount"></b><p id="lessonText"></p><div id="lessonKeys"></div><button id="lessonSkip"><kbd>X</kbd> Skip tutorial</button></div>
   <button id="prompt"></button>
   <div id="bag">
     <div id="boost"><span>Motivated!</span><div><i></i></div></div>
@@ -66,7 +67,7 @@
 
 <section id="pause" class="sheet" hidden><div>
   <h2 id="pauseTitle">Paused</h2>
-  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseRide">Creature to ride</button><button id="pauseBook">Dungeons</button><button id="mute">Sound: on</button><button id="voices">Voices: on</button><button id="voiceChat" aria-pressed="false">Voice chat: off</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
+  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseRide">Creature to ride</button><button id="pauseBook">Dungeons</button><button id="pauseLearn">Tutorial</button><button id="mute">Sound: on</button><button id="voices">Voices: on</button><button id="voiceChat" aria-pressed="false">Voice chat: off</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
   <p id="voiceNote" role="status" hidden></p>
   <label for="sens">Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
   <dl id="controls"></dl>

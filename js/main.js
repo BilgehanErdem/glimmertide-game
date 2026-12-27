@@ -8,6 +8,7 @@ import { makeFun, busySites, doorOf } from './fun.js';
 import { opens } from './secret.js';
 import * as K from './models.js';
 import { startAudio, setSound, hush, sound, sfx } from './audio.js';
+import { makeTutorial } from './tutorial.js';
 import { voices, setVoices, quiet, speaking, loudness, clips } from './voice.js';
 import { chat, setChat, chatNow, myMouth, mouthOf, linked, hush as muteMic } from './chat.js';
 import * as UI from './ui.js';
@@ -1030,6 +1031,7 @@ const world = {
 };
 const dungeons = makeDungeons(world); world.dungeons = dungeons;
 const fun = makeFun(world);
+const tutorial = makeTutorial({ S: () => S, P, view, store: () => store(), sfx, mode: () => mode, busy: () => dungeons.on || P.ride || P.dead || bossFight });
 function calm() { // light and music for wherever you are
   const q = !dungeons.on && isleAt(P.x, P.z), on = q && dist(q, P) < q.r + 40; setMood(dungeons.on ? 'd_' + CHAPTERS[dungeons.now.def.ch].theme : on ? q.id : S.stage === 4 ? 'dawn' : 'dusk', dungeons.on ? 0.4 : 2.5);
   sound.mood = dungeons.on ? 'dungeon' : on ? 'isle' : P.ride ? 'sea' : S.stage === 4 ? 'dawn' : 'calm';
@@ -1047,7 +1049,7 @@ function pause(on) {
 }
 function map(on) {
   if (on && mode !== 'play') return; mode = on ? 'map' : 'play'; $('bigMap').hidden = !on; keys.clear();
-  if (on) { unlock(); wide = false; drawBig(); $('mapClose').focus(); } else lock();
+  if (on) { unlock(); wide = false; drawBig(); $('mapClose').focus(); } else lock(); tutorial.map();
 }
 let wide = false; // the big map shows either this island or the whole sea
 function drawBig() {
@@ -1080,6 +1082,7 @@ function press(code) {
   if (code === 'Digit2') snack('water');
   if (code === 'KeyE' || code === 'Enter') near?.act();
   if (code === 'KeyV' && chat.on) { muteMic(!chat.muted); UI.toast(chat.muted ? 'You are muted' : 'Friends can hear you', 1800); }
+  if (code === 'KeyX' && tutorial.on) tutorial.stop();
   if (code === 'KeyR') fun.fly();
   if (code === 'KeyB') fun.sail();
   if (code === 'KeyL') book(true);
@@ -1233,6 +1236,7 @@ chat.change = () => {
   $('voiceNote').textContent = chat.why || (net.on ? 'Friends in your group who turn on voice chat can hear you. Press V to mute yourself.' : 'Your mouth moves when you talk. Join a group with Play with friends to be heard.');
   $('micBtn').hidden = !chat.on; $('micBtn').classList.toggle('off', chat.muted); $('micBtn').setAttribute('aria-label', chat.muted ? 'Microphone muted' : 'Microphone on'); crewNow();
 };
+$('pauseLearn').onclick = () => { pause(false); if (dungeons.on || P.ride) UI.toast('The tutorial starts when you are back on your feet on the island.', 4000); tutorial.start(); }; $('lessonSkip').onclick = () => tutorial.stop();
 $('voiceChat').onclick = () => setChat(!chat.on && !chat.busy); $('micBtn').onclick = () => muteMic(!chat.muted);
 function mouth(m, ear, dt) { // opens with the loudness, narrow and round for "oo", wide for "ee"
   const q = m?.userData.mouth; if (!q) return; const o = ear ? ear.open : 0, w = ear ? ear.wide : 0.5, k = 1 - Math.exp(-dt * 30), to = (a, v) => { q.scale[a] = lerp(q.scale[a], v, k); };
@@ -1246,6 +1250,7 @@ function mouths(dt) {
 }
 
 /* ================= loop ================= */
+const toMaren = () => UI.toast(UI.touch ? 'Use the left circle to walk to Keeper Maren' : 'Walk to Keeper Maren with W A S D, and press E to talk', 6000);
 function begin() {
   const fight = S.at && S.stage === 2 && !S.dun && S.boss;
   startAudio();
@@ -1255,9 +1260,9 @@ function begin() {
   toFire(); if (at) clock = at[4] || clock; const won = dun?.won && DUNGEONS.find(d => d.id === dun.id); if (won) { S.dun = null; world.outside(won); } else if (dun) dungeons.enter(dun.id, dun); // back into the same room
   const arena = dungeons.now?.rooms.at(-1), early = arena && !bossFight && at && Math.abs(at[0] - arena.x) < 20 && Math.abs(at[2] - arena.z) < 20;
   if (at && !won && !early && (dun ? at[0] > UNDER && ground(at[0], at[2]) > 19 : at[0] < UNDER)) { [P.x, P.y, P.z, P.yaw] = at; P.y += 0.1; view.yaw = P.yaw + PI; } P.safe = at ? 3 : 1; if (ride && !dun && at && (ride !== 'boat' || S.boats.includes(S.boat))) fun.setRide(ride); snapCam = true;
-  if (!at && !S.stage) { Object.assign(P, { x: 0, z: 107, yaw: PI }); P.y = ground(0, 107); view.yaw = 0; UI.toast(UI.touch ? 'Use the left circle to walk to Keeper Maren' : 'Walk to Keeper Maren with W A S D, and press E to talk', 6000); }
+  if (!at && !S.stage) { Object.assign(P, { x: 0, z: 107, yaw: PI }); P.y = ground(0, 107); view.yaw = 0; if (!tutorial.on && !tutorial.asks()) toMaren(); }
   if (fight) resumeBoss(fight);
-  $('start').blur(); lock(); store(); try { sessionStorage.setItem(ALIVE, 1); } catch { /* fine without */ }
+  $('start').blur(); if (tutorial.asks()) { unlock(); tutorial.ask(yes => { lock(); if (!yes) toMaren(); }); } else lock(); store(); try { sessionStorage.setItem(ALIVE, 1); } catch { /* fine without */ }
 }
 function titleButtons() {
   $('start').textContent = hasSave ? 'Continue' : 'Start adventure'; $('start').onclick = () => (hasSave ? begin() : create());
@@ -1364,7 +1369,7 @@ function step(dt) {
     if (mode === 'play') { movePlayer(dt); swingHits(); if (!UI.talking()) { runFoes(dt); if (!P.dead) dungeons.run(dt); fun.run(dt); } } else if (bossFight && mode === 'film') runFoes(dt);
     if (mode === 'film') { P.vx = P.vz = 0; }
     poseHero(dt); if (mode === 'dress') { hero.visible = true; if (gliderT > 0) { gliderT -= dt; const u = hero.userData; u.glider.visible = true; u.glider.position.y = 2.65; if (!P.angel) u.armL.rotation.x = u.armR.rotation.x = -2.9; } hero.position.set(ROOM.x, ROOM.y + 0.34, ROOM.z); hero.rotation.y = dressYaw; }
-    runBits(dt); UI.typeOn(dt);
+    runBits(dt); UI.typeOn(dt); if (mode === 'play') tutorial.run(dt);
     if (mode === 'play' && !UI.talking() && !P.dead) for (const [k, q] of Object.entries(SHARD)) if (!S.shards[k] && (k === 'wood' ? cageSolid : k === 'ruins' ? sealSolid : { off: true }).off && dist(q, P) < 1.7 && Math.abs(P.y + 1.5 - q.y) < 2.2) takeShard(k);
   } else runBits(dt);
   Object.entries(SHARD).forEach(([k, q], i) => {
@@ -1405,7 +1410,7 @@ function boot(hot) {
     begin(); step(0.001); pause(true); $('pauseTitle').textContent = 'Right where you left off'; $('resume').textContent = 'Carry on';
     let code = ''; try { code = sessionStorage.getItem(GROUP) || ''; } catch { /* fine without */ } if (code) join(code, kept(NICK), { ...S.look }, null); // back to the same friends
   }
-  if (window.__manual) window.game = { B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, speaking, loudness, clips, near: () => near, talking: UI.talking, talkText: UI.sentence, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
+  if (window.__manual) window.game = { B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, speaking, loudness, clips, tutorial, near: () => near, talking: UI.talking, talkText: UI.sentence, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
   else requestAnimationFrame(loop);
 }
 const hot = window.claude?.hot;
