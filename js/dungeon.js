@@ -312,11 +312,11 @@ export function makeDungeons(W) {
     if (u.jaw) { const o = wind || act ? 1.35 + Math.sin(c * 26) * 0.08 : dizzy ? 1.15 : 1 + Math.sin(c * 2) * 0.05; u.jaw.scale.y = lerp(u.jaw.scale.y, o, k); }
   }
   function bossDown(e) {
-    const def = D.def, r = D.rooms.at(-1), first = !W.S.beat.includes(def.id); D.won = r.done = true; W.boss = null; W.S.dun.boss = null; W.S.dun.won = true; UI.bossBar(null); sweep(); W.sound.mood = 'dungeon'; e.dead = 1.3; W.quake(1); sfx('roar');
+    const def = D.def, r = D.rooms.at(-1), done = W.S.beat.includes(def.id), first = !done || !W.S.won.includes(def.id); D.won = r.done = true; W.boss = null; W.S.dun.boss = null; W.S.dun.won = true; UI.bossBar(null); sweep(); W.sound.mood = 'dungeon'; e.dead = 1.3; W.quake(1); sfx('roar');
     for (const f of foes) if (f.minion) f.dead = 0.25;
     for (let i = 0; i < 7; i++) setTimeout(() => burst(e.x + (Math.random() - 0.5) * 5, Y + 1 + Math.random() * 4, e.z + (Math.random() - 0.5) * 5, 26, i % 2 ? def.colour : '#ffe28a', 10, 9, 1.7), i * 140);
     const n = first ? 15 + def.hard * 8 : 6 + def.hard * 3; for (let i = 0; i < Math.min(n, 14); i++) W.drop(e.x, Y + 2, e.z, 'shell'); W.S.coins += Math.max(0, n - 14);
-    if (first) W.S.beat.push(def.id); const x = B.doorway('#ffd166', D.c.wall), [dx, dz] = DIR[r.from]; add(x, r.x - dx * (r.h - 3), r.z - dz * (r.h - 3), Y, Math.atan2(dx, dz)); D.exits.push(x); burst(x.position.x, Y + 2, x.position.z, 40, '#ffd166', 7, 8, 1.4);
+    if (!done) W.S.beat.push(def.id); if (!W.S.won.includes(def.id)) W.S.won.push(def.id); const x = B.doorway('#ffd166', D.c.wall), [dx, dz] = DIR[r.from]; add(x, r.x - dx * (r.h - 3), r.z - dz * (r.h - 3), Y, Math.atan2(dx, dz)); D.exits.push(x); burst(x.position.x, Y + 2, x.position.z, 40, '#ffd166', 7, 8, 1.4);
     D.out = { x: r.x - dx * (r.h - 4.4), z: r.z - dz * (r.h - 4.4) }; spot({ ...D.out, r: 3, label: () => 'Leave with your treasure', act: () => leave() });
     W.won(def, first);
   }

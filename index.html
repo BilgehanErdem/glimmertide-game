@@ -151,12 +151,6 @@ body.touch #hud #bag button{width:56px;height:56px}
 @media(prefers-reduced-motion:reduce){#hud #bag .low{animation:none;background:var(--coral)}}
 @media(max-height:520px){body.touch #bag{left:182px;bottom:26px}}
 
-#hud #dressBtn{position:absolute;right:62px;top:192px;width:72px;height:72px;padding:9px;border-radius:50%;background:var(--cream);border:4px solid var(--coral);box-shadow:0 4px 12px #0005}
-#hud #dressBtn:hover{background:#fff}
-#dressBtn svg{width:100%;height:100%;display:block}
-#dressBtn kbd{position:absolute;right:-8px;bottom:-4px;margin:0;background:var(--coral)}
-body.touch #dressBtn kbd{display:none}
-@media(max-width:760px),(max-height:520px){#hud #dressBtn{width:54px;height:54px;padding:6px;right:33px;top:118px}body.touch #hud #dressBtn{right:74px;top:112px}}
 
 #tBlock{right:26px;bottom:202px}
 @media(max-height:520px){#tBlock{right:204px;bottom:26px}}
@@ -178,7 +172,7 @@ body.touch #dressBtn kbd{display:none}
 #level{display:flex;align-items:center;gap:10px;font-size:18px;text-shadow:0 2px 4px #0c3440}
 #level div{width:130px;height:12px;border-radius:6px;background:#0c3440cc;border:2px solid var(--cream);overflow:hidden}#level i{display:block;height:100%;width:0;background:#7dffb0}
 #hearts.many svg{width:22px;height:21px}#hearts.many{max-width:270px;gap:3px}
-#gear{position:absolute;right:18px;top:284px;display:flex;gap:10px;justify-content:center;width:160px}
+#gear{position:absolute;right:18px;top:196px;display:flex;gap:10px;justify-content:center;width:160px}
 #hud #gear button{position:relative;width:46px;height:46px;min-height:0;padding:6px;border-radius:50%;background:var(--cream);border:3px solid #8a4fc4}#hud #gear button.in{background:var(--gold);border-color:var(--coral)}
 #gear svg{width:100%;height:100%;display:block}#gear kbd{position:absolute;right:-7px;bottom:-8px;margin:0;padding:3px 6px;font-size:12px;background:var(--coral)}body.touch #gear kbd{display:none}
 #marker2{position:absolute;left:0;top:0;text-align:center;font-weight:700;font-size:14px;text-shadow:0 1px 4px #000a;will-change:transform}#marker2 i{display:block;width:16px;height:16px;background:#c79bff;border:3px solid var(--ink);border-radius:50%;margin:0 auto 5px}#marker2 span{white-space:nowrap}
@@ -186,8 +180,30 @@ body.touch #dressBtn kbd{display:none}
 #bookList h3{font:400 19px/1.2 var(--show);color:var(--gold);margin:0}#bookList p{opacity:.85;font-size:15px}#bookList ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
 #bookList li{background:#ffffff1a;border-radius:10px;padding:8px 12px;display:grid;border-left:6px solid #6b6478}#bookList li span{font-size:14px}#bookList .open{border-color:#c79bff}#bookList .done{border-color:#7be08f}#bookList .shut{color:#cfd6d8}
 #secret{z-index:6}#secret>div{width:min(440px,100%)}#password{font:inherit;font-size:22px;font-weight:700;width:100%;color:var(--ink);background:var(--cream);border:0;border-radius:12px;padding:13px 16px;user-select:text;-webkit-user-select:text}#secretNote:empty{display:none}#secretNote{color:#ffb3a0;font-weight:700}
-@media(max-width:760px),(max-height:520px){#gear{top:182px;right:12px;width:auto;flex-direction:column;gap:8px}#level{font-size:15px}#level div{width:86px}#quest li.done{display:none}#hearts.many svg{width:18px;height:17px}}
+@media(max-width:760px),(max-height:520px){#gear{top:118px;right:12px;width:auto;flex-direction:column;gap:8px}#level{font-size:15px}#level div{width:86px}#quest li.done{display:none}#hearts.many svg{width:18px;height:17px}}
 @media(max-height:520px){#gear{top:12px;right:120px;flex-direction:row}}
+
+/* characters */
+:is(#castList,#worldList){display:grid;gap:12px}
+:is(#castList,#worldList) article{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 16px;align-items:center;padding:10px 14px;border-radius:16px;background:#ffffff14}
+:is(#castList,#worldList) article.on{outline:3px solid var(--gold)}
+:is(#castList,#worldList) canvas{grid-row:1/3;width:84px;height:100px;border-radius:12px;background:#ffffff1f}
+:is(#castList,#worldList) b{font-size:22px;overflow-wrap:anywhere}:is(#castList,#worldList) small{display:block;font-size:15px;opacity:.9}
+:is(#castList,#worldList) .row{display:flex;flex-wrap:wrap;gap:8px}:is(#castList,#worldList) button{min-height:44px;padding:8px 14px;font-size:15px}
+#dress label{display:grid;gap:6px;margin:10px 0 14px;font-weight:700}
+#heroName{font:inherit;font-size:18px;color:inherit;background:#ffffff1f;border:2px solid #ffffff40;border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
+#heroName:focus{outline:3px solid var(--gold)}
+
+/* worlds, the sword's rest and the parry button */
+#titleScreen .row+.row{margin-top:14px}#titleNow{font-size:18px;align-self:center;overflow-wrap:anywhere}
+#worldList article{grid-template-columns:minmax(0,1fr);gap:10px}#worldList input,#worldName{font:inherit;font-size:20px;font-weight:700;min-width:0;width:100%;box-sizing:border-box;color:var(--ink);background:var(--cream);border:0;border-radius:12px;padding:10px 14px}
+#worldForm{display:grid;gap:12px}#worldForm label{display:grid;gap:8px}#worlds h3{margin:0 0 -8px;font-size:17px}
+#worldPick{display:flex;flex-wrap:wrap;gap:10px}#worldPick button{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px 6px 8px;font-size:15px}#worldPick button:last-child:not(:has(canvas)){padding:6px 16px}
+#worldPick button[aria-pressed=true]{outline:3px solid var(--gold)}#worldPick canvas{width:38px;height:45px}
+#swordRest{position:fixed;left:50%;top:64%;width:96px;height:10px;margin-left:-48px;border-radius:6px;background:#0c3440b3;border:2px solid #fff4e2b3;overflow:hidden}#swordRest i{display:block;height:100%;background:var(--gold)}
+#touch button.wait{opacity:.45}#tParry{right:26px;bottom:288px}@media(max-height:520px){#tParry{right:204px;bottom:110px}}
+[hidden]{display:none!important}
+#titleScreen .row+.row button{background:#0c3440a6}#titleScreen .row+.row button:hover{background:var(--gold)}
 </style>
 </head>
 <body class="title">
@@ -203,7 +219,6 @@ body.touch #dressBtn kbd{display:none}
     <div id="quest"><b id="questName"></b><ul id="questList"></ul></div>
   </div>
   <button id="mapBtn" aria-label="Open map"><canvas id="mini" width="320" height="320"></canvas></button>
-  <button id="dressBtn" aria-label="Customize your character"><svg viewBox="0 0 32 32"><path fill="#ff8fa3" d="M10 3h3c0 3 6 3 6 0h3l1 8-3 4 7 13c-6 3-16 3-22 0l7-13-3-4z"/><path fill="#ffd166" d="M11.500 13.500h9l-.7 2.500h-7.600z"/><path d="M12 19l-3 8M16 19v9M20 19l3 8" stroke="#e0607c" stroke-width="1.500" fill="none"/></svg><kbd>C</kbd></button>
   <div id="gear">
     <button id="bookBtn" aria-label="Adventure book: all dungeons"><svg viewBox="0 0 32 32"><path fill="#8a4fc4" d="M5 5h19a3 3 0 0 1 3 3v19H8a3 3 0 0 1-3-3z"/><path fill="#fff4e2" d="M8 23h17v3H8.500a1.500 1.500 0 0 1 0-3z"/><path fill="#ffd166" d="m16 8 2 4 4.500.5-3.300 3 .9 4.400L16 17.700l-4 2.200.9-4.400-3.400-3 4.500-.5z"/></svg><kbd>L</kbd></button>
     <button id="rideBtn" aria-label="Ride your owl or dragon" hidden><svg viewBox="0 0 32 32"><path fill="#4fa3e0" d="M3 9c8-5 17-3 25 6-4-1-6 0-7 2-3-1-5 0-6 3-3-2-5-1-6 1C9 15 7 11 3 9z"/><path fill="#bfe6ff" d="M8 9c5-1 10 0 14 4-6-1-10-2-14-4z"/></svg><kbd>R</kbd></button>
@@ -212,6 +227,7 @@ body.touch #dressBtn kbd{display:none}
   <div id="marker"><i></i><span></span></div>
   <div id="marker2"><i></i><span></span></div>
   <div id="boss"><b>???</b><span>The Final Boss</span><div><i></i></div></div>
+  <div id="swordRest" role="img" aria-label="Sword is resting" hidden><i></i></div>
   <div id="place"></div>
   <div id="toast" role="status"></div>
   <button id="prompt"></button>
@@ -228,6 +244,7 @@ body.touch #dressBtn kbd{display:none}
   <button data-key="KeyQ" id="tBolt">Bolt</button>
   <button data-key="ShiftLeft" id="tDodge">Dodge</button>
   <button data-key="KeyF" id="tBlock">Block</button>
+  <button data-key="KeyC" id="tParry">Parry</button>
   <button data-key="KeyJ" id="tHit">Sword</button>
   <button data-key="Space" id="tJump">Jump</button>
   <button id="tPause" aria-label="Pause">II</button>
@@ -238,14 +255,15 @@ body.touch #dressBtn kbd{display:none}
 <section id="titleScreen">
   <h1>GlimmerTide</h1>
   <p>The island lamp has gone out, and something in the dark is glad of it. Find the three light shards and bring back the morning.</p>
-  <div class="row"><button id="start" class="big" disabled>Building the island</button><button id="fresh" hidden>New game</button><button id="titleFriends">Play with friends</button></div>
+  <div class="row"><button id="start" class="big" disabled>Building the island</button><b id="titleNow" hidden></b></div>
+  <div class="row"><button id="titleNew" hidden>New game</button><button id="titleWorlds" hidden>Your worlds</button><button id="titleFriends">Play with friends</button><button id="titleCast" hidden>Characters</button><button id="titleDress" hidden>Customize</button></div>
   <p id="trouble" role="alert" hidden></p>
   <p class="keys" id="titleKeys"><kbd>W A S D</kbd> move <kbd>Mouse</kbd> look <kbd>Space</kbd> jump <kbd>Click</kbd> sword <kbd>E</kbd> talk</p>
 </section>
 
 <section id="pause" class="sheet" hidden><div>
   <h2 id="pauseTitle">Paused</h2>
-  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseDress">Customize</button><button id="pauseBook">Dungeons</button><button id="mute">Sound: on</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
+  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseRide">Creature to ride</button><button id="pauseBook">Dungeons</button><button id="mute">Sound: on</button><button id="voices">Voices: on</button><button id="stuck">Return to campfire</button><button id="toTitle">Go to title screen</button></div>
   <label for="sens">Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
   <dl id="controls"></dl>
 </div></section>
@@ -278,9 +296,26 @@ body.touch #dressBtn kbd{display:none}
   <div class="row"><button id="friendsDone" class="big">Play</button><button id="leaveCrew" hidden>Leave group</button></div>
 </div></section>
 
+<section id="cast" class="sheet" hidden aria-label="Your characters"><div>
+  <h2 id="castTitle">Characters</h2>
+  <p id="castNote"></p>
+  <div id="castList"></div>
+  <div class="row"><button id="castNew" class="big">New character</button><button id="castBack">Back</button></div>
+</div></section>
+
+<section id="worlds" class="sheet" hidden aria-label="Your worlds"><div>
+  <h2 id="worldsTitle">Your worlds</h2>
+  <h3>Play as</h3>
+  <div id="worldPick" role="group" aria-label="Character"></div>
+  <div id="worldForm"><label for="worldName">Name of the world <input id="worldName" maxlength="24" autocomplete="off" spellcheck="false"></label><p>A new world starts from the beginning. Your character keeps everything they have.</p></div>
+  <div id="worldList"></div>
+  <div class="row"><button id="worldGo" class="big">Create and play</button><button id="worldNew" class="big">New world</button><button id="worldBack">Back</button></div>
+</div></section>
+
 <div id="fade"></div>
 <section id="dress" hidden aria-label="Customize your character">
   <h2>Customize</h2>
+  <label for="heroName">Name <input id="heroName" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Name your character"></label>
   <div id="whoRow" class="picks" role="group" aria-label="Girl or boy"></div>
   <h3 id="rideTitle">Creature to ride</h3><div id="rideRow" class="picks"></div>
   <h3>Sword</h3><div id="bladeRow" class="picks"></div>
@@ -13164,12 +13199,12 @@ addEventListener('error', e => {
       if ("gsr".includes(r2.k)) solve(r2);
       if (r2.k !== "x") UI.toast(TASK[r2.k], 3200);
     }
-    function hitAt(x2, z2, reach = 2.9) {
+    function hitAt(x2, z2, reach2 = 2.9) {
       const r2 = D3?.rooms[D3.room];
       if (!r2?.items || r2.done || !r2.started) return false;
       const far = (q2) => Math.hypot(q2.x - x2, q2.z - z2);
       for (const [i2, q2] of [...r2.items.entries()].sort((a2, b2) => far(a2[1]) - far(b2[1]))) {
-        if (far(q2) > reach) continue;
+        if (far(q2) > reach2) continue;
         if (r2.k === "c" && !q2.on) {
           q2.on = true;
           q2.t = D3.def.hard ? 22 - D3.def.hard * 2 : 1e9;
@@ -13251,13 +13286,13 @@ addEventListener('error', e => {
         }
         if (r2.k === "t") {
           for (const q2 of r2.items) {
-            const on2 = P3.grounded && Math.abs(P3.x - q2.x) < 1.7 && Math.abs(P3.z - q2.z) < 1.7;
-            if (on2 && !q2.under) {
+            const on3 = P3.grounded && Math.abs(P3.x - q2.x) < 1.7 && Math.abs(P3.z - q2.z) < 1.7;
+            if (on3 && !q2.under) {
               q2.on = D3.def.hard < 3 ? true : !q2.on;
               sfx2("shell");
               if (r2.items.every((o2) => o2.on)) solve(r2);
             }
-            q2.under = on2;
+            q2.under = on3;
           }
         }
         if (r2.k === "b" && r2.play != null && (r2.wait -= dt2) <= 0) {
@@ -14090,7 +14125,7 @@ addEventListener('error', e => {
       }
     }
     function bossDown2(e2) {
-      const def = D3.def, r2 = D3.rooms.at(-1), first = !W4.S.beat.includes(def.id);
+      const def = D3.def, r2 = D3.rooms.at(-1), done = W4.S.beat.includes(def.id), first = !done || !W4.S.won.includes(def.id);
       D3.won = r2.done = true;
       W4.boss = null;
       W4.S.dun.boss = null;
@@ -14106,7 +14141,8 @@ addEventListener('error', e => {
       const n2 = first ? 15 + def.hard * 8 : 6 + def.hard * 3;
       for (let i2 = 0; i2 < Math.min(n2, 14); i2++) W4.drop(e2.x, Y2 + 2, e2.z, "shell");
       W4.S.coins += Math.max(0, n2 - 14);
-      if (first) W4.S.beat.push(def.id);
+      if (!done) W4.S.beat.push(def.id);
+      if (!W4.S.won.includes(def.id)) W4.S.won.push(def.id);
       const x2 = doorway("#ffd166", D3.c.wall), [dx, dz] = DIR[r2.from];
       add(x2, r2.x - dx * (r2.h - 3), r2.z - dz * (r2.h - 3), Y2, Math.atan2(dx, dz));
       D3.exits.push(x2);
@@ -14236,11 +14272,9 @@ addEventListener('error', e => {
         if (W4.S.coins < cost) return UI.say(who, [`That one is ${cost} shells and you have ${W4.S.coins}. Dungeon chests are full of them!`]);
         W4.S.coins -= cost;
         W4.S.outfits.push(id2);
-        W4.S.look.outfit = id2;
-        W4.dressHero();
         W4.store();
         sfx2("chest");
-        UI.toast(`You are wearing ${W4.outfitName(id2)}!`);
+        UI.toast(`${W4.outfitName(id2)} is yours! Put it on in Customize on the title screen.`, 5e3);
       }]);
       UI.ask(who, list.length ? `Handmade costumes! You have ${W4.S.coins} golden shells. Which one is you?` : "You bought my whole shop! I have to start sewing again.", [...list, ["Just looking", null]]);
     }
@@ -14289,7 +14323,7 @@ addEventListener('error', e => {
         UI.toast(`Your ${rideOf(k2).name} is ready! ${UI.touch ? "Tap the wing button" : "Press R"} to climb on and fly.`, 6e3);
         after?.();
       };
-      UI.ask(W4.S.mount ? "Your rides" : "You reached level 10!", W4.S.mount ? "Who do you want to fly with?" : "Two friends heard about you and want to carry you to other islands. Who will you ride?", RIDES.filter((r2) => r2.lv <= Math.max(RIDE_LV, W4.S.lv)).map((r2) => [`${r2.name}, ${r2.text}`, go2(r2)]));
+      UI.ask(W4.S.mount ? "Creature to ride" : "You reached level 10!", W4.S.mount ? "Who do you want to fly with?" : "Two friends heard about you and want to carry you to other islands. Who will you ride?", RIDES.filter((r2) => r2.lv <= Math.max(RIDE_LV, W4.S.lv)).map((r2) => [`${r2.name}, ${r2.text}`, go2(r2)]));
     }
     function fly() {
       if (rideOf(P3.ride)) return off();
@@ -14666,13 +14700,13 @@ addEventListener('error', e => {
     });
     function runPads(dt2) {
       for (const [i2, q2] of pads3.entries()) {
-        const on2 = P3.grounded && !P3.ride && Math.hypot(P3.x - q2.x, P3.z - q2.z) < 1.25;
-        if (on2 && !q2.in) {
+        const on3 = P3.grounded && !P3.ride && Math.hypot(P3.x - q2.x, P3.z - q2.z) < 1.25;
+        if (on3 && !q2.in) {
           sfx2("note" + i2);
           q2.t = 0.5;
           burst2(q2.x, ground(q2.x, q2.z) + 0.5, q2.z, 8, NOTE[i2], 3, 4);
         }
-        q2.in = on2;
+        q2.in = on3;
         q2.t = Math.max(0, q2.t - dt2);
         q2.m.material.emissiveIntensity = 0.15 + q2.t * 1.7;
       }
@@ -14846,8 +14880,8 @@ addEventListener('error', e => {
       e2.y = -0.35 + Math.sin(W4.clock * 2 + i2) * 0.08;
       u2.rotation.y = Math.sin(W4.clock * 9 + i2) * 0.16;
       if (Math.random() < dt2 * 5) burst2(e2.x, 0.05, e2.z, 1, "#d8fff8", 1.5, 1.5);
-      const reach = e2.r + (afloat() ? boatNow().size * 1.5 : 0.5);
-      if (prey && d2 < reach && e2.t <= 0) {
+      const reach2 = e2.r + (afloat() ? boatNow().size * 1.5 : 0.5);
+      if (prey && d2 < reach2 && e2.t <= 0) {
         e2.t = 1.8;
         if (afloat() && hull() > 1) {
           W4.quake(0.3);
@@ -14860,9 +14894,9 @@ addEventListener('error', e => {
     function run(dt2) {
       if (W4.dungeons.on) return;
       for (const q2 of ISLES) {
-        const on2 = near(q2, P3.x, P3.z) < 780;
-        q2.land.visible = on2;
-        if (q2.mark) q2.mark.visible = on2;
+        const on3 = near(q2, P3.x, P3.z) < 780;
+        q2.land.visible = on3;
+        if (q2.mark) q2.mark.visible = on3;
       }
       runBall(dt2);
       runPads(dt2);
@@ -14921,9 +14955,9 @@ addEventListener('error', e => {
     let prime = true;
     for (let i2 = 2; i2 * i2 <= n2; i2++) if (n2 % i2 === 0) prime = false;
     if (prime) {
-      const part = (v2) => (v2 - Math.floor(v2)) * 2 ** 32 | 0;
-      if (H0.length < 8) H0.push(part(Math.sqrt(n2)));
-      K2.push(part(Math.cbrt(n2)));
+      const part2 = (v2) => (v2 - Math.floor(v2)) * 2 ** 32 | 0;
+      if (H0.length < 8) H0.push(part2(Math.sqrt(n2)));
+      K2.push(part2(Math.cbrt(n2)));
     }
   }
   var rot = (x2, n2) => x2 >>> n2 | x2 << 32 - n2;
@@ -15009,12 +15043,12 @@ addEventListener('error', e => {
       ac2 = null;
     }
   }
-  function setSound(on2) {
-    sound.on = on2;
-    if (out) out.gain.setTargetAtTime(on2 ? 0.5 : 0, ac2.currentTime, 0.05);
+  function setSound(on3) {
+    sound.on = on3;
+    if (out) out.gain.setTargetAtTime(on3 ? 0.5 : 0, ac2.currentTime, 0.05);
   }
-  function hush(quiet) {
-    if (ac2) quiet ? ac2.suspend() : ac2.resume();
+  function hush(quiet2) {
+    if (ac2) quiet2 ? ac2.suspend() : ac2.resume();
   }
   function tone(f2, at3, len, vol, type = "triangle", bus = out, slide) {
     const o2 = ac2.createOscillator(), g2 = ac2.createGain();
@@ -15151,6 +15185,92 @@ addEventListener('error', e => {
     if (ac2 && sound.on && ac2.state === "running") FX[name](ac2.currentTime);
   }
 
+  // js/voice.js
+  var synth = window.speechSynthesis;
+  var KEY = "glimmertide-voices";
+  var CAST = {
+    "Keeper Maren": ["f", 0.85, 0.95],
+    Pell: ["m", 1.05, 1.08],
+    Tilly: ["f", 1.7, 1.12],
+    "Old Bram": ["m", 0.7, 0.9],
+    "Mountain Goat": ["m", 1.6, 0.85],
+    "Finn the Mapmaker": ["m", 1.3, 1.1],
+    Penny: ["f", 1.3, 1.1],
+    "Cole the Smith": ["m", 0.6, 1],
+    "Granny Moth": ["f", 0.7, 0.85],
+    Nils: ["m", 0.9, 0.95],
+    Stella: ["f", 1.45, 1],
+    Marina: ["f", 1.1, 1],
+    "Uncle Toffee": ["m", 1.2, 1],
+    "Nadia the Digger": ["f", 0.95, 1.12],
+    "Tilly Sprocket": ["f", 1.5, 1.2],
+    "Ash the Watcher": ["m", 0.5, 0.85]
+  };
+  var TELLER = ["m", 0.75, 0.9];
+  var WOMAN = /female|zira|hazel|susan|heera|catherine|linda|jenny|aria|michelle|sonia|libby|natasha|clara|ava|emma|samantha|karen|moira|tessa|fiona|victoria|allison|google us english/i;
+  var MAN = /\bmale|david|mark\b|george|james|richard|ravi|sean|guy|ryan|liam|william|andrew|brian|christopher|eric|roger|steffan|daniel|alex\b|fred|oliver|thomas|rishi/i;
+  var on2 = true;
+  var now = null;
+  var started = false;
+  try {
+    on2 = localStorage.getItem(KEY) !== "off";
+  } catch {
+  }
+  var voices = () => on2;
+  var speaking = () => started;
+  function quiet() {
+    now = null;
+    started = false;
+    try {
+      synth?.cancel();
+    } catch {
+    }
+  }
+  function setVoices(v2) {
+    on2 = v2;
+    try {
+      localStorage.setItem(KEY, v2 ? "on" : "off");
+    } catch {
+    }
+    if (!v2) quiet();
+  }
+  function voiceFor(who, kind) {
+    const all = synth.getVoices().filter((v2) => /^en\b/i.test(v2.lang)), fit = all.filter((v2) => kind === "f" ? WOMAN.test(v2.name) : !WOMAN.test(v2.name) && MAN.test(v2.name)), list = fit.length ? fit : all;
+    let n2 = 0;
+    for (const c2 of who) n2 = n2 * 31 + c2.charCodeAt(0) >>> 0;
+    return list[n2 % list.length];
+  }
+  function speak(who, text) {
+    quiet();
+    if (!on2 || !sound.on || !synth) return;
+    try {
+      const [kind, pitch, rate] = CAST[who] || TELLER, u2 = new SpeechSynthesisUtterance(text.replace(/\?\?\?/g, "the nameless monster")), v2 = voiceFor(who, kind);
+      if (v2) {
+        u2.voice = v2;
+        u2.lang = v2.lang;
+      } else u2.lang = "en-US";
+      u2.pitch = pitch;
+      u2.rate = rate;
+      now = u2;
+      u2.onstart = () => {
+        if (now === u2) started = true;
+      };
+      u2.onend = u2.onerror = () => {
+        if (now === u2) quiet();
+      };
+      synth.speak(u2);
+    } catch {
+    }
+  }
+  try {
+    synth?.getVoices();
+  } catch {
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) quiet();
+  });
+  addEventListener("pagehide", quiet);
+
   // js/ui.js
   var ui_exports = {};
   __export(ui_exports, {
@@ -15267,6 +15387,7 @@ addEventListener('error', e => {
   var talk = null;
   var talking = () => !!talk;
   function hush2() {
+    quiet();
     talk = null;
     $2("talk").classList.remove("on");
   }
@@ -15286,6 +15407,7 @@ addEventListener('error', e => {
     $2("choices").replaceChildren();
     $2("more").hidden = true;
     $2("talk").classList.add("on");
+    speak(talk.who, talk.text);
   }
   function finishLine() {
     talk.n = talk.text.length;
@@ -15311,6 +15433,7 @@ addEventListener('error', e => {
     fn?.();
   }
   function close() {
+    quiet();
     talk = null;
     $2("talk").classList.remove("on");
   }
@@ -15319,7 +15442,7 @@ addEventListener('error', e => {
     const before = Math.floor(talk.n);
     talk.n += dt2 * 55;
     if (talk.n >= talk.text.length) return finishLine();
-    if (Math.floor(talk.n / 4) !== Math.floor(before / 4)) sfx("talk");
+    if (Math.floor(talk.n / 4) !== Math.floor(before / 4) && !speaking()) sfx("talk");
     $2("words").textContent = talk.text.slice(0, talk.n);
   }
   function talkKey(code) {
@@ -15347,10 +15470,10 @@ addEventListener('error', e => {
   var GLIDES = { leaf: "Leaf", cloud: "Cloud", butterfly: "Butterfly", kite: "Kite", brolly: "Umbrella", dragon: "Dragon wings", rainbow: "Rainbow", shell: "Seashell" };
   function wardrobe(look2, colours, styles, outfits, set) {
     const focus = document.activeElement?.id;
-    const button = (key, value, on2, label, text) => {
+    const button = (key, value, on3, label, text) => {
       const b2 = el2("button", text);
       b2.id = `w-${key}-${value}`;
-      b2.setAttribute("aria-pressed", on2);
+      b2.setAttribute("aria-pressed", on3);
       if (label) b2.setAttribute("aria-label", label);
       b2.onclick = () => set(key, value);
       return b2;
@@ -15662,12 +15785,12 @@ addEventListener('error', e => {
     if (net.on) link?.hi();
   }
   function send(p2) {
-    const now = performance.now();
-    if (!net.on || !link || now - lastSent < 95) return;
+    const now2 = performance.now();
+    if (!net.on || !link || now2 - lastSent < 95) return;
     const s2 = JSON.stringify(p2);
-    if (s2 === lastP && now - lastSent < link.idle) return;
+    if (s2 === lastP && now2 - lastSent < link.idle) return;
     lastP = s2;
-    lastSent = now;
+    lastSent = now2;
     me2.p = p2;
     link.at(p2);
   }
@@ -15682,6 +15805,8 @@ addEventListener('error', e => {
   var SAVE = "tidelight-save-1";
   var blank = () => ({
     v: 1,
+    id: `c${Math.random().toString(36).slice(2, 9)}`,
+    name: "",
     stage: 0,
     shards: { wood: false, ruins: false, peak: false },
     hp: 5,
@@ -15716,34 +15841,101 @@ addEventListener('error', e => {
     mate: "",
     goals: 0,
     fish: 0,
-    race: 0
+    race: 0,
+    powers: {},
+    won: [],
+    did: 0,
+    found: { shells: 0, chests: 0, hearts: 0 },
+    // what this character has done, in any world
+    world: { id: `w${Math.random().toString(36).slice(2, 9)}`, name: "", spots: {} }
   });
   var S2 = blank();
   var hasSave = false;
+  var NICK = "glimmertide-name";
   var ALIVE = "glimmertide-playing";
-  var store = () => {
-    keepPlace();
-    hasSave = true;
+  var save = () => {
     try {
       localStorage.setItem(SAVE, JSON.stringify(S2));
     } catch {
     }
   };
-  function recall(hot2) {
-    let d2 = hot2;
-    if (!d2) try {
-      d2 = JSON.parse(localStorage.getItem(SAVE));
+  var store = () => {
+    keepPlace();
+    hasSave = true;
+    save();
+  };
+  var CAST2 = "glimmertide-cast-1";
+  var WORLDS = "glimmertide-worlds-1";
+  var copy = (o2) => JSON.parse(JSON.stringify(o2));
+  var cast = [];
+  var worlds = [];
+  var OF_WORLD = ["stage", "shards", "shells", "chests", "gloops", "solved", "order", "time", "beat", "dchests"];
+  var OF_SPOT = ["at", "seen", "dun", "ride", "boss", "fire"];
+  var part = (o2, keys2) => Object.fromEntries(keys2.filter((k2) => o2[k2] !== void 0).map((k2) => [k2, copy(o2[k2])]));
+  var charOf = (s2) => part(s2, Object.keys(s2).filter((k2) => k2 !== "world" && !OF_WORLD.includes(k2) && !OF_SPOT.includes(k2)));
+  var worldOf = (s2) => ({ id: s2.world.id, name: s2.world.name, ...part(s2, OF_WORLD), spots: { ...copy(s2.world.spots), [s2.id]: part(s2, OF_SPOT) } });
+  var joined = (c2, w2) => ({ ...blank(), ...copy(c2), ...part(w2, OF_WORLD), ...copy(w2.spots[c2.id] || {}), world: { id: w2.id, name: w2.name, spots: copy(w2.spots) } });
+  var merged = (list, now2) => !now2 ? list : list.some((o2) => o2.id === now2.id) ? list.map((o2) => o2.id === now2.id ? now2 : o2) : [...list, now2];
+  var roster = () => merged(cast, hasSave && charOf(S2));
+  var atlas = () => merged(worlds, hasSave && worldOf(S2));
+  var keepCast = () => {
+    cast = roster();
+    worlds = atlas();
+    try {
+      localStorage.setItem(CAST2, JSON.stringify(cast));
+      localStorage.setItem(WORLDS, JSON.stringify(worlds));
     } catch {
     }
-    if (d2?.v === 1) {
-      S2 = { ...blank(), ...d2 };
-      hasSave = true;
-      if (!d2.lv && S2.stage > 2) {
-        S2.lv = 5;
-        S2.maxhp++;
+  };
+  var heroName = (c2) => c2.name || "Explorer";
+  var freeName = () => {
+    let n2 = 1;
+    while (atlas().some((w2) => w2.name === `World ${n2}`)) n2++;
+    return `World ${n2}`;
+  };
+  var newWorld = (name) => {
+    const w2 = worldOf(blank());
+    return { ...w2, name: name || freeName(), spots: {} };
+  };
+  function recall(hot2) {
+    const read2 = (key) => {
+      try {
+        return JSON.parse(localStorage.getItem(key));
+      } catch {
+        return null;
+      }
+    }, list = (l2) => Array.isArray(l2) ? l2.filter((o2) => o2?.id) : [];
+    cast = list(hot2?.cast || read2(CAST2));
+    worlds = list(hot2?.worlds || read2(WORLDS)).filter((w2) => w2.spots);
+    const d2 = hot2 || read2(SAVE) || cast[0] && joined(cast[0], worlds[0] || newWorld());
+    if (d2?.v !== 1) return;
+    S2 = { ...blank(), ...d2 };
+    for (const k2 of ["cast", "worlds", "resting"]) delete S2[k2];
+    hasSave = true;
+    if (!d2.lv && S2.stage > 2) {
+      S2.lv = 5;
+      S2.maxhp++;
+    }
+    if (!d2.id) {
+      try {
+        S2.name = localStorage.getItem(NICK) || "";
+      } catch {
       }
     }
+    if (!d2.world) {
+      S2.world.name = S2.name ? `${S2.name}'s world` : freeName();
+      S2.powers = { ...S2.shards };
+      S2.won = [...S2.beat];
+      S2.did = S2.stage;
+      S2.found = { shells: S2.shells.length, chests: S2.chests.length, hearts: S2.chests.filter((i2) => chests[i2]?.gift === "heart").length };
+    }
+    save();
+    keepCast();
   }
+  var reach = (n2) => {
+    S2.stage = n2;
+    S2.did = Math.max(S2.did, n2);
+  };
   var context = (() => {
     for (const o2 of [{ antialias: true, powerPreference: "high-performance" }, { antialias: true }, { antialias: false, powerPreference: "low-power" }]) {
       const c2 = $3("view").getContext("webgl2", { alpha: false, depth: true, stencil: false, ...o2 });
@@ -16055,19 +16247,23 @@ addEventListener('error', e => {
     scene.add(m2);
     rings.push({ m: m2, r: 2, hit: false });
   }
-  var P2 = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: PI6, grounded: true, coyote: 0, buffer: 0, jumps: 0, swing: 0, combo: 0, dodge: 0, dodgeCd: 0, aim: 0, again: 0, push: 0, way: 0, struck: /* @__PURE__ */ new Set(), safe: 0, blink: 0, blockCd: 0, block: false, guard: 9, pressed: -9, perfect: false, boost: 0, bolt: 0, slow: 0, launch: 0, ride: null, glide: false, walk: 0, dead: 0, on: null, squash: 0, swim: false };
+  var P2 = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: PI6, grounded: true, coyote: 0, buffer: 0, jumps: 0, swing: 0, combo: 0, dodge: 0, dodgeCd: 0, rest: 0, parry: 0, parryCd: 0, aim: 0, again: 0, swung: -9, push: 0, way: 0, struck: /* @__PURE__ */ new Set(), safe: 0, blink: 0, blockCd: 0, block: false, guard: 9, pressed: -9, perfect: false, boost: 0, bolt: 0, slow: 0, launch: 0, ride: null, glide: false, walk: 0, dead: 0, on: null, squash: 0, swim: false };
   var LOOK2 = {
     skin: ["#f2bf94", "#ffdcc2", "#e0a377", "#c98f68", "#9c6644", "#6b4230"],
     hair: ["#5a3022", "#231a1c", "#a8562f", "#e2b45a", "#e9e4dc", "#d8597a", "#3f8fc4", "#6fae45"],
     scarf: ["#ff6f52", "#ffd166", "#4fb06a", "#3f8fc4", "#9a6bd0", "#fff4e2"]
   };
   var hero;
+  function person3D(k2) {
+    const boy = k2.who === "boy", has2 = closet(boy ? "boy" : "girl");
+    return person({ boy, ...has2.outfits[k2.outfit], skin: LOOK2.skin[k2.skin], hair: LOOK2.hair[k2.hair], scarf: LOOK2.scarf[k2.scarf], style: has2.hair[k2.style] ? k2.style : Object.keys(has2.hair)[0], sword: true, blade: k2.blade, glider: k2.glider });
+  }
   function dressHero() {
     const k2 = S2.look, old = hero;
     k2.who = k2.who === "boy" ? "boy" : "girl";
     const has2 = closet(k2.who);
     if (!has2.hair[k2.style]) k2.style = Object.keys(has2.hair)[0];
-    hero = person({ boy: k2.who === "boy", ...has2.outfits[k2.outfit], skin: LOOK2.skin[k2.skin], hair: LOOK2.hair[k2.hair], scarf: LOOK2.scarf[k2.scarf], style: k2.style, sword: true, blade: k2.blade, glider: k2.glider });
+    hero = person3D(k2);
     if (old) {
       scene.remove(old);
       old.traverse((o2) => o2.geometry?.dispose());
@@ -16083,14 +16279,14 @@ addEventListener('error', e => {
   scene.add(arc);
   var pads2 = { x: 0, z: 0 };
   var keys = /* @__PURE__ */ new Set();
-  var has = (k2) => S2.shards[k2];
+  var has = (k2) => S2.shards[k2] || S2.powers[k2];
   function floorAt(x2, z2, y2, pad2 = 0) {
-    let g2 = ground(x2, z2), on2 = null;
+    let g2 = ground(x2, z2), on3 = null;
     for (const s2 of solids) if (!s2.off && s2.top > g2 && s2.top <= y2 + 0.5 && inside(s2, x2, z2, pad2)) {
       g2 = s2.top;
-      on2 = s2;
+      on3 = s2;
     }
-    return [g2, on2];
+    return [g2, on3];
   }
   function pushOut(b2, rad) {
     for (const s2 of solids) {
@@ -16117,6 +16313,7 @@ addEventListener('error', e => {
     } else if (ok(b2.x + dx, b2.z)) b2.x += dx;
     else if (ok(b2.x, b2.z + dz)) b2.z += dz;
   }
+  var REST = 1;
   var PERFECT = 0.3;
   var DOWN = 5;
   function guardPress() {
@@ -16124,15 +16321,23 @@ addEventListener('error', e => {
     P2.pressed = clock;
     P2.guard = 0;
   }
+  function parry() {
+    if (mode !== "play" || talking() || P2.parryCd > 0 || P2.dead || P2.ride || P2.swim || P2.dodge > 0 || P2.swing > 0.12) return;
+    P2.swing = P2.again = 0;
+    P2.parry = 0.35;
+    P2.parryCd = 1;
+    sfx("swing");
+  }
   function guarded(x2, z2) {
     if (!P2.block || P2.dead || Math.cos(angTo(P2, { x: x2, z: z2 }) - P2.yaw) < -0.1) return "";
-    return P2.perfect && P2.guard < PERFECT ? "parry" : "block";
+    return P2.parry > 0 || P2.perfect && P2.guard < PERFECT ? "parry" : "block";
   }
   function guardFx(kind) {
     P2.blockCd = 0.4;
     const x2 = P2.x + Math.sin(P2.yaw) * 0.9, z2 = P2.z + Math.cos(P2.yaw) * 0.9;
     if (kind === "parry") {
       sfx("parry");
+      P2.parryCd = 0.2;
       freeze = 0.1;
       shake = 0.35;
       P2.perfect = false;
@@ -16218,7 +16423,7 @@ addEventListener('error', e => {
     snapCam = true;
   }
   function movePlayer(dt2) {
-    for (const k2 of ["coyote", "buffer", "dodgeCd", "blockCd", "boost", "safe", "blink", "bolt", "swing", "squash", "slow", "launch"]) P2[k2] = Math.max(0, P2[k2] - dt2);
+    for (const k2 of ["coyote", "buffer", "dodgeCd", "rest", "parry", "parryCd", "blockCd", "boost", "safe", "blink", "bolt", "swing", "squash", "slow", "launch"]) P2[k2] = Math.max(0, P2[k2] - dt2);
     if (P2.dead) {
       P2.dead -= dt2;
       P2.vy -= 28 * dt2;
@@ -16259,7 +16464,7 @@ addEventListener('error', e => {
     if (P2.again > 0 && (P2.again -= dt2) > 0 && P2.swing <= 0.1 && P2.dodge <= 0 && mode === "play") strike();
     P2.swim = P2.y < -0.62 && !P2.on && !P2.angel;
     P2.guard += dt2;
-    P2.block = (keys.has("Mouse2") || keys.has("KeyF")) && mode === "play" && !talking() && P2.swing <= 0 && P2.dodge <= 0 && !P2.swim;
+    P2.block = (keys.has("Mouse2") || keys.has("KeyF") || P2.parry > 0) && mode === "play" && !talking() && P2.swing <= 0 && P2.dodge <= 0 && !P2.swim;
     if (P2.dodge > 0) {
       P2.dodge -= dt2;
       P2.vx = Math.sin(P2.yaw) * 19;
@@ -16343,7 +16548,7 @@ addEventListener('error', e => {
       }
     }
     P2.y += P2.vy * dt2;
-    const [g2, on2] = floorAt(P2.x, P2.z, P2.y - Math.min(0, P2.vy * dt2), 0.15), sea = P2.angel ? -0.12 : -0.85 + Math.sin(clock * 2) * 0.06, floor = Math.max(g2, sea);
+    const [g2, on3] = floorAt(P2.x, P2.z, P2.y - Math.min(0, P2.vy * dt2), 0.15), sea = P2.angel ? -0.12 : -0.85 + Math.sin(clock * 2) * 0.06, floor = Math.max(g2, sea);
     const stick = P2.grounded && P2.vy <= 0 && P2.y - floor < 0.42;
     if (P2.y <= floor || stick) {
       if (!P2.grounded && P2.vy < -9) {
@@ -16355,7 +16560,7 @@ addEventListener('error', e => {
       P2.vy = 0;
       P2.grounded = true;
       P2.launch = 0;
-      P2.on = floor === g2 ? on2 : null;
+      P2.on = floor === g2 ? on3 : null;
     } else {
       P2.grounded = false;
       P2.on = null;
@@ -16382,12 +16587,15 @@ addEventListener('error', e => {
   function strike() {
     if (P2.ride) return fun.fire();
     if (P2.dead || talking()) return;
+    if (P2.rest > 0 || P2.parry > 0) return;
     if (P2.swing > 0.1 || P2.dodge > 0) {
       P2.again = 0.3;
       return;
     }
     P2.swing = 0.34;
-    P2.combo = (P2.combo + 1) % 3;
+    P2.combo = clock - P2.swung > 1 ? 1 : (P2.combo + 1) % 3;
+    P2.swung = clock;
+    if (P2.combo === 0) P2.rest = REST;
     P2.landed = false;
     P2.struck = /* @__PURE__ */ new Set();
     P2.again = 0;
@@ -17242,7 +17450,7 @@ addEventListener('error', e => {
     grabs.length = 0;
   }
   function bossDown(e2) {
-    S2.stage = 3;
+    reach(3);
     S2.fire = 4;
     S2.boss = null;
     bossFight = null;
@@ -17382,6 +17590,7 @@ addEventListener('error', e => {
       shellMesh.setMatrixAt(i2, O2.matrix);
       if (!got && mode === "play" && Math.hypot(P2.x - q2.x, P2.z - q2.z) < 1.3 && Math.abs(P2.y + 0.9 - q2.y) < 1.5) {
         S2.shells.push(i2);
+        S2.found.shells++;
         S2.coins++;
         sfx("shell");
         burst(q2.x, q2.y, q2.z, 8, "#ffd166", 3, 3, 0.8);
@@ -17409,11 +17618,11 @@ addEventListener('error', e => {
     if (S2.stage === 0) return say(who, [
       "You came! Thank the tides. The great lamp went out three nights ago, and the sun has hung on the horizon ever since.",
       "It was a monster from the deep who wears a drowned lighthouse as his shell. Nobody knows his name. He broke the lamp into three light shards and scattered them across the island.",
-      "The red house beside me is open if you want to change your clothes or hair. Earn new outfits on your journey and they will be waiting there.",
+      "You will earn new outfits on your journey. Go to the title screen and pick Customize to put them on.",
       "One shard lies in Whispering Wood to the west, one in the Sun Ruins to the east, and one on top of Frostpeak in the north.",
       "Each shard will lend you a little of its power. Start with the Wood. Bring all three to the altar by the lighthouse, and please be careful."
     ], () => {
-      S2.stage = 1;
+      reach(1);
       sfx("chest");
       toast("New quest: find the three light shards");
       store();
@@ -17489,9 +17698,11 @@ addEventListener('error', e => {
   } }));
   chests.forEach((c2) => spots.push({ ...c2, r: 2.4, on: () => !S2.chests.includes(c2.i), label: () => "Open the chest", act: () => {
     S2.chests.push(c2.i);
+    S2.found.chests++;
     sfx("chest");
     burst(c2.x, ground(c2.x, c2.z) + 1, c2.z, 20, "#ffd166", 4, 7);
-    if (c2.gift === "heart") {
+    if (c2.gift === "heart" && S2.found.hearts < 2) {
+      S2.found.hearts++;
       S2.maxhp++;
       S2.hp = S2.maxhp;
       toast("A heart of coral! You have one more heart.");
@@ -17523,7 +17734,7 @@ addEventListener('error', e => {
     peak: ["You found the Frost Shard!", "Its power: a second jump. Press jump again in the air."]
   };
   function takeShard(k2) {
-    S2.shards[k2] = true;
+    S2.shards[k2] = S2.powers[k2] = true;
     S2.hp = S2.maxhp;
     store();
     sfx("shard");
@@ -17567,7 +17778,7 @@ addEventListener('error', e => {
       s2.from = { x: Math.sin(a2) * r2, y: 30 + t2 * 12, z: Math.cos(a2) * r2 };
       s2.look = { x: 0, y: ground(0, 0) + 13, z: -10 };
     }, () => {
-      S2.stage = 4;
+      reach(4);
       store();
       mode = "end";
       unlock();
@@ -17628,21 +17839,24 @@ addEventListener('error', e => {
     const room = dressingRoom();
     put2(room, ROOM.x, ROOM.z, 0, ROOM.y);
     ROOM.m = room;
-    spots.push({ x: HUT.x + Math.sin(HUT.a) * 4.6, z: HUT.z + Math.cos(HUT.a) * 4.6, r: 2.2, label: () => "Go inside and customize", act: () => dressing(true, true) });
+    spots.push({ x: HUT.x + Math.sin(HUT.a) * 4.6, z: HUT.z + Math.cos(HUT.a) * 4.6, r: 2.2, label: () => "Go to the title screen to customize", act: () => {
+      toTitle();
+      dressing(true);
+    } });
   }
   var OUTFITS = [
     // [id, name, how it is earned, test]
     ["traveller", "Traveller", "Yours from the start", () => true],
-    ["sailor", "Harbour Sailor", "Talk to Keeper Maren", () => S2.stage >= 1],
-    ["ranger", "Leaf Ranger", "Find the Green Shard", () => has("wood")],
-    ["explorer", "Sun Explorer", "Find the Amber Shard", () => has("ruins")],
-    ["frost", "Frost Climber", "Find the Frost Shard", () => has("peak")],
-    ["royal", "Shell Royal", "Collect 30 golden shells", () => S2.shells.length >= 30],
-    ["captain", "Treasure Captain", "Open all 6 chests", () => S2.chests.length >= chests.length],
-    ["murkbane", "??? Slayer", "Defeat ???", () => S2.stage >= 3],
-    ["dawn", "Dawnkeeper", "Light the great lamp", () => S2.stage >= 4],
+    ["sailor", "Harbour Sailor", "Talk to Keeper Maren", () => S2.did >= 1],
+    ["ranger", "Leaf Ranger", "Find the Green Shard", () => S2.powers.wood],
+    ["explorer", "Sun Explorer", "Find the Amber Shard", () => S2.powers.ruins],
+    ["frost", "Frost Climber", "Find the Frost Shard", () => S2.powers.peak],
+    ["royal", "Shell Royal", "Collect 30 golden shells", () => S2.found.shells >= 30],
+    ["captain", "Treasure Captain", "Open all 6 chests", () => S2.found.chests >= chests.length],
+    ["murkbane", "??? Slayer", "Defeat ???", () => S2.did >= 3],
+    ["dawn", "Dawnkeeper", "Light the great lamp", () => S2.did >= 4],
     ["angel", "Flying Angel", "Password", () => false],
-    ...DUNGEONS.map((d2) => [d2.id, "", `Beat ${d2.boss}`, () => S2.beat.includes(d2.id)]),
+    ...DUNGEONS.map((d2) => [d2.id, "", `Beat ${d2.boss}`, () => S2.won.includes(d2.id)]),
     ...Object.entries(LEVEL_OUTFITS).map(([id2, lv]) => [id2, "", `Reach level ${lv}`, () => S2.lv >= lv]),
     ...Object.entries(SHOP_OUTFITS).map(([id2, cost]) => [id2, "", `Buy from Penny, ${cost} shells`, () => false])
   ];
@@ -17653,7 +17867,7 @@ addEventListener('error', e => {
     if (!fresh.length) return;
     store();
     sfx("shard");
-    toast(`${fresh.length > 1 ? `${fresh.length} new creatures want` : `The ${fresh[0].name} wants`} to carry you! ${touch ? "Tap the dress button" : "Press C"} and pick your ride.`, 7e3);
+    toast(`${fresh.length > 1 ? `${fresh.length} new creatures want` : `The ${fresh[0].name} wants`} to carry you! Open the pause menu and choose Creature to ride.`, 7e3);
   }
   var newT = 0;
   var dressYaw = 0;
@@ -17670,52 +17884,48 @@ addEventListener('error', e => {
     S2.outfits.push(...fresh.map((o2) => o2[0]));
     store();
     sfx("chest");
-    toast(fresh.length > 1 ? `${fresh.length} new outfits! ${touch ? "Tap the dress button" : "Press C"} to try them on.` : `New outfit: ${outfitName(fresh[0])}! ${touch ? "Tap the dress button" : "Press C"} to try it on.`, 6e3);
+    toast(fresh.length > 1 ? `${fresh.length} new outfits! Try them on in Customize on the title screen.` : `New outfit: ${outfitName(fresh[0])}! Try it on in Customize on the title screen.`, 6e3);
   }
-  var atHouse = false;
-  function dressing(on2, house2) {
-    if (on2 && (mode !== "play" && mode !== "pause" || talking() || P2.dead)) return;
-    if (on2 && (bossFight || !P2.grounded)) {
-      if (bossFight) toast("Finish the fight first!", 1800);
-      else if (P2.ride) toast(fun.hull >= 0 ? "Step ashore first." : "Land first.", 1800);
-      return;
-    }
-    if (on2) {
-      atHouse = !!house2;
-      $3("pause").hidden = true;
-    }
-    mode = on2 ? "dress" : "play";
+  function dressing(on3) {
+    if (on3 ? mode !== "title" : mode !== "dress") return;
+    mode = on3 ? "dress" : "title";
     keys.clear();
-    pads2.x = pads2.z = 0;
     drag = null;
-    P2.vx = P2.vz = 0;
     sfx("land");
-    $3("dress").hidden = !on2;
-    document.body.classList.toggle("cine", on2);
+    document.body.classList.toggle("title", !on3);
+    document.body.classList.toggle("cine", on3);
+    $3("dress").hidden = !on3;
     fade();
     $3("secret").hidden = true;
-    if (on2) {
+    $3("heroName").value = S2.name;
+    if (on3) {
       unlock();
+      P2.ride = null;
+      P2.vx = P2.vz = 0;
+      P2.dead = 0;
       dressYaw = 0.35;
       for (const o2 of OUTFITS) if (!S2.outfits.includes(o2[0]) && o2[3]()) S2.outfits.push(o2[0]);
       wardrobe2();
-      $3("dressDone").focus();
-    } else if (!atHouse) {
-      store();
-      P2.safe = 1.5;
-      snapCam = true;
-      lock();
+      $3("dress").scrollTop = 0;
+      (S2.name ? $3("dressDone") : $3("heroName")).focus();
     } else {
+      S2.name = S2.name.trim();
       store();
-      P2.yaw = HUT.a;
-      P2.x = HUT.x + Math.sin(HUT.a) * 4.6;
-      P2.z = HUT.z + Math.cos(HUT.a) * 4.6;
-      P2.y = ground(P2.x, P2.z);
-      view.yaw = HUT.a + PI6;
-      snapCam = true;
-      lock();
+      keepCast();
+      hero.visible = false;
+      titleButtons();
+      if (toWorlds) worldMenu(true);
+      else $3("start").focus();
+      toWorlds = false;
     }
   }
+  $3("heroName").addEventListener("input", () => {
+    S2.name = $3("heroName").value.trim() ? cleanName($3("heroName").value) : "";
+    store();
+  });
+  $3("heroName").addEventListener("keydown", (e2) => {
+    if (e2.key === "Enter") $3("dressDone").click();
+  });
   var BOY_NAMES = { traveller: "Adventurer", sailor: "Deckhand", ranger: "Forest Scout", explorer: "Desert Racer", frost: "Snowboarder", royal: "Shell King", captain: "Pirate Captain", murkbane: "??? Hunter", dawn: "Sun Knight", angel: "Flying Angel" };
   var outfitName = ([id2, name]) => GEAR_NAMES[id2]?.[S2.look.who === "boy" ? 1 : 0] ?? (S2.look.who === "boy" ? BOY_NAMES[id2] : name);
   var lastHair = {};
@@ -17750,11 +17960,11 @@ addEventListener('error', e => {
       wardrobe2();
     });
   }
-  function secret(on2) {
-    $3("secret").hidden = !on2;
+  function secret(on3) {
+    $3("secret").hidden = !on3;
     $3("secretNote").textContent = "";
     $3("password").value = "";
-    if (on2) $3("password").focus();
+    if (on3) $3("password").focus();
     else $3("w-outfit-angel")?.focus();
   }
   function trySecret() {
@@ -17777,7 +17987,7 @@ addEventListener('error', e => {
   $3("password").addEventListener("keydown", (e2) => {
     if (e2.key === "Enter") trySecret();
   });
-  $3("dressBtn").onclick = $3("pauseDress").onclick = () => dressing(true);
+  $3("titleDress").onclick = () => dressing(true);
   $3("dressDone").onclick = () => dressing(false);
   $3("dressMix").onclick = () => {
     const any = (a2) => a2[Math.floor(Math.random() * a2.length)], i2 = (a2) => Math.floor(Math.random() * a2.length);
@@ -17965,7 +18175,7 @@ addEventListener('error', e => {
       if (first) {
         award(def.gives, 80 + def.need * 8);
         const left2 = DUNGEONS.length - S2.beat.length;
-        setTimeout(() => toast(left2 ? `${def.boss} is beaten! ${left2} dungeon${left2 > 1 ? "s" : ""} to go. The golden door leads out.` : "All 40 dungeons beaten! The sea has never had a hero like you.", 6e3), 1500);
+        setTimeout(() => toast(left2 ? `${def.boss} is beaten! ${left2} dungeon${left2 > 1 ? "s" : ""} to go. The golden door leads out.` : "All 40 dungeons of this world beaten! The sea has never had a hero like you.", 6e3), 1500);
       } else {
         gain(60 + def.need * 8);
         toast(`${def.boss} is beaten again! The golden door leads out.`, 4e3);
@@ -17977,9 +18187,9 @@ addEventListener('error', e => {
   world.dungeons = dungeons;
   var fun = makeFun(world);
   function calm() {
-    const q2 = !dungeons.on && isleAt(P2.x, P2.z), on2 = q2 && dist(q2, P2) < q2.r + 40;
-    setMood(dungeons.on ? "d_" + CHAPTERS[dungeons.now.def.ch].theme : on2 ? q2.id : S2.stage === 4 ? "dawn" : "dusk", dungeons.on ? 0.4 : 2.5);
-    sound.mood = dungeons.on ? "dungeon" : on2 ? "isle" : P2.ride ? "sea" : S2.stage === 4 ? "dawn" : "calm";
+    const q2 = !dungeons.on && isleAt(P2.x, P2.z), on3 = q2 && dist(q2, P2) < q2.r + 40;
+    setMood(dungeons.on ? "d_" + CHAPTERS[dungeons.now.def.ch].theme : on3 ? q2.id : S2.stage === 4 ? "dawn" : "dusk", dungeons.on ? 0.4 : 2.5);
+    sound.mood = dungeons.on ? "dungeon" : on3 ? "isle" : P2.ride ? "sea" : S2.stage === 4 ? "dawn" : "calm";
   }
   var canvas = $3("view");
   var locked = () => document.pointerLockElement === canvas;
@@ -18000,13 +18210,13 @@ addEventListener('error', e => {
   document.addEventListener("pointerlockchange", () => {
     if (!locked() && !letGo && mode === "play") pause(true);
   });
-  function pause(on2) {
-    if (on2 && mode !== "play") return;
-    mode = on2 ? "pause" : "play";
-    $3("pause").hidden = !on2;
+  function pause(on3) {
+    if (on3 && mode !== "play") return;
+    mode = on3 ? "pause" : "play";
+    $3("pause").hidden = !on3;
     keys.clear();
     pads2.x = pads2.z = 0;
-    if (on2) {
+    if (on3) {
       unlock();
       store();
       $3("pauseTitle").textContent = "Paused";
@@ -18014,12 +18224,12 @@ addEventListener('error', e => {
       $3("resume").focus();
     } else lock();
   }
-  function map(on2) {
-    if (on2 && mode !== "play") return;
-    mode = on2 ? "map" : "play";
-    $3("bigMap").hidden = !on2;
+  function map(on3) {
+    if (on3 && mode !== "play") return;
+    mode = on3 ? "map" : "play";
+    $3("bigMap").hidden = !on3;
     keys.clear();
-    if (on2) {
+    if (on3) {
       unlock();
       wide = false;
       drawBig();
@@ -18038,14 +18248,14 @@ addEventListener('error', e => {
     wide = !wide;
     drawBig();
   };
-  function book2(on2) {
-    if (on2 && mode !== "play" && mode !== "pause") return;
+  function book2(on3) {
+    if (on3 && mode !== "play" && mode !== "pause") return;
     $3("pause").hidden = true;
-    mode = on2 ? "book" : "play";
-    $3("book").hidden = !on2;
+    mode = on3 ? "book" : "play";
+    $3("book").hidden = !on3;
     keys.clear();
     pads2.x = pads2.z = 0;
-    if (on2) {
+    if (on3) {
       unlock();
       book(S2, CHAPTERS, DUNGEONS, need(S2.lv), MAXLV);
       $3("bookClose").focus();
@@ -18059,6 +18269,13 @@ addEventListener('error', e => {
     }
     if (mode === "pause") {
       if (code === "Escape" || code === "KeyP") pause(false);
+      return;
+    }
+    if (mode === "title") {
+      if (code === "Escape") {
+        if (!$3("worlds").hidden) $3("worldBack").click();
+        else if (!$3("cast").hidden) $3("castBack").click();
+      }
       return;
     }
     if (mode === "dress") {
@@ -18089,6 +18306,7 @@ addEventListener('error', e => {
     if (code === "KeyJ") strike();
     if (code === "KeyF" || code === "Mouse2") guardPress();
     if (code === "ShiftLeft" || code === "ShiftRight" || code === "KeyK") dodge();
+    if (code === "KeyC") parry();
     if (code === "KeyQ") bolt();
     if (code === "Digit1") snack("apple");
     if (code === "Digit2") snack("water");
@@ -18097,7 +18315,6 @@ addEventListener('error', e => {
     if (code === "KeyB") fun.sail();
     if (code === "KeyL") book2(true);
     if (code === "KeyM") map(true);
-    if (code === "KeyC") dressing(true);
     if (code === "Tab" && locked()) {
       unlock();
       toast("Mouse is free. Click a button, or click the island to look around again.", 3500);
@@ -18233,6 +18450,12 @@ addEventListener('error', e => {
   $3("mapBtn").onclick = () => map(true);
   $3("mapClose").onclick = () => map(false);
   $3("toTitle").onclick = () => toTitle();
+  $3("pauseRide").onclick = () => {
+    pause(false);
+    if (S2.lv < RIDE_LV) toast(`Creatures will carry you from level ${RIDE_LV}.`, 3e3);
+    else if (dungeons.on || bossFight || P2.ride) toast(P2.ride ? "Jump off first, then choose." : "Not in here! Choose outside.", 3e3);
+    else fun.pickRide();
+  };
   $3("resume").onclick = () => pause(false);
   $3("stuck").onclick = () => {
     pause(false);
@@ -18248,6 +18471,15 @@ addEventListener('error', e => {
   $3("mute").onclick = () => {
     setSound(!sound.on);
     $3("mute").textContent = `Sound: ${sound.on ? "on" : "off"}`;
+    if (!sound.on) quiet();
+  };
+  var voiceLabel = () => {
+    $3("voices").textContent = `Voices: ${voices() ? "on" : "off"}`;
+  };
+  voiceLabel();
+  $3("voices").onclick = () => {
+    setVoices(!voices());
+    voiceLabel();
   };
   $3("onward").onclick = () => {
     $3("ending").hidden = true;
@@ -18256,10 +18488,10 @@ addEventListener('error', e => {
     lock();
   };
   $3("again").onclick = () => {
-    $3("ending").hidden = true;
-    begin(true);
+    toTitle();
+    worldMenu(true, true);
   };
-  $3("controls").innerHTML = (touch ? [["Left circle", "Move"], ["Drag the screen", "Look around"], ["Jump", "Tap to jump, hold to glide once you have the leaf"], ["Block", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["Dodge", "Roll through danger"], ["Apple, water", "Tap for a heart and 10 seconds of speed"], ["Dress button", "Customize anywhere"], ["Wing button", "Ride your owl or dragon, from level 10"], ["Boat button", "Board your boat, or step ashore"], ["Book button", "See all 15 dungeons"], ["Round map", "Open the island map"]] : [["W A S D", "Move (arrow keys work too)"], ["Mouse", "Look around"], ["Space", "Jump, hold to glide once you have the leaf"], ["Click or J", "Swing sword, and knock shots back"], ["Right click or F", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["Shift or K", "Dodge through danger"], ["Q", "Sun bolt, once you have it"], ["1 and 2", "Eat an apple, drink water: a heart and 10 seconds of speed"], ["E", "Talk, open, read, rest"], ["C", "Customize your character anywhere"], ["R", "Ride your owl or dragon, from level 10. Space goes up, Shift goes down, click shoots"], ["B", "Board your boat, or step ashore"], ["L", "Adventure book with all 15 dungeons"], ["Tab", "Free the mouse to click buttons on the screen"], ["M", "Island map"], ["P or Esc", "Pause"]]).map(([k2, v2]) => `<dt><kbd>${k2}</kbd></dt><dd>${v2}</dd>`).join("");
+  $3("controls").innerHTML = (touch ? [["Left circle", "Move"], ["Drag the screen", "Look around"], ["Jump", "Tap to jump, hold to glide once you have the leaf"], ["Block", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["Parry", "Tap as a hit comes in to knock the enemy down"], ["Dodge", "Roll through danger"], ["Apple, water", "Tap for a heart and 10 seconds of speed"], ["Wing button", "Ride your creature, from level 10"], ["Boat button", "Board your boat, or step ashore"], ["Book button", "See all 40 dungeons"], ["Round map", "Open the island map"]] : [["W A S D", "Move (arrow keys work too)"], ["Mouse", "Look around"], ["Space", "Jump, hold to glide once you have the leaf"], ["Click or J", "Swing sword, and knock shots back. After three swings your arm rests for a moment"], ["Right click or F", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["C", "Parry: press it as a hit comes in to knock the enemy down"], ["Shift or K", "Dodge through danger"], ["Q", "Sun bolt, once you have it"], ["1 and 2", "Eat an apple, drink water: a heart and 10 seconds of speed"], ["E", "Talk, open, read, rest"], ["R", "Ride your creature, from level 10. Space goes up, Shift goes down, click shoots"], ["B", "Board your boat, or step ashore"], ["L", "Adventure book with all 40 dungeons"], ["Tab", "Free the mouse to click buttons on the screen"], ["M", "Island map"], ["P or Esc", "Pause"]]).map(([k2, v2]) => `<dt><kbd>${k2}</kbd></dt><dd>${v2}</dd>`).join("");
   var friends = /* @__PURE__ */ new Map();
   var PAL = ["#ffd166", "#7fe0ee", "#ff8fa3", "#9be37a", "#c9a2ff", "#ffa45c", "#8fb8ff", "#f4f1e8"];
   var DO = { air: 1, glide: 2, swim: 4, block: 8, dodge: 16, dead: 32, owl: 64, dragon: 128, boat: 256, crew: 2048 };
@@ -18388,7 +18620,7 @@ addEventListener('error', e => {
     }
     const k2 = 1 - Math.exp(-dt2 * 11), q2 = 1 - Math.exp(-dt2 * 18), u2 = f2.m.userData, to2 = (o2, ax, v2) => {
       o2.rotation[ax] = lerp(o2.rotation[ax], v2, q2);
-    }, on2 = (b2) => !!(flags & b2);
+    }, on3 = (b2) => !!(flags & b2);
     f2.x = lerp(f2.x, x2, k2);
     f2.y = lerp(f2.y, y2, k2);
     f2.z = lerp(f2.z, z2, k2);
@@ -18396,19 +18628,19 @@ addEventListener('error', e => {
     f2.m.position.set(f2.x, f2.y, f2.z);
     f2.m.rotation.y = f2.yaw;
     f2.walk += speed * dt2 * 1.55;
-    const r2 = Math.min(1, Math.abs(speed) / 8.6), w2 = Math.sin(f2.walk), air = on2(DO.air) && !f2.crew, glide = on2(DO.glide);
+    const r2 = Math.min(1, Math.abs(speed) / 8.6), w2 = Math.sin(f2.walk), air = on3(DO.air) && !f2.crew, glide = on3(DO.glide);
     if (count !== f2.count) {
       f2.count = count;
       f2.swing = 0.34;
       f2.combo = (f2.combo + 1) % 3;
     }
     f2.swing = Math.max(0, f2.swing - dt2);
-    to2(u2.rig, "x", on2(DO.dead) ? -1.45 : on2(DO.dodge) ? 0.9 : r2 * 0.16);
+    to2(u2.rig, "x", on3(DO.dead) ? -1.45 : on3(DO.dodge) ? 0.9 : r2 * 0.16);
     to2(u2.legL, "x", air ? 0.5 : w2 * r2 * 1.05);
     to2(u2.legR, "x", air ? -0.4 : -w2 * r2 * 1.05);
     to2(u2.body, "z", w2 * r2 * 0.06);
-    to2(u2.armL, "x", on2(DO.block) ? -1.5 : glide ? -2.9 : air ? -1.2 : -w2 * r2 * 0.9);
-    to2(u2.armL, "z", on2(DO.block) ? 0.35 : -0.25);
+    to2(u2.armL, "x", on3(DO.block) ? -1.5 : glide ? -2.9 : air ? -1.2 : -w2 * r2 * 0.9);
+    to2(u2.armL, "z", on3(DO.block) ? 0.35 : -0.25);
     if (f2.swing > 0) {
       const t2 = smooth(0, 0.7, 1 - f2.swing / 0.34), s2 = f2.combo % 2 ? 1 : -1;
       u2.armR.rotation.x = f2.combo ? -1.45 : lerp(-3, -0.4, t2);
@@ -18420,10 +18652,10 @@ addEventListener('error', e => {
     const ride = rideOf2(f2, flags);
     f2.kind = ride;
     f2.hull = flags >> 9 & 3;
-    u2.shield.visible = on2(DO.block);
+    u2.shield.visible = on3(DO.block);
     u2.glider.visible = glide && !u2.angel;
     if (!u2.angel) u2.rig.position.y = air || ride ? 0 : Math.abs(w2) * r2 * 0.08;
-    else if (!ride && !on2(DO.dead) && f2.swing <= 0) angelPose(u2, to2, r2, air, glide ? -1 : 0, dt2);
+    else if (!ride && !on3(DO.dead) && f2.swing <= 0) angelPose(u2, to2, r2, air, glide ? -1 : 0, dt2);
     if (ride) {
       const boat2 = ride === "boat", q22 = f2.ride.userData, back = boat2 ? q22.back * f2.size : -0.1;
       fun.pose(f2.ride, f2, dt2, ride, clock, 0, speed);
@@ -18442,7 +18674,6 @@ addEventListener('error', e => {
     f2.tag.position.y = 2.35 + 0.35 * far;
   }
   var GROUP = "glimmertide-group";
-  var NICK = "glimmertide-name";
   var keep = (k2, v2) => {
     try {
       v2 == null ? localStorage.removeItem(k2) : localStorage.setItem(k2, v2);
@@ -18458,13 +18689,13 @@ addEventListener('error', e => {
   };
   var WHY = { full: "That group is full. Eight players can play together.", lost: "The connection was lost. Check the internet and join again.", none: "This window cannot connect to other players. Ask the owner to share the game with you, or use the Windows game." };
   function crewNow() {
-    const on2 = net.on, busy = net.state === "joining";
-    $3("joinForm").hidden = on2 || busy;
-    $3("crewInfo").hidden = !on2;
-    $3("leaveCrew").hidden = !on2 && !busy;
+    const on3 = net.on, busy = net.state === "joining";
+    $3("joinForm").hidden = on3 || busy;
+    $3("crewInfo").hidden = !on3;
+    $3("leaveCrew").hidden = !on3 && !busy;
     $3("codeOut").textContent = net.code;
-    document.body.classList.toggle("crew", on2);
-    $3("crew").hidden = !on2;
+    document.body.classList.toggle("crew", on3);
+    $3("crew").hidden = !on3;
     $3("crew").textContent = `${friends.size + 1} playing · ${net.code}`;
     const row = (name, colour, note) => {
       const li3 = document.createElement("li"), i2 = document.createElement("i"), s2 = document.createElement("span");
@@ -18474,15 +18705,15 @@ addEventListener('error', e => {
       return li3;
     };
     $3("crewList").replaceChildren(row(cleanName($3("nick").value), "#ff5a3c", "You"), ...[...friends.values()].map((f2) => row(f2.name || "Explorer", f2.colour, f2.seen ? `${Math.round(dist(f2, P2))} m away` : "Joining")));
-    $3("friendsDone").textContent = mode === "title" ? on2 ? "Play" : "Play alone" : "Back to the island";
+    $3("friendsDone").textContent = mode === "title" ? on3 ? "Play" : "Play alone" : "Back to the island";
   }
   net.change = (why) => {
     $3("crewNote").textContent = net.state === "joining" ? "Connecting..." : WHY[why] || "";
     if (why && $3("friends").hidden) toast(WHY[why] || "", 5e3);
     crewNow();
   };
-  function friendsMenu(on2) {
-    if (on2) {
+  function friendsMenu(on3) {
+    if (on3) {
       if (mode === "play") pause(true);
       $3("friends").hidden = false;
       crewNow();
@@ -18490,8 +18721,10 @@ addEventListener('error', e => {
       return;
     }
     $3("friends").hidden = true;
-    if (mode === "title") begin(!hasSave);
-    else if (mode === "pause") pause(false);
+    if (mode === "title") {
+      if (!hasSave) become({ ...charOf(blank()), name: cleanName($3("nick").value) }, worlds[0] || newWorld());
+      begin();
+    } else if (mode === "pause") pause(false);
   }
   function goOnline(code) {
     const name = cleanName($3("nick").value);
@@ -18534,16 +18767,10 @@ addEventListener('error', e => {
     $3("crewNote").textContent = ok ? "Copied! Send it to your friend." : "Copying is blocked here. Tell your friend the code instead.";
   };
   addEventListener("pagehide", () => leave());
-  function begin(fresh) {
-    const fight = !fresh && S2.at && S2.stage === 2 && !S2.dun && S2.boss;
+  function begin() {
+    const fight = S2.at && S2.stage === 2 && !S2.dun && S2.boss;
     startAudio();
-    if (fresh) {
-      const { who, skin, hair, style, scarf, blade, glider } = S2.look, angel = S2.outfits.includes("angel");
-      S2 = blank();
-      Object.assign(S2.look, { who, skin, hair, style, scarf, blade, glider });
-      if (angel) S2.outfits.push("angel");
-    }
-    const at3 = !fresh && S2.at, dun = !fresh && S2.dun, ride = !fresh && S2.ride;
+    const at3 = S2.at, dun = S2.dun, ride = S2.ride;
     dressHero();
     populate();
     document.body.classList.remove("title", "cine");
@@ -18567,7 +18794,7 @@ addEventListener('error', e => {
     P2.safe = at3 ? 3 : 1;
     if (ride && !dun && at3 && (ride !== "boat" || S2.boats.includes(S2.boat))) fun.setRide(ride);
     snapCam = true;
-    if (fresh) {
+    if (!at3 && !S2.stage) {
       Object.assign(P2, { x: 0, z: 107, yaw: PI6 });
       P2.y = ground(0, 107);
       view.yaw = 0;
@@ -18584,27 +18811,33 @@ addEventListener('error', e => {
   }
   function titleButtons() {
     $3("start").textContent = hasSave ? "Continue" : "Start adventure";
-    const f2 = $3("fresh");
-    f2.hidden = !hasSave;
-    f2.textContent = "New game";
-    f2.dataset.sure = "";
-    f2.onclick = () => {
-      if (f2.dataset.sure) return begin(true);
-      f2.dataset.sure = 1;
-      f2.textContent = "Erase my save and start over?";
-    };
+    $3("start").onclick = () => hasSave ? begin() : create();
+    $3("titleNow").textContent = hasSave ? `${heroName(S2)}, level ${S2.lv}, in ${S2.world.name}` : "";
+    $3("titleNow").hidden = !hasSave;
+    for (const id2 of ["titleNew", "titleWorlds", "titleCast", "titleDress"]) $3(id2).hidden = !hasSave;
+    if (S2.name) {
+      $3("nick").value = S2.name;
+      keep(NICK, S2.name);
+    }
   }
-  function toTitle() {
-    if (mode !== "pause") return;
-    store();
-    const saved = JSON.parse(JSON.stringify(S2));
-    $3("pause").hidden = true;
-    $3("leaveCrew").click();
-    if (talking()) hush2();
+  function restage() {
+    const saved = copy(S2);
     populate();
     S2 = saved;
     hero.visible = false;
+  }
+  function toTitle() {
+    if (!["pause", "play", "end"].includes(mode)) return;
+    store();
+    keepCast();
+    for (const id2 of ["pause", "ending"]) $3(id2).hidden = true;
+    $3("leaveCrew").click();
+    if (talking()) hush2();
+    unlock();
+    restage();
     snapCam = true;
+    S2.seen = 0;
+    save();
     mode = "title";
     document.body.classList.remove("cine");
     document.body.classList.add("title");
@@ -18615,6 +18848,241 @@ addEventListener('error', e => {
     }
     $3("start").focus();
   }
+  var MOST = 8;
+  var MOST_WORLDS = 12;
+  var toWorlds = false;
+  function become(c2, w2) {
+    keepCast();
+    S2 = joined(c2 || charOf(S2), w2 || worldOf(S2));
+    hasSave = true;
+    save();
+    keepCast();
+    dressHero();
+    restage();
+    titleButtons();
+  }
+  function create(back) {
+    const world2 = hasSave ? null : worlds[0] || newWorld();
+    toWorlds = !!back;
+    become(charOf(blank()), world2);
+    castMenu(false);
+    worldMenu(false);
+    dressing(true);
+  }
+  function forget(id2) {
+    const rest = roster().filter((c2) => c2.id !== id2), all = atlas();
+    for (const w2 of all) delete w2.spots[id2];
+    cast = rest;
+    worlds = all;
+    if (id2 === S2.id) {
+      const w2 = all.find((o2) => o2.id === S2.world.id);
+      hasSave = false;
+      if (rest[0]) become(rest[0], w2);
+      else {
+        S2 = blank();
+        try {
+          localStorage.removeItem(SAVE);
+        } catch {
+        }
+        dressHero();
+        restage();
+      }
+    } else delete S2.world.spots[id2];
+    keepCast();
+    titleButtons();
+    if (hasSave) castMenu(true);
+    else {
+      castMenu(false);
+      $3("start").focus();
+    }
+  }
+  function forgetWorld(id2) {
+    const me3 = charOf(S2), rest = atlas().filter((w2) => w2.id !== id2);
+    worlds = rest;
+    if (id2 === S2.world.id) {
+      hasSave = false;
+      become(me3, rest[0] || newWorld());
+    }
+    keepCast();
+    titleButtons();
+    worldMenu(true);
+  }
+  function portrait(c2) {
+    const w2 = 126, h2 = 150, m2 = person3D(c2.look), room = new Er(), eye22 = new iu(30, w2 / h2, 0.1, 30), rt2 = new Ys(w2, h2, { colorSpace: ei }), px = new Uint8Array(w2 * h2 * 4), can = document.createElement("canvas");
+    room.add(new qc("#ffffff", "#a08a7a", 2.4));
+    const sun = new lu("#fff0d8", 2.4);
+    sun.position.set(2, 3, 4);
+    room.add(sun, m2);
+    m2.rotation.y = 0.3;
+    eye22.position.set(0, 1.25, 5);
+    eye22.lookAt(0, 1.02, 0);
+    m2.userData.glider.visible = m2.userData.shield.visible = false;
+    const clear = renderer.getClearAlpha();
+    renderer.setClearAlpha(0);
+    renderer.setRenderTarget(rt2);
+    renderer.clear();
+    renderer.render(room, eye22);
+    renderer.readRenderTargetPixels(rt2, 0, 0, w2, h2, px);
+    renderer.setRenderTarget(null);
+    renderer.setClearAlpha(clear);
+    can.width = w2;
+    can.height = h2;
+    const g2 = can.getContext("2d"), out2 = g2.createImageData(w2, h2), light = (v2) => 255 * (v2 <= 31308e-7 ? v2 * 12.92 : 1.055 * v2 ** (1 / 2.4) - 0.055);
+    for (let y2 = 0; y2 < h2; y2++) for (let x2 = 0; x2 < w2; x2++) {
+      const a2 = ((h2 - 1 - y2) * w2 + x2) * 4, b2 = (y2 * w2 + x2) * 4;
+      for (let k2 = 0; k2 < 3; k2++) out2.data[b2 + k2] = light(px[a2 + k2] / 255);
+      out2.data[b2 + 3] = px[a2 + 3];
+    }
+    g2.putImageData(out2, 0, 0);
+    rt2.dispose();
+    m2.traverse((o2) => o2.geometry?.dispose());
+    return can;
+  }
+  function card(title, note, on3, buttons2, picture) {
+    const box = document.createElement("article"), text = document.createElement("div"), name = document.createElement("b"), small = document.createElement("small"), row = document.createElement("div");
+    name.textContent = title;
+    small.textContent = note;
+    text.append(name, small);
+    row.className = "row";
+    box.classList.toggle("on", on3);
+    for (const [label, act] of buttons2) {
+      const b2 = document.createElement("button");
+      b2.textContent = label;
+      b2.onclick = () => act(b2);
+      row.append(b2);
+    }
+    box.append(...picture ? [picture] : [], text, row);
+    return box;
+  }
+  var sure = (what, act) => (b2) => {
+    if (b2.dataset.sure) return act();
+    b2.dataset.sure = 1;
+    b2.textContent = `Really delete ${what}?`;
+  };
+  function castMenu(on3) {
+    $3("cast").hidden = !on3;
+    if (!on3) return;
+    const all = roster(), full = all.length >= MOST;
+    $3("castNew").hidden = full;
+    $3("castNote").textContent = full ? `You have ${MOST} characters, and that is the most. Delete one to make another.` : "Your characters keep their level, outfits, creatures and boats in every world.";
+    $3("castList").replaceChildren(...all.map((c2) => {
+      const me3 = c2.id === S2.id, use = () => {
+        if (!me3) become(c2);
+        castMenu(false);
+      };
+      return card(heroName(c2), `Level ${c2.lv}, ${c2.won.length} dungeon boss${c2.won.length === 1 ? "" : "es"} beaten`, me3, [["Pick a world", () => {
+        use();
+        worldMenu(true);
+      }], ["Customize", () => {
+        use();
+        dressing(true);
+      }], ["Delete", sure(heroName(c2), () => forget(c2.id))]], portrait(c2));
+    }));
+    $3("castBack").focus();
+  }
+  var STORY = ["A new adventure", "Finding the light shards", "Facing ???", "Lighting the great lamp", "Morning is back"];
+  function worldMenu(on3, making) {
+    $3("worlds").hidden = !on3;
+    if (!on3) return;
+    const all = atlas(), full = all.length >= MOST_WORLDS;
+    if (full) making = false;
+    $3("worldsTitle").textContent = making ? "New world" : "Your worlds";
+    $3("worldList").hidden = !!making;
+    $3("worldForm").hidden = !making;
+    $3("worldNew").hidden = !!making || full;
+    $3("worldGo").hidden = !making;
+    $3("worldPick").replaceChildren(...roster().map((c2) => {
+      const b2 = document.createElement("button"), name = document.createElement("span");
+      name.textContent = `${heroName(c2)}, level ${c2.lv}`;
+      b2.append(portrait(c2), name);
+      b2.setAttribute("aria-pressed", c2.id === S2.id);
+      b2.onclick = () => {
+        if (c2.id !== S2.id) become(c2);
+        const typed = $3("worldName").value;
+        worldMenu(true, making);
+        if (making) $3("worldName").value = typed;
+      };
+      return b2;
+    }));
+    if (roster().length < MOST) {
+      const b2 = document.createElement("button");
+      b2.textContent = "New character";
+      b2.onclick = () => create(true);
+      $3("worldPick").append(b2);
+    }
+    if (making) {
+      $3("worldName").value = freeName();
+      $3("worldName").select();
+      return;
+    }
+    $3("worldList").replaceChildren(...all.map((w2) => {
+      const min = Math.round(w2.time / 60), me3 = w2.id === S2.world.id;
+      const box = card(w2.name, `${STORY[w2.stage]}, ${w2.beat.length} of ${DUNGEONS.length} dungeons, ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`} played`, me3, [
+        ["Play", () => {
+          if (!me3) become(null, w2);
+          worldMenu(false);
+          begin();
+        }],
+        ["Rename", () => {
+          const i2 = document.createElement("input"), b2 = box.querySelector("b");
+          i2.maxLength = 24;
+          i2.value = w2.name;
+          i2.setAttribute("aria-label", "World name");
+          b2.replaceWith(i2);
+          i2.select();
+          let done = false;
+          const end = (keepIt) => {
+            if (done) return;
+            done = true;
+            const name = i2.value.trim();
+            if (keepIt && name) {
+              w2.name = b2.textContent = name;
+              if (me3) S2.world.name = name;
+              worlds = worlds.map((o2) => o2.id === w2.id ? { ...o2, name } : o2);
+              save();
+              keepCast();
+              titleButtons();
+            }
+            i2.replaceWith(b2);
+          };
+          i2.onkeydown = (e2) => {
+            e2.stopPropagation();
+            if (e2.key === "Enter") end(true);
+            if (e2.key === "Escape") end(false);
+          };
+          i2.onblur = () => end(true);
+        }],
+        ["Delete", sure(w2.name, () => forgetWorld(w2.id))]
+      ]);
+      return box;
+    }));
+    $3("worldBack").focus();
+  }
+  $3("titleCast").onclick = () => castMenu(true);
+  $3("castNew").onclick = () => create();
+  $3("castBack").onclick = () => {
+    castMenu(false);
+    $3("start").focus();
+  };
+  $3("titleWorlds").onclick = () => worldMenu(true);
+  $3("titleNew").onclick = () => worldMenu(true, true);
+  $3("worldNew").onclick = () => worldMenu(true, true);
+  $3("worldBack").onclick = () => {
+    if ($3("worldList").hidden) worldMenu(true);
+    else {
+      worldMenu(false);
+      $3("start").focus();
+    }
+  };
+  $3("worldGo").onclick = () => {
+    become(null, newWorld($3("worldName").value.trim()));
+    worldMenu(false);
+    begin();
+  };
+  $3("worldName").onkeydown = (e2) => {
+    e2.stopPropagation();
+    if (e2.key === "Enter") $3("worldGo").click();
+  };
   var saveT = 0;
   var AREAS = [["village", 30], ["wood", 40], ["ruins", 34], ["peak", 44], ["light", 34]];
   var tmp = new Ts();
@@ -18641,7 +19109,11 @@ addEventListener('error', e => {
     showStats(S2, S2.lv >= MAXLV ? 1 : S2.xp / need(S2.lv));
     showBag(S2.bag, P2.boost / BOOST, S2.hp <= 2);
     showQuest(...quest());
-    showPowers(P2.ride ? [[fun.hull >= 0 ? "Step ashore" : "Jump off", fun.hull >= 0 ? "B" : "R"], ...fun.hull >= 0 ? [] : [["Up", "Space"], ["Down", "Shift"]], ["Shoot", "Click"], ["Map", "M"]] : [...has("ruins") ? [["Sun bolt", "Q"]] : [], ...has("wood") || P2.angel ? [["Glide", "Hold Space"]] : [], ...has("peak") ? [["Double jump", "Space"]] : [], ["Block", "Right click"], ["Dodge", "Shift"], ...S2.mount ? [["Fly", "R"]] : [], ...S2.boat >= 0 ? [["Boat", "B"]] : [], ["Dungeons", "L"], ["Customize", "C"], ["Map", "M"]]);
+    showPowers(P2.ride ? [[fun.hull >= 0 ? "Step ashore" : "Jump off", fun.hull >= 0 ? "B" : "R"], ...fun.hull >= 0 ? [] : [["Up", "Space"], ["Down", "Shift"]], ["Shoot", "Click"], ["Map", "M"]] : [...has("ruins") ? [["Sun bolt", "Q"]] : [], ...has("wood") || P2.angel ? [["Glide", "Hold Space"]] : [], ...has("peak") ? [["Double jump", "Space"]] : [], ["Block", "Right click"], ["Parry", "C"], ["Dodge", "Shift"], ...S2.mount ? [["Fly", "R"]] : [], ...S2.boat >= 0 ? [["Boat", "B"]] : [], ["Dungeons", "L"], ["Map", "M"]]);
+    $3("swordRest").hidden = P2.rest <= 0;
+    $3("swordRest").firstElementChild.style.width = `${(1 - P2.rest / REST) * 100}%`;
+    $3("tHit").classList.toggle("wait", P2.rest > 0);
+    $3("tParry").classList.toggle("wait", P2.parryCd > 0);
     $3("tBolt").classList.toggle("on", has("ruins"));
     $3("rideBtn").hidden = S2.lv < RIDE_LV || dungeons.on || !!bossFight;
     $3("boatBtn").hidden = S2.boat < 0 && P2.ride !== "crew" || dungeons.on || !!bossFight;
@@ -18816,10 +19288,10 @@ addEventListener('error', e => {
   var last = 0;
   var slow = 0;
   var frames = 0;
-  function loop(now) {
+  function loop(now2) {
     requestAnimationFrame(loop);
-    const real = (now - last) / 1e3;
-    last = now;
+    const real = (now2 - last) / 1e3;
+    last = now2;
     const dt2 = Math.min(0.05, real || 0.016);
     step2(dt2);
     render();
@@ -18841,15 +19313,14 @@ addEventListener('error', e => {
     if (S2.stage === 4) mood.from = mood.to = "dawn";
     const b2 = $3("start");
     b2.disabled = false;
-    b2.onclick = () => begin(!hasSave);
     titleButtons();
-    let playing = !!hot2?.at;
+    let playing = !!hot2?.at && !hot2.resting;
     try {
       playing ||= !!sessionStorage.getItem(ALIVE);
     } catch {
     }
-    if (hasSave && S2.at && (playing || Date.now() - S2.seen < 9e5)) {
-      begin(false);
+    if (hasSave && S2.at && !hot2?.resting && (playing || Date.now() - S2.seen < 9e5)) {
+      begin();
       step2(1e-3);
       pause(true);
       $3("pauseTitle").textContent = "Right where you left off";
@@ -18863,14 +19334,15 @@ addEventListener('error', e => {
     }
     if (window.__manual) window.game = { B: bosses_exports, K: models_exports, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book: book2, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S2, P: P2, view, keys, press, step: step2, render, foes, ledges, goal, solids, get mode() {
       return mode;
-    }, SHARD, begin, near: () => near2, talking, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory };
+    }, SHARD, begin, toTitle, roster, atlas, near: () => near2, talking, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory };
     else requestAnimationFrame(loop);
   }
   var hot = window.claude?.hot;
   hot?.snapshot?.(() => {
     if (!hasSave) return {};
     keepPlace();
-    return mode === "title" ? { ...S2, at: null } : S2;
+    keepCast();
+    return { ...S2, cast, worlds, resting: mode === "title" };
   });
   addEventListener("pagehide", () => {
     if (hasSave && mode !== "title") store();

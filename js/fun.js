@@ -59,7 +59,7 @@ export function makeFun(W) {
   function clothes(who) {
     const list = Object.entries(SHOP_OUTFITS).filter(([id]) => !W.S.outfits.includes(id)).slice(0, 5).map(([id, cost]) => [`${W.outfitName(id)}, ${cost} shells`, () => {
       if (W.S.coins < cost) return UI.say(who, [`That one is ${cost} shells and you have ${W.S.coins}. Dungeon chests are full of them!`]);
-      W.S.coins -= cost; W.S.outfits.push(id); W.S.look.outfit = id; W.dressHero(); W.store(); sfx('chest'); UI.toast(`You are wearing ${W.outfitName(id)}!`); } ]);
+      W.S.coins -= cost; W.S.outfits.push(id); W.store(); sfx('chest'); UI.toast(`${W.outfitName(id)} is yours! Put it on in Customize on the title screen.`, 5000); } ]);
     UI.ask(who, list.length ? `Handmade costumes! You have ${W.S.coins} golden shells. Which one is you?` : 'You bought my whole shop! I have to start sewing again.', [...list, ['Just looking', null]]);
   }
 
@@ -75,7 +75,7 @@ export function makeFun(W) {
   const deep = (x, z, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => ground(x + a, z + b) < -0.7);
   function pickRide(after) {
     const go = ({ id: k }) => () => { W.S.mount = k; W.store(); sfx('shard'); UI.toast(`Your ${rideOf(k).name} is ready! ${UI.touch ? 'Tap the wing button' : 'Press R'} to climb on and fly.`, 6000); after?.(); };
-    UI.ask(W.S.mount ? 'Your rides' : 'You reached level 10!', W.S.mount ? 'Who do you want to fly with?' : 'Two friends heard about you and want to carry you to other islands. Who will you ride?', RIDES.filter(r => r.lv <= Math.max(RIDE_LV, W.S.lv)).map(r => [`${r.name}, ${r.text}`, go(r)]));
+    UI.ask(W.S.mount ? 'Creature to ride' : 'You reached level 10!', W.S.mount ? 'Who do you want to fly with?' : 'Two friends heard about you and want to carry you to other islands. Who will you ride?', RIDES.filter(r => r.lv <= Math.max(RIDE_LV, W.S.lv)).map(r => [`${r.name}, ${r.text}`, go(r)]));
   }
   function fly() { // R: climb on or off
     if (rideOf(P.ride)) return off();

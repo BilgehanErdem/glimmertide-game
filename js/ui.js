@@ -1,6 +1,7 @@
 // Everything drawn over the 3D view: health, quests, map, talking.
 import { PLACE, SIZE, ISLES, drawMap, isleMaps } from './terrain.js';
 import { sfx } from './audio.js';
+import { speak, speaking, quiet } from './voice.js';
 
 export const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -40,13 +41,13 @@ export function bossBar(frac, name, title) { $('boss').classList.toggle('on', fr
 /* ---------- talking ---------- */
 let talk = null;
 export const talking = () => !!talk;
-export function hush() { talk = null; $('talk').classList.remove('on'); } // drop the conversation without finishing it
+export function hush() { quiet(); talk = null; $('talk').classList.remove('on'); } // drop the conversation without finishing it
 export function say(who, lines, then) { talk = { who, lines: [...lines], then, choices: null }; line(); }
 export function ask(who, text, choices) { talk = { who, lines: [text], choices, at: 0 }; line(); }
 function line() {
   talk.text = talk.lines.shift(); talk.n = 0;
   $('who').textContent = talk.who; $('words').textContent = ''; $('choices').replaceChildren();
-  $('more').hidden = true; $('talk').classList.add('on');
+  $('more').hidden = true; $('talk').classList.add('on'); speak(talk.who, talk.text);
 }
 function finishLine() {
   talk.n = talk.text.length; $('words').textContent = talk.text;
@@ -57,12 +58,12 @@ function finishLine() {
 }
 function highlight() { [...$('choices').children].forEach((b, i) => b.classList.toggle('at', i === talk.at)); }
 function pick(i) { const fn = talk.choices[i][1]; close(); fn?.(); }
-function close() { talk = null; $('talk').classList.remove('on'); }
+function close() { quiet(); talk = null; $('talk').classList.remove('on'); }
 export function typeOn(dt) {
   if (!talk || talk.n >= talk.text.length) return;
   const before = Math.floor(talk.n); talk.n += dt * 55;
   if (talk.n >= talk.text.length) return finishLine();
-  if (Math.floor(talk.n / 4) !== Math.floor(before / 4)) sfx('talk');
+  if (Math.floor(talk.n / 4) !== Math.floor(before / 4) && !speaking()) sfx('talk');
   $('words').textContent = talk.text.slice(0, talk.n);
 }
 export function talkKey(code) {

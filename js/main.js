@@ -8,6 +8,7 @@ import { makeFun, busySites, doorOf } from './fun.js';
 import { opens } from './secret.js';
 import * as K from './models.js';
 import { startAudio, setSound, hush, sound, sfx } from './audio.js';
+import { voices, setVoices, quiet } from './voice.js';
 import * as UI from './ui.js';
 import { net, join, leave, restyle, send, newCode, cleanCode, cleanName } from './net.js';
 
@@ -19,21 +20,50 @@ const turn = (a, b, t) => a + (((b - a + PI) % (2 * PI) + 2 * PI) % (2 * PI) - P
 /* ================= save ================= */
 const SAVE = 'tidelight-save-1';
 const blank = () => ({
-  v: 1, stage: 0, shards: { wood: false, ruins: false, peak: false }, hp: 5, maxhp: 5, coins: 0, blade: 1, bought: 0,
+  v: 1, id: `c${Math.random().toString(36).slice(2, 9)}`, name: '', stage: 0, shards: { wood: false, ruins: false, peak: false }, hp: 5, maxhp: 5, coins: 0, blade: 1, bought: 0,
   shells: [], chests: [], gloops: 0, solved: false, order: ['Sun', 'Wave', 'Leaf', 'Star'].sort(() => Math.random() - 0.5), fire: 0, time: 0, falls: 0, beaten: 0,
   bag: { apple: 0, water: 0 }, // food and drink won from enemies
   look: { who: 'girl', skin: 0, hair: 0, style: 'short', scarf: 0, outfit: 'traveller', blade: 'steel', glider: 'leaf' }, outfits: ['traveller'],
   lv: 1, xp: 0, beat: [], dchests: [], dun: null, // level, experience, dungeons beaten, chests opened there, and the dungeon you are in
   mount: null, rides: 0, boats: [], boat: -1, ride: null, mate: '', goals: 0, fish: 0, race: 0,
+  powers: {}, won: [], did: 0, found: { shells: 0, chests: 0, hearts: 0 }, // what this character has done, in any world
+  world: { id: `w${Math.random().toString(36).slice(2, 9)}`, name: '', spots: {} },
 });
 let S = blank(), hasSave = false;
+const NICK = 'glimmertide-name'; // the name friends see
 const ALIVE = 'glimmertide-playing'; // set while a game is running in this window, so a reload can carry straight on
-const store = () => { keepPlace(); hasSave = true; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* private browsing */ } };
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* private browsing */ } };
+const store = () => { keepPlace(); hasSave = true; save(); };
+// Characters and worlds are kept apart, so any character can visit any world and keep their level, gear and creatures.
+// S is the character being played together with the world they are in. SAVE holds it, CAST and WORLDS hold everybody and everywhere.
+const CAST = 'glimmertide-cast-1', WORLDS = 'glimmertide-worlds-1', copy = o => JSON.parse(JSON.stringify(o)); let cast = [], worlds = [];
+const OF_WORLD = ['stage', 'shards', 'shells', 'chests', 'gloops', 'solved', 'order', 'time', 'beat', 'dchests']; // the story of a world
+const OF_SPOT = ['at', 'seen', 'dun', 'ride', 'boss', 'fire']; // where a character was in a world
+const part = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, copy(o[k])]));
+const charOf = s => part(s, Object.keys(s).filter(k => k !== 'world' && !OF_WORLD.includes(k) && !OF_SPOT.includes(k)));
+const worldOf = s => ({ id: s.world.id, name: s.world.name, ...part(s, OF_WORLD), spots: { ...copy(s.world.spots), [s.id]: part(s, OF_SPOT) } });
+const joined = (c, w) => ({ ...blank(), ...copy(c), ...part(w, OF_WORLD), ...copy(w.spots[c.id] || {}), world: { id: w.id, name: w.name, spots: copy(w.spots) } });
+const merged = (list, now) => (!now ? list : list.some(o => o.id === now.id) ? list.map(o => (o.id === now.id ? now : o)) : [...list, now]);
+const roster = () => merged(cast, hasSave && charOf(S)), atlas = () => merged(worlds, hasSave && worldOf(S));
+const keepCast = () => { cast = roster(); worlds = atlas(); try { localStorage.setItem(CAST, JSON.stringify(cast)); localStorage.setItem(WORLDS, JSON.stringify(worlds)); } catch { /* private browsing */ } };
+const heroName = c => c.name || 'Explorer';
+const freeName = () => { let n = 1; while (atlas().some(w => w.name === `World ${n}`)) n++; return `World ${n}`; };
+const newWorld = name => { const w = worldOf(blank()); return { ...w, name: name || freeName(), spots: {} }; };
 function recall(hot) {
-  let d = hot;
-  if (!d) try { d = JSON.parse(localStorage.getItem(SAVE)); } catch { /* none */ }
-  if (d?.v === 1) { S = { ...blank(), ...d }; hasSave = true; if (!d.lv && S.stage > 2) { S.lv = 5; S.maxhp++; } } // ??? was already beaten before levels existed
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }, list = l => (Array.isArray(l) ? l.filter(o => o?.id) : []);
+  cast = list(hot?.cast || read(CAST)); worlds = list(hot?.worlds || read(WORLDS)).filter(w => w.spots);
+  const d = hot || read(SAVE) || (cast[0] && joined(cast[0], worlds[0] || newWorld()));
+  if (d?.v !== 1) return;
+  S = { ...blank(), ...d }; for (const k of ['cast', 'worlds', 'resting']) delete S[k]; hasSave = true;
+  if (!d.lv && S.stage > 2) { S.lv = 5; S.maxhp++; } // ??? was already beaten before levels existed
+  if (!d.id) { try { S.name = localStorage.getItem(NICK) || ''; } catch { /* no name yet */ } }
+  if (!d.world) { // from before there were worlds: this save becomes a character and their first world
+    S.world.name = S.name ? `${S.name}'s world` : freeName(); S.powers = { ...S.shards }; S.won = [...S.beat]; S.did = S.stage;
+    S.found = { shells: S.shells.length, chests: S.chests.length, hearts: S.chests.filter(i => chests[i]?.gift === 'heart').length };
+  }
+  save(); keepCast();
 }
+const reach = n => { S.stage = n; S.did = Math.max(S.did, n); };
 
 /* ================= scene ================= */
 // Ask for the best 3D context first, then plainer ones: some machines refuse the first request.
@@ -241,17 +271,18 @@ function shockwave(x, y, z) {
 }
 
 /* ================= player ================= */
-const P = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: PI, grounded: true, coyote: 0, buffer: 0, jumps: 0, swing: 0, combo: 0, dodge: 0, dodgeCd: 0, aim: 0, again: 0, push: 0, way: 0, struck: new Set(), safe: 0, blink: 0, blockCd: 0, block: false, guard: 9, pressed: -9, perfect: false, boost: 0, bolt: 0, slow: 0, launch: 0, ride: null, glide: false, walk: 0, dead: 0, on: null, squash: 0, swim: false };
+const P = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: PI, grounded: true, coyote: 0, buffer: 0, jumps: 0, swing: 0, combo: 0, dodge: 0, dodgeCd: 0, rest: 0, parry: 0, parryCd: 0, aim: 0, again: 0, swung: -9, push: 0, way: 0, struck: new Set(), safe: 0, blink: 0, blockCd: 0, block: false, guard: 9, pressed: -9, perfect: false, boost: 0, bolt: 0, slow: 0, launch: 0, ride: null, glide: false, walk: 0, dead: 0, on: null, squash: 0, swim: false };
 const LOOK = {
   skin: ['#f2bf94', '#ffdcc2', '#e0a377', '#c98f68', '#9c6644', '#6b4230'],
   hair: ['#5a3022', '#231a1c', '#a8562f', '#e2b45a', '#e9e4dc', '#d8597a', '#3f8fc4', '#6fae45'],
   scarf: ['#ff6f52', '#ffd166', '#4fb06a', '#3f8fc4', '#9a6bd0', '#fff4e2'],
 };
 let hero;
+function person3D(k) { const boy = k.who === 'boy', has = K.closet(boy ? 'boy' : 'girl'); return K.person({ boy, ...has.outfits[k.outfit], skin: LOOK.skin[k.skin], hair: LOOK.hair[k.hair], scarf: LOOK.scarf[k.scarf], style: has.hair[k.style] ? k.style : Object.keys(has.hair)[0], sword: true, blade: k.blade, glider: k.glider }); }
 function dressHero() {
   const k = S.look, old = hero;
   k.who = k.who === 'boy' ? 'boy' : 'girl'; const has = K.closet(k.who); if (!has.hair[k.style]) k.style = Object.keys(has.hair)[0];
-  hero = K.person({ boy: k.who === 'boy', ...has.outfits[k.outfit], skin: LOOK.skin[k.skin], hair: LOOK.hair[k.hair], scarf: LOOK.scarf[k.scarf], style: k.style, sword: true, blade: k.blade, glider: k.glider });
+  hero = person3D(k);
   if (old) { scene.remove(old); old.traverse(o => o.geometry?.dispose()); hero.position.copy(old.position); hero.rotation.copy(old.rotation); }
   P.angel = k.outfit === 'angel'; scene.add(hero); restyle({ ...k });
 }
@@ -259,7 +290,7 @@ dressHero();
 const arc = new THREE.Mesh(new THREE.RingGeometry(1.1, 2.7, 20, 1, 0, 2.3).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#fff6d8', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
 scene.add(arc);
 const pads = { x: 0, z: 0 }, keys = new Set();
-const has = k => S.shards[k];
+const has = k => S.shards[k] || S.powers[k]; // a power stays with the character in every world
 
 function floorAt(x, z, y, pad = 0) {
   let g = ground(x, z), on = null;
@@ -278,15 +309,19 @@ function walkTo(b, dx, dz) { // refuses steep ground, tries each axis so you sli
   if (ok(b.x + dx, b.z + dz)) { b.x += dx; b.z += dz; } else if (ok(b.x + dx, b.z)) b.x += dx; else if (ok(b.x, b.z + dz)) b.z += dz;
 }
 
-const PERFECT = 0.3, DOWN = 5; // seconds: how early a block may start to be perfect, and how long enemies stay down
+const REST = 1, PERFECT = 0.3, DOWN = 5; // seconds: how early a block may start to be perfect, and how long enemies stay down
 function guardPress() { P.perfect = clock - P.pressed > 0.45; P.pressed = clock; P.guard = 0; } // mashing the button does not count
+function parry() { // its own button: a short moment in which any hit from the front is turned back
+  if (mode !== 'play' || UI.talking() || P.parryCd > 0 || P.dead || P.ride || P.swim || P.dodge > 0 || P.swing > 0.12) return;
+  P.swing = P.again = 0; P.parry = 0.35; P.parryCd = 1; sfx('swing');
+}
 function guarded(x, z) { // '', 'block' or 'parry' for a hit coming from x, z
   if (!P.block || P.dead || Math.cos(angTo(P, { x, z }) - P.yaw) < -0.1) return '';
-  return P.perfect && P.guard < PERFECT ? 'parry' : 'block';
+  return P.parry > 0 || (P.perfect && P.guard < PERFECT) ? 'parry' : 'block';
 }
 function guardFx(kind) {
   P.blockCd = 0.4; const x = P.x + Math.sin(P.yaw) * 0.9, z = P.z + Math.cos(P.yaw) * 0.9;
-  if (kind === 'parry') { sfx('parry'); freeze = 0.1; shake = 0.35; P.perfect = false; burst(x, P.y + 1.1, z, 26, '#fff0b0', 9, 6, 1.2); ping.t = 0.3; ping.m.position.set(x, P.y + 1.1, z); }
+  if (kind === 'parry') { sfx('parry'); P.parryCd = 0.2; freeze = 0.1; shake = 0.35; P.perfect = false; burst(x, P.y + 1.1, z, 26, '#fff0b0', 9, 6, 1.2); ping.t = 0.3; ping.m.position.set(x, P.y + 1.1, z); }
   else { sfx('block'); shake = Math.max(shake, 0.15); burst(x, P.y + 1.1, z, 7, '#ffd9a0', 4, 3, 0.8); P.vx -= Math.sin(P.yaw) * 5; P.vz -= Math.cos(P.yaw) * 5; }
 }
 function fell(e) { // knocks an enemy down
@@ -322,7 +357,7 @@ function toFire(i = S.fire) {
 }
 
 function movePlayer(dt) {
-  for (const k of ['coyote', 'buffer', 'dodgeCd', 'blockCd', 'boost', 'safe', 'blink', 'bolt', 'swing', 'squash', 'slow', 'launch']) P[k] = Math.max(0, P[k] - dt);
+  for (const k of ['coyote', 'buffer', 'dodgeCd', 'rest', 'parry', 'parryCd', 'blockCd', 'boost', 'safe', 'blink', 'bolt', 'swing', 'squash', 'slow', 'launch']) P[k] = Math.max(0, P[k] - dt);
   if (P.dead) {
     P.dead -= dt; P.vy -= 28 * dt; P.y = Math.max(floorAt(P.x, P.z, P.y)[0], P.y + P.vy * dt);
     if (P.dead <= 0) { P.dead = 0; S.hp = S.maxhp; if (dungeons.on) { dungeons.respawn(); UI.toast('Up you get! Your hearts are full again.'); } else { if (bossFight) { endBossFight(); S.fire = 4; } toFire(); UI.toast('You wake by the campfire, hearts full.'); } store(); }
@@ -340,7 +375,7 @@ function movePlayer(dt) {
   if (P.again > 0 && (P.again -= dt) > 0 && P.swing <= 0.1 && P.dodge <= 0 && mode === 'play') strike();
   P.swim = P.y < -0.62 && !P.on && !P.angel;
   P.guard += dt;
-  P.block = (keys.has('Mouse2') || keys.has('KeyF')) && mode === 'play' && !UI.talking() && P.swing <= 0 && P.dodge <= 0 && !P.swim;
+  P.block = (keys.has('Mouse2') || keys.has('KeyF') || P.parry > 0) && mode === 'play' && !UI.talking() && P.swing <= 0 && P.dodge <= 0 && !P.swim;
   if (P.dodge > 0) { P.dodge -= dt; P.vx = Math.sin(P.yaw) * 19; P.vz = Math.cos(P.yaw) * 19; }
   else if (P.launch > 0) { /* fired out of a cannon: nothing to do but enjoy it */ }
   else {
@@ -390,8 +425,9 @@ function movePlayer(dt) {
 function strike() {
   if (P.ride) return fun.fire();
   if (P.dead || UI.talking()) return;
+  if (P.rest > 0 || P.parry > 0) return; // catching your breath after three swings
   if (P.swing > 0.1 || P.dodge > 0) { P.again = 0.3; return; } // clicked a little early: swing as soon as this one ends
-  P.swing = 0.34; P.combo = (P.combo + 1) % 3; P.landed = false; P.struck = new Set(); P.again = 0; view.idle = Math.min(view.idle, -1); sfx('swing');
+  P.swing = 0.34; P.combo = clock - P.swung > 1 ? 1 : (P.combo + 1) % 3; P.swung = clock; if (P.combo === 0) P.rest = REST; P.landed = false; P.struck = new Set(); P.again = 0; view.idle = Math.min(view.idle, -1); sfx('swing');
   // Swing where you are running, or where you look when standing still. Only enemies on that side or in view can pull the aim, never one behind you.
   const eye = view.yaw + PI, face = P.push > 0.1 ? P.way : !UI.touch && locked() ? eye : P.yaw; let best = 1e9, aim = null;
   for (const e of foes) { const d = dist(e, P) - e.r; if (d > 4.6 || e.dead || e.hidden || Math.abs(e.y - P.y) > 3.2) continue; const a = angTo(P, e), side = Math.max(Math.cos(a - face), Math.cos(a - eye) - 0.15); if (side < 0.35) continue; const s = d + (1 - side) * 4; if (s < best) { best = s; aim = e; } }
@@ -677,7 +713,7 @@ function runGrabs(dt) {
 }
 function dropGrabs() { for (const q of grabs) if (q.m) bin(q.m); grabs.length = 0; }
 function bossDown(e) {
-  S.stage = 3; S.fire = 4; S.boss = null; bossFight = null; UI.bossBar(null); sound.mood = 'calm'; sfx('roar'); shake = 1; e.dead = 1.3; dropGrabs(); e.m.userData.beam.visible = false;
+  reach(3); S.fire = 4; S.boss = null; bossFight = null; UI.bossBar(null); sound.mood = 'calm'; sfx('roar'); shake = 1; e.dead = 1.3; dropGrabs(); e.m.userData.beam.visible = false;
   for (const f of foes) if (f.minion) f.dead = 0.25; for (const q of shots) q.t = 99;
   for (let i = 0; i < 6; i++) setTimeout(() => burst(e.x + (Math.random() - 0.5) * 4, e.y + Math.random() * 4, e.z + (Math.random() - 0.5) * 4, 24, i % 2 ? '#7dffd6' : '#ffe28a', 10, 9, 1.6), i * 130);
   award(5, 200); setMood('dusk', 3); store(); UI.toast('??? is beaten! Light the lamp at the lighthouse door.', 6000);
@@ -716,7 +752,7 @@ function runBits(dt) {
   bitMesh.instanceMatrix.needsUpdate = true;
   shellAt.forEach((q, i) => {
     const got = S.shells.includes(i); O.position.set(q.x, q.y + Math.sin(clock * 2 + i) * 0.12, q.z); O.rotation.set(0, clock * 2 + i, 0); O.scale.setScalar(got ? 0 : 1.25); O.updateMatrix(); shellMesh.setMatrixAt(i, O.matrix);
-    if (!got && mode === 'play' && Math.hypot(P.x - q.x, P.z - q.z) < 1.3 && Math.abs(P.y + 0.9 - q.y) < 1.5) { S.shells.push(i); S.coins++; sfx('shell'); burst(q.x, q.y, q.z, 8, '#ffd166', 3, 3, 0.8); if (S.shells.length === 1) UI.toast('A golden shell! Pell on the dock trades for these.'); if (S.shells.length === shellAt.length) UI.toast('Every golden shell on the island is yours!', 5000); }
+    if (!got && mode === 'play' && Math.hypot(P.x - q.x, P.z - q.z) < 1.3 && Math.abs(P.y + 0.9 - q.y) < 1.5) { S.shells.push(i); S.found.shells++; S.coins++; sfx('shell'); burst(q.x, q.y, q.z, 8, '#ffd166', 3, 3, 0.8); if (S.shells.length === 1) UI.toast('A golden shell! Pell on the dock trades for these.'); if (S.shells.length === shellAt.length) UI.toast('Every golden shell on the island is yours!', 5000); }
   });
   shellMesh.instanceMatrix.needsUpdate = true;
 }
@@ -733,10 +769,10 @@ person('maren', 'Keeper Maren', { coat: '#c4523a', trim: '#fff4e2', hair: '#dfe3
   if (S.stage === 0) return UI.say(who, [
     'You came! Thank the tides. The great lamp went out three nights ago, and the sun has hung on the horizon ever since.',
     'It was a monster from the deep who wears a drowned lighthouse as his shell. Nobody knows his name. He broke the lamp into three light shards and scattered them across the island.',
-    'The red house beside me is open if you want to change your clothes or hair. Earn new outfits on your journey and they will be waiting there.',
+    'You will earn new outfits on your journey. Go to the title screen and pick Customize to put them on.',
     'One shard lies in Whispering Wood to the west, one in the Sun Ruins to the east, and one on top of Frostpeak in the north.',
     'Each shard will lend you a little of its power. Start with the Wood. Bring all three to the altar by the lighthouse, and please be careful.',
-  ], () => { S.stage = 1; sfx('chest'); UI.toast('New quest: find the three light shards'); store(); });
+  ], () => { reach(1); sfx('chest'); UI.toast('New quest: find the three light shards'); store(); });
   const n = left().length;
   if (S.stage === 1 && n) return UI.say(who, [n === 3 ? 'The Wood is the best place to begin. Follow the road up to the lighthouse, then turn west.' : `${n === 2 ? 'One shard found! Two to go.' : 'Only one shard left!'} The coloured beams in the sky show where they are.`, 'Rest at any campfire to heal. If you fall, you will wake at the last one you visited.']);
   if (S.stage < 3) return UI.say(who, ['All three shards! Take them to the altar in front of the lighthouse. Something is waiting there, so rest first.']);
@@ -778,8 +814,8 @@ braziers.forEach(b => spots.push({ ...b, r: 2.7, on: () => !S.solved && !lit.inc
   }
 } }));
 chests.forEach(c => spots.push({ ...c, r: 2.4, on: () => !S.chests.includes(c.i), label: () => 'Open the chest', act: () => {
-  S.chests.push(c.i); sfx('chest'); burst(c.x, ground(c.x, c.z) + 1, c.z, 20, '#ffd166', 4, 7);
-  if (c.gift === 'heart') { S.maxhp++; S.hp = S.maxhp; UI.toast('A heart of coral! You have one more heart.'); } else { S.coins += 8; UI.toast('Eight golden shells!'); }
+  S.chests.push(c.i); S.found.chests++; sfx('chest'); burst(c.x, ground(c.x, c.z) + 1, c.z, 20, '#ffd166', 4, 7);
+  if (c.gift === 'heart' && S.found.hearts < 2) { S.found.hearts++; S.maxhp++; S.hp = S.maxhp; UI.toast('A heart of coral! You have one more heart.'); } else { S.coins += 8; UI.toast('Eight golden shells!'); }
   store();
 } }));
 fires.forEach(f => spots.push({ ...f, r: 2.6, label: () => 'Rest at the campfire', act: () => { S.hp = S.maxhp; S.fire = f.i; sfx('heal'); UI.toast('Hearts restored. Your journey is saved here.'); burst(f.x, ground(f.x, f.z) + 1, f.z, 16, '#ffb13d', 2, 6); store(); } }));
@@ -792,7 +828,7 @@ const GIFT = {
   peak: ['You found the Frost Shard!', 'Its power: a second jump. Press jump again in the air.'],
 };
 function takeShard(k) {
-  S.shards[k] = true; S.hp = S.maxhp; store(); sfx('shard'); burst(P.x, P.y + 1.5, P.z, 50, SHARD[k].colour, 8, 9, 1.3);
+  S.shards[k] = S.powers[k] = true; S.hp = S.maxhp; store(); sfx('shard'); burst(P.x, P.y + 1.5, P.z, 50, SHARD[k].colour, 8, 9, 1.3);
   UI.say(SHARD[k].name, [...GIFT[k], ...(left().length ? [] : ['That is all three. Carry them to the altar by the lighthouse!'])]);
 }
 function goal() {
@@ -825,7 +861,7 @@ function finale() {
   film(null, null, reduced ? 4 : 11, (t, s) => {
     lampOn = smooth(0.05, 0.3, t); const a = 0.6 + t * 2.4, r = 46 - t * 6; s.from = { x: Math.sin(a) * r, y: 30 + t * 12, z: Math.cos(a) * r }; s.look = { x: 0, y: ground(0, 0) + 13, z: -10 };
   }, () => {
-    S.stage = 4; store(); mode = 'end'; unlock();
+    reach(4); store(); mode = 'end'; unlock();
     const min = Math.max(1, Math.round(S.time / 60)), rows = [['Time', `${min} minute${min > 1 ? 's' : ''}`], ['Golden shells', `${S.shells.length} of ${shellAt.length}`], ['Chests', `${S.chests.length} of ${chests.length}`], ['Level', S.lv], ['Creatures beaten', S.beaten], ['Falls', S.falls]];
     $('score').replaceChildren(...rows.flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; }));
     $('ending').hidden = false; $('onward').focus();
@@ -852,44 +888,42 @@ const HUT = { x: -15, z: 96, a: 1.2 }, ROOM = { x: 0, y: 300, z: 0 };
 {
   const s = K.signBoard('Customize'); put(s, HUT.x + Math.sin(HUT.a) * 2.85, HUT.z + Math.cos(HUT.a) * 2.85, HUT.a, ground(HUT.x, HUT.z) + 3.05);
   const room = K.dressingRoom(); put(room, ROOM.x, ROOM.z, 0, ROOM.y); ROOM.m = room;
-  spots.push({ x: HUT.x + Math.sin(HUT.a) * 4.6, z: HUT.z + Math.cos(HUT.a) * 4.6, r: 2.2, label: () => 'Go inside and customize', act: () => dressing(true, true) });
+  spots.push({ x: HUT.x + Math.sin(HUT.a) * 4.6, z: HUT.z + Math.cos(HUT.a) * 4.6, r: 2.2, label: () => 'Go to the title screen to customize', act: () => { toTitle(); dressing(true); } });
 }
 const OUTFITS = [ // [id, name, how it is earned, test]
   ['traveller', 'Traveller', 'Yours from the start', () => true],
-  ['sailor', 'Harbour Sailor', 'Talk to Keeper Maren', () => S.stage >= 1],
-  ['ranger', 'Leaf Ranger', 'Find the Green Shard', () => has('wood')],
-  ['explorer', 'Sun Explorer', 'Find the Amber Shard', () => has('ruins')],
-  ['frost', 'Frost Climber', 'Find the Frost Shard', () => has('peak')],
-  ['royal', 'Shell Royal', 'Collect 30 golden shells', () => S.shells.length >= 30],
-  ['captain', 'Treasure Captain', 'Open all 6 chests', () => S.chests.length >= chests.length],
-  ['murkbane', '??? Slayer', 'Defeat ???', () => S.stage >= 3],
-  ['dawn', 'Dawnkeeper', 'Light the great lamp', () => S.stage >= 4],
+  ['sailor', 'Harbour Sailor', 'Talk to Keeper Maren', () => S.did >= 1],
+  ['ranger', 'Leaf Ranger', 'Find the Green Shard', () => S.powers.wood],
+  ['explorer', 'Sun Explorer', 'Find the Amber Shard', () => S.powers.ruins],
+  ['frost', 'Frost Climber', 'Find the Frost Shard', () => S.powers.peak],
+  ['royal', 'Shell Royal', 'Collect 30 golden shells', () => S.found.shells >= 30],
+  ['captain', 'Treasure Captain', 'Open all 6 chests', () => S.found.chests >= chests.length],
+  ['murkbane', '??? Slayer', 'Defeat ???', () => S.did >= 3],
+  ['dawn', 'Dawnkeeper', 'Light the great lamp', () => S.did >= 4],
   ['angel', 'Flying Angel', 'Password', () => false],
-  ...DUNGEONS.map(d => [d.id, '', `Beat ${d.boss}`, () => S.beat.includes(d.id)]),
+  ...DUNGEONS.map(d => [d.id, '', `Beat ${d.boss}`, () => S.won.includes(d.id)]),
   ...Object.entries(LEVEL_OUTFITS).map(([id, lv]) => [id, '', `Reach level ${lv}`, () => S.lv >= lv]),
   ...Object.entries(SHOP_OUTFITS).map(([id, cost]) => [id, '', `Buy from Penny, ${cost} shells`, () => false]),
 ];
 function checkRides() { // tells you once when a new creature lets you ride it
   const open = RIDES.filter(r => r.lv <= S.lv), fresh = open.slice(Math.max(2, S.rides)); if (open.length <= S.rides || dungeons.on || P.dead) return; S.rides = open.length; if (!fresh.length) return; store(); sfx('shard');
-  UI.toast(`${fresh.length > 1 ? `${fresh.length} new creatures want` : `The ${fresh[0].name} wants`} to carry you! ${UI.touch ? 'Tap the dress button' : 'Press C'} and pick your ride.`, 7000);
+  UI.toast(`${fresh.length > 1 ? `${fresh.length} new creatures want` : `The ${fresh[0].name} wants`} to carry you! Open the pause menu and choose Creature to ride.`, 7000);
 }
 let newT = 0, dressYaw = 0, roomUp = 0, gliderT = 0; // gliderT: the chosen glider is held up for a moment
 function checkOutfits(dt) { // announces new outfits a few seconds after they are earned, so other messages can be read first
   const fresh = OUTFITS.filter(o => !S.outfits.includes(o[0]) && o[3]()); if (!fresh.length) { newT = 0; return; }
   if ((newT += dt) < 5) return; newT = 0; S.outfits.push(...fresh.map(o => o[0])); store(); sfx('chest');
-  UI.toast(fresh.length > 1 ? `${fresh.length} new outfits! ${UI.touch ? 'Tap the dress button' : 'Press C'} to try them on.` : `New outfit: ${outfitName(fresh[0])}! ${UI.touch ? 'Tap the dress button' : 'Press C'} to try it on.`, 6000);
+  UI.toast(fresh.length > 1 ? `${fresh.length} new outfits! Try them on in Customize on the title screen.` : `New outfit: ${outfitName(fresh[0])}! Try it on in Customize on the title screen.`, 6000);
 }
-let atHouse = false;
-function dressing(on, house) {
-  if (on && (mode !== 'play' && mode !== 'pause' || UI.talking() || P.dead)) return;
-  if (on && (bossFight || !P.grounded)) { if (bossFight) UI.toast('Finish the fight first!', 1800); else if (P.ride) UI.toast(fun.hull >= 0 ? 'Step ashore first.' : 'Land first.', 1800); return; }
-  if (on) { atHouse = !!house; $('pause').hidden = true; }
-  mode = on ? 'dress' : 'play'; keys.clear(); pads.x = pads.z = 0; drag = null; P.vx = P.vz = 0; sfx('land');
-  $('dress').hidden = !on; document.body.classList.toggle('cine', on); fade(); $('secret').hidden = true;
-  if (on) { unlock(); dressYaw = 0.35; for (const o of OUTFITS) if (!S.outfits.includes(o[0]) && o[3]()) S.outfits.push(o[0]); wardrobe(); $('dressDone').focus(); }
-  else if (!atHouse) { store(); P.safe = 1.5; snapCam = true; lock(); }
-  else { store(); P.yaw = HUT.a; P.x = HUT.x + Math.sin(HUT.a) * 4.6; P.z = HUT.z + Math.cos(HUT.a) * 4.6; P.y = ground(P.x, P.z); view.yaw = HUT.a + PI; snapCam = true; lock(); }
+function dressing(on) { // only from the title screen
+  if (on ? mode !== 'title' : mode !== 'dress') return;
+  mode = on ? 'dress' : 'title'; keys.clear(); drag = null; sfx('land'); document.body.classList.toggle('title', !on); document.body.classList.toggle('cine', on);
+  $('dress').hidden = !on; fade(); $('secret').hidden = true; $('heroName').value = S.name;
+  if (on) { unlock(); P.ride = null; P.vx = P.vz = 0; P.dead = 0; dressYaw = 0.35; for (const o of OUTFITS) if (!S.outfits.includes(o[0]) && o[3]()) S.outfits.push(o[0]); wardrobe(); $('dress').scrollTop = 0; (S.name ? $('dressDone') : $('heroName')).focus(); }
+  else { S.name = S.name.trim(); store(); keepCast(); hero.visible = false; titleButtons(); if (toWorlds) worldMenu(true); else $('start').focus(); toWorlds = false; }
 }
+$('heroName').addEventListener('input', () => { S.name = $('heroName').value.trim() ? cleanName($('heroName').value) : ''; store(); });
+$('heroName').addEventListener('keydown', e => { if (e.key === 'Enter') $('dressDone').click(); });
 const BOY_NAMES = { traveller: 'Adventurer', sailor: 'Deckhand', ranger: 'Forest Scout', explorer: 'Desert Racer', frost: 'Snowboarder', royal: 'Shell King', captain: 'Pirate Captain', murkbane: '??? Hunter', dawn: 'Sun Knight', angel: 'Flying Angel' };
 const outfitName = ([id, name]) => K.GEAR_NAMES[id]?.[S.look.who === 'boy' ? 1 : 0] ?? (S.look.who === 'boy' ? BOY_NAMES[id] : name);
 const lastHair = {}; // the hair style to go back to after switching
@@ -911,7 +945,7 @@ function trySecret() {
 }
 $('secretGo').onclick = trySecret; $('secretNo').onclick = () => secret(false);
 $('password').addEventListener('keydown', e => { if (e.key === 'Enter') trySecret(); });
-$('dressBtn').onclick = $('pauseDress').onclick = () => dressing(true);
+$('titleDress').onclick = () => dressing(true);
 $('dressDone').onclick = () => dressing(false);
 $('dressMix').onclick = () => {
   const any = a => a[Math.floor(Math.random() * a.length)], i = a => Math.floor(Math.random() * a.length);
@@ -968,7 +1002,7 @@ const world = {
   home(x, z) { const q = isleAt(x, z); return q ? Math.hypot(x - q.x, z - q.z) < q.r + 20 : Math.hypot(x, z) < 165; }, // close enough to land to swim back
   outside(def) { const p = doorOf(def); Object.assign(P, { x: p.front.x, z: p.front.z, vx: 0, vy: 0, vz: 0, yaw: p.a, grounded: true, on: null, safe: 1, dead: 0 }); P.y = ground(P.x, P.z); view.yaw = p.a + PI; view.pitch = 0.32; snapCam = true; fade(); },
   won(def, first) {
-    if (first) { award(def.gives, 80 + def.need * 8); const left = DUNGEONS.length - S.beat.length; setTimeout(() => UI.toast(left ? `${def.boss} is beaten! ${left} dungeon${left > 1 ? 's' : ''} to go. The golden door leads out.` : 'All 40 dungeons beaten! The sea has never had a hero like you.', 6000), 1500); }
+    if (first) { award(def.gives, 80 + def.need * 8); const left = DUNGEONS.length - S.beat.length; setTimeout(() => UI.toast(left ? `${def.boss} is beaten! ${left} dungeon${left > 1 ? 's' : ''} to go. The golden door leads out.` : 'All 40 dungeons of this world beaten! The sea has never had a hero like you.', 6000), 1500); }
     else { gain(60 + def.need * 8); UI.toast(`${def.boss} is beaten again! The golden door leads out.`, 4000); } store();
   },
 };
@@ -1007,6 +1041,7 @@ let near = null;
 function press(code) {
   if (!$('friends').hidden) { if (code === 'Escape') friendsMenu(false); return; }
   if (mode === 'pause') { if (code === 'Escape' || code === 'KeyP') pause(false); return; }
+  if (mode === 'title') { if (code === 'Escape') { if (!$('worlds').hidden) $('worldBack').click(); else if (!$('cast').hidden) $('castBack').click(); } return; }
   if (mode === 'dress') { if (code === 'Escape') { if ($('secret').hidden) dressing(false); else secret(false); } return; }
   if (mode === 'book') { if (['Escape', 'KeyL'].includes(code)) book(false); return; }
   if (mode === 'map') { if (['Escape', 'KeyM'].includes(code)) map(false); return; }
@@ -1017,6 +1052,7 @@ function press(code) {
   if (code === 'KeyJ') strike();
   if (code === 'KeyF' || code === 'Mouse2') guardPress();
   if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'KeyK') dodge();
+  if (code === 'KeyC') parry();
   if (code === 'KeyQ') bolt();
   if (code === 'Digit1') snack('apple');
   if (code === 'Digit2') snack('water');
@@ -1025,7 +1061,6 @@ function press(code) {
   if (code === 'KeyB') fun.sail();
   if (code === 'KeyL') book(true);
   if (code === 'KeyM') map(true);
-  if (code === 'KeyC') dressing(true);
   if (code === 'Tab' && locked()) { unlock(); UI.toast('Mouse is free. Click a button, or click the island to look around again.', 3500); }
   if (code === 'Escape' || code === 'KeyP') pause(true);
 }
@@ -1076,14 +1111,15 @@ $('apple').onclick = () => snack('apple'); $('water').onclick = () => snack('wat
 $('tPause').onclick = () => pause(true);
 $('prompt').onclick = () => { if (mode === 'play' && !UI.talking()) near?.act(); };
 $('mapBtn').onclick = () => map(true); $('mapClose').onclick = () => map(false);
-$('toTitle').onclick = () => toTitle(); $('resume').onclick = () => pause(false); $('stuck').onclick = () => { pause(false); if (dungeons.on) return dungeons.leave(); if (bossFight) endBossFight(); if (P.ride) fun.setRide(null); toFire(); };
+$('toTitle').onclick = () => toTitle(); $('pauseRide').onclick = () => { pause(false); if (S.lv < RIDE_LV) UI.toast(`Creatures will carry you from level ${RIDE_LV}.`, 3000); else if (dungeons.on || bossFight || P.ride) UI.toast(P.ride ? 'Jump off first, then choose.' : 'Not in here! Choose outside.', 3000); else fun.pickRide(); }; $('resume').onclick = () => pause(false); $('stuck').onclick = () => { pause(false); if (dungeons.on) return dungeons.leave(); if (bossFight) endBossFight(); if (P.ride) fun.setRide(null); toFire(); };
 $('bookBtn').onclick = $('pauseBook').onclick = () => book(true); $('bookClose').onclick = () => book(false); $('rideBtn').onclick = () => fun.fly(); $('boatBtn').onclick = () => fun.sail();
-$('mute').onclick = () => { setSound(!sound.on); $('mute').textContent = `Sound: ${sound.on ? 'on' : 'off'}`; };
+$('mute').onclick = () => { setSound(!sound.on); $('mute').textContent = `Sound: ${sound.on ? 'on' : 'off'}`; if (!sound.on) quiet(); };
+const voiceLabel = () => { $('voices').textContent = `Voices: ${voices() ? 'on' : 'off'}`; }; voiceLabel(); $('voices').onclick = () => { setVoices(!voices()); voiceLabel(); };
 $('onward').onclick = () => { $('ending').hidden = true; mode = 'play'; toFire(); lock(); };
-$('again').onclick = () => { $('ending').hidden = true; begin(true); };
+$('again').onclick = () => { toTitle(); worldMenu(true, true); };
 $('controls').innerHTML = (UI.touch
-  ? [['Left circle', 'Move'], ['Drag the screen', 'Look around'], ['Jump', 'Tap to jump, hold to glide once you have the leaf'], ['Block', 'Hold to block. Block just before a hit to knock the enemy down for 5 seconds'], ['Dodge', 'Roll through danger'], ['Apple, water', 'Tap for a heart and 10 seconds of speed'], ['Dress button', 'Customize anywhere'], ['Wing button', 'Ride your owl or dragon, from level 10'], ['Boat button', 'Board your boat, or step ashore'], ['Book button', 'See all 15 dungeons'], ['Round map', 'Open the island map']]
-  : [['W A S D', 'Move (arrow keys work too)'], ['Mouse', 'Look around'], ['Space', 'Jump, hold to glide once you have the leaf'], ['Click or J', 'Swing sword, and knock shots back'], ['Right click or F', 'Hold to block. Block just before a hit to knock the enemy down for 5 seconds'], ['Shift or K', 'Dodge through danger'], ['Q', 'Sun bolt, once you have it'], ['1 and 2', 'Eat an apple, drink water: a heart and 10 seconds of speed'], ['E', 'Talk, open, read, rest'], ['C', 'Customize your character anywhere'], ['R', 'Ride your owl or dragon, from level 10. Space goes up, Shift goes down, click shoots'], ['B', 'Board your boat, or step ashore'], ['L', 'Adventure book with all 15 dungeons'], ['Tab', 'Free the mouse to click buttons on the screen'], ['M', 'Island map'], ['P or Esc', 'Pause']]
+  ? [['Left circle', 'Move'], ['Drag the screen', 'Look around'], ['Jump', 'Tap to jump, hold to glide once you have the leaf'], ['Block', 'Hold to block. Block just before a hit to knock the enemy down for 5 seconds'], ['Parry', 'Tap as a hit comes in to knock the enemy down'], ['Dodge', 'Roll through danger'], ['Apple, water', 'Tap for a heart and 10 seconds of speed'], ['Wing button', 'Ride your creature, from level 10'], ['Boat button', 'Board your boat, or step ashore'], ['Book button', 'See all 40 dungeons'], ['Round map', 'Open the island map']]
+  : [['W A S D', 'Move (arrow keys work too)'], ['Mouse', 'Look around'], ['Space', 'Jump, hold to glide once you have the leaf'], ['Click or J', 'Swing sword, and knock shots back. After three swings your arm rests for a moment'], ['Right click or F', 'Hold to block. Block just before a hit to knock the enemy down for 5 seconds'], ['C', 'Parry: press it as a hit comes in to knock the enemy down'], ['Shift or K', 'Dodge through danger'], ['Q', 'Sun bolt, once you have it'], ['1 and 2', 'Eat an apple, drink water: a heart and 10 seconds of speed'], ['E', 'Talk, open, read, rest'], ['R', 'Ride your creature, from level 10. Space goes up, Shift goes down, click shoots'], ['B', 'Board your boat, or step ashore'], ['L', 'Adventure book with all 40 dungeons'], ['Tab', 'Free the mouse to click buttons on the screen'], ['M', 'Island map'], ['P or Esc', 'Pause']]
 ).map(([k, v]) => `<dt><kbd>${k}</kbd></dt><dd>${v}</dd>`).join('');
 
 /* ================= friends ================= */
@@ -1140,7 +1176,7 @@ function poseFriend(f, [x, y, z, yaw, speed, flags, count], dt) {
   f.m.visible = performance.now() - f.peer.at < 30000 || net.quiet; if (f.ride) f.ride.visible = f.m.visible; // nothing heard for a while: their window is asleep
   const far = clamp(cam.position.distanceTo(f.m.position) / 13, 0.8, 5); f.tag.scale.set(2.3 * far, 0.5 * far, 1); f.tag.position.y = 2.35 + 0.35 * far;
 }
-const GROUP = 'glimmertide-group', NICK = 'glimmertide-name', keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* fine without */ } }, kept = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const GROUP = 'glimmertide-group', keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* fine without */ } }, kept = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 const WHY = { full: 'That group is full. Eight players can play together.', lost: 'The connection was lost. Check the internet and join again.', none: 'This window cannot connect to other players. Ask the owner to share the game with you, or use the Windows game.' };
 function crewNow() { // keeps the panel and the small badge up to date
   const on = net.on, busy = net.state === 'joining'; $('joinForm').hidden = on || busy; $('crewInfo').hidden = !on; $('leaveCrew').hidden = !on && !busy;
@@ -1152,7 +1188,7 @@ function crewNow() { // keeps the panel and the small badge up to date
 net.change = why => { $('crewNote').textContent = net.state === 'joining' ? 'Connecting...' : WHY[why] || ''; if (why && $('friends').hidden) UI.toast(WHY[why] || '', 5000); crewNow(); };
 function friendsMenu(on) {
   if (on) { if (mode === 'play') pause(true); $('friends').hidden = false; crewNow(); (net.on ? $('friendsDone') : $('nick')).focus(); return; }
-  $('friends').hidden = true; if (mode === 'title') begin(!hasSave); else if (mode === 'pause') pause(false);
+  $('friends').hidden = true; if (mode === 'title') { if (!hasSave) become({ ...charOf(blank()), name: cleanName($('nick').value) }, worlds[0] || newWorld()); begin(); } else if (mode === 'pause') pause(false);
 }
 function goOnline(code) {
   const name = cleanName($('nick').value); $('nick').value = name; keep(NICK, name); $('crewNote').textContent = '';
@@ -1170,28 +1206,87 @@ $('copyCode').onclick = async () => { let ok = true; try { await navigator.clipb
 addEventListener('pagehide', () => leave());
 
 /* ================= loop ================= */
-function begin(fresh) {
-  const fight = !fresh && S.at && S.stage === 2 && !S.dun && S.boss;
-  startAudio(); if (fresh) { const { who, skin, hair, style, scarf, blade, glider } = S.look, angel = S.outfits.includes('angel'); S = blank(); Object.assign(S.look, { who, skin, hair, style, scarf, blade, glider }); if (angel) S.outfits.push('angel'); }
-  const at = !fresh && S.at, dun = !fresh && S.dun, ride = !fresh && S.ride;
+function begin() {
+  const fight = S.at && S.stage === 2 && !S.dun && S.boss;
+  startAudio();
+  const at = S.at, dun = S.dun, ride = S.ride;
   dressHero();  populate(); document.body.classList.remove('title', 'cine'); mode = 'play'; shot = null; hero.visible = true;
   if (S.hp < 1) S.hp = S.maxhp;
   toFire(); if (at) clock = at[4] || clock; const won = dun?.won && DUNGEONS.find(d => d.id === dun.id); if (won) { S.dun = null; world.outside(won); } else if (dun) dungeons.enter(dun.id, dun); // back into the same room
   const arena = dungeons.now?.rooms.at(-1), early = arena && !bossFight && at && Math.abs(at[0] - arena.x) < 20 && Math.abs(at[2] - arena.z) < 20;
   if (at && !won && !early && (dun ? at[0] > UNDER && ground(at[0], at[2]) > 19 : at[0] < UNDER)) { [P.x, P.y, P.z, P.yaw] = at; P.y += 0.1; view.yaw = P.yaw + PI; } P.safe = at ? 3 : 1; if (ride && !dun && at && (ride !== 'boat' || S.boats.includes(S.boat))) fun.setRide(ride); snapCam = true;
-  if (fresh) { Object.assign(P, { x: 0, z: 107, yaw: PI }); P.y = ground(0, 107); view.yaw = 0; UI.toast(UI.touch ? 'Use the left circle to walk to Keeper Maren' : 'Walk to Keeper Maren with W A S D, and press E to talk', 6000); }
+  if (!at && !S.stage) { Object.assign(P, { x: 0, z: 107, yaw: PI }); P.y = ground(0, 107); view.yaw = 0; UI.toast(UI.touch ? 'Use the left circle to walk to Keeper Maren' : 'Walk to Keeper Maren with W A S D, and press E to talk', 6000); }
   if (fight) resumeBoss(fight);
   $('start').blur(); lock(); store(); try { sessionStorage.setItem(ALIVE, 1); } catch { /* fine without */ }
 }
 function titleButtons() {
-  $('start').textContent = hasSave ? 'Continue' : 'Start adventure'; const f = $('fresh'); f.hidden = !hasSave; f.textContent = 'New game'; f.dataset.sure = '';
-  f.onclick = () => { if (f.dataset.sure) return begin(true); f.dataset.sure = 1; f.textContent = 'Erase my save and start over?'; }; // one stray click must never wipe a save
+  $('start').textContent = hasSave ? 'Continue' : 'Start adventure'; $('start').onclick = () => (hasSave ? begin() : create());
+  $('titleNow').textContent = hasSave ? `${heroName(S)}, level ${S.lv}, in ${S.world.name}` : ''; $('titleNow').hidden = !hasSave;
+  for (const id of ['titleNew', 'titleWorlds', 'titleCast', 'titleDress']) $(id).hidden = !hasSave;
+  if (S.name) { $('nick').value = S.name; keep(NICK, S.name); }
 }
-function toTitle() { // from the pause menu: save everything, then clear the stage behind the title
-  if (mode !== 'pause') return; store(); const saved = JSON.parse(JSON.stringify(S));
-  $('pause').hidden = true; $('leaveCrew').click(); if (UI.talking()) UI.hush(); populate(); S = saved; hero.visible = false; snapCam = true;
-  mode = 'title'; document.body.classList.remove('cine'); document.body.classList.add('title'); titleButtons(); try { sessionStorage.removeItem(ALIVE); } catch { /* fine without */ } $('start').focus();
+function restage() { const saved = copy(S); populate(); S = saved; hero.visible = false; } // an empty island behind the title, without touching the save
+function toTitle() { // save everything, then clear the stage behind the title
+  if (!['pause', 'play', 'end'].includes(mode)) return; store(); keepCast();
+  for (const id of ['pause', 'ending']) $(id).hidden = true; $('leaveCrew').click(); if (UI.talking()) UI.hush(); unlock(); restage(); snapCam = true;
+  S.seen = 0; save(); mode = 'title'; document.body.classList.remove('cine'); document.body.classList.add('title'); titleButtons(); try { sessionStorage.removeItem(ALIVE); } catch { /* fine without */ } $('start').focus();
 }
+/* Characters and worlds: pick who you are, then where you go. */
+const MOST = 8, MOST_WORLDS = 12; let toWorlds = false; // toWorlds: Customize was opened from the worlds list, so Done goes back there
+function become(c, w) { keepCast(); S = joined(c || charOf(S), w || worldOf(S)); hasSave = true; save(); keepCast(); dressHero(); restage(); titleButtons(); }
+function create(back) { const world = hasSave ? null : worlds[0] || newWorld(); toWorlds = !!back; become(charOf(blank()), world); castMenu(false); worldMenu(false); dressing(true); }
+function forget(id) {
+  const rest = roster().filter(c => c.id !== id), all = atlas(); for (const w of all) delete w.spots[id]; cast = rest; worlds = all;
+  if (id === S.id) { const w = all.find(o => o.id === S.world.id); hasSave = false; if (rest[0]) become(rest[0], w); else { S = blank(); try { localStorage.removeItem(SAVE); } catch { /* fine without */ } dressHero(); restage(); } } else delete S.world.spots[id];
+  keepCast(); titleButtons(); if (hasSave) castMenu(true); else { castMenu(false); $('start').focus(); }
+}
+function forgetWorld(id) {
+  const me = charOf(S), rest = atlas().filter(w => w.id !== id); worlds = rest; if (id === S.world.id) { hasSave = false; become(me, rest[0] || newWorld()); }
+  keepCast(); titleButtons(); worldMenu(true);
+}
+function portrait(c) { // a small picture of a character, drawn by the game itself
+  const w = 126, h = 150, m = person3D(c.look), room = new THREE.Scene(), eye2 = new THREE.PerspectiveCamera(30, w / h, 0.1, 30), rt = new THREE.WebGLRenderTarget(w, h, { colorSpace: THREE.SRGBColorSpace }), px = new Uint8Array(w * h * 4), can = document.createElement('canvas');
+  room.add(new THREE.HemisphereLight('#ffffff', '#a08a7a', 2.4)); const sun = new THREE.DirectionalLight('#fff0d8', 2.4); sun.position.set(2, 3, 4); room.add(sun, m); m.rotation.y = 0.3; eye2.position.set(0, 1.25, 5); eye2.lookAt(0, 1.02, 0); m.userData.glider.visible = m.userData.shield.visible = false;
+  const clear = renderer.getClearAlpha(); renderer.setClearAlpha(0); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(room, eye2); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px); renderer.setRenderTarget(null); renderer.setClearAlpha(clear);
+  can.width = w; can.height = h; const g = can.getContext('2d'), out = g.createImageData(w, h), light = v => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = ((h - 1 - y) * w + x) * 4, b = (y * w + x) * 4; for (let k = 0; k < 3; k++) out.data[b + k] = light(px[a + k] / 255); out.data[b + 3] = px[a + 3]; }
+  g.putImageData(out, 0, 0); rt.dispose(); m.traverse(o => o.geometry?.dispose()); return can;
+}
+function card(title, note, on, buttons, picture) { // one line of the characters or worlds list
+  const box = document.createElement('article'), text = document.createElement('div'), name = document.createElement('b'), small = document.createElement('small'), row = document.createElement('div');
+  name.textContent = title; small.textContent = note; text.append(name, small); row.className = 'row'; box.classList.toggle('on', on);
+  for (const [label, act] of buttons) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => act(b); row.append(b); }
+  box.append(...(picture ? [picture] : []), text, row); return box;
+}
+const sure = (what, act) => b => { if (b.dataset.sure) return act(); b.dataset.sure = 1; b.textContent = `Really delete ${what}?`; }; // one stray click must never wipe anything
+function castMenu(on) {
+  $('cast').hidden = !on; if (!on) return; const all = roster(), full = all.length >= MOST; $('castNew').hidden = full;
+  $('castNote').textContent = full ? `You have ${MOST} characters, and that is the most. Delete one to make another.` : 'Your characters keep their level, outfits, creatures and boats in every world.';
+  $('castList').replaceChildren(...all.map(c => { const me = c.id === S.id, use = () => { if (!me) become(c); castMenu(false); };
+    return card(heroName(c), `Level ${c.lv}, ${c.won.length} dungeon boss${c.won.length === 1 ? '' : 'es'} beaten`, me, [['Pick a world', () => { use(); worldMenu(true); }], ['Customize', () => { use(); dressing(true); }], ['Delete', sure(heroName(c), () => forget(c.id))]], portrait(c));
+  })); $('castBack').focus();
+}
+const STORY = ['A new adventure', 'Finding the light shards', 'Facing ???', 'Lighting the great lamp', 'Morning is back'];
+function worldMenu(on, making) { // making: naming a new world
+  $('worlds').hidden = !on; if (!on) return; const all = atlas(), full = all.length >= MOST_WORLDS; if (full) making = false;
+  $('worldsTitle').textContent = making ? 'New world' : 'Your worlds'; $('worldList').hidden = !!making; $('worldForm').hidden = !making; $('worldNew').hidden = !!making || full; $('worldGo').hidden = !making;
+  $('worldPick').replaceChildren(...roster().map(c => { const b = document.createElement('button'), name = document.createElement('span'); name.textContent = `${heroName(c)}, level ${c.lv}`; b.append(portrait(c), name); b.setAttribute('aria-pressed', c.id === S.id); b.onclick = () => { if (c.id !== S.id) become(c); const typed = $('worldName').value; worldMenu(true, making); if (making) $('worldName').value = typed; }; return b; }));
+  if (roster().length < MOST) { const b = document.createElement('button'); b.textContent = 'New character'; b.onclick = () => create(true); $('worldPick').append(b); }
+  if (making) { $('worldName').value = freeName(); $('worldName').select(); return; }
+  $('worldList').replaceChildren(...all.map(w => { const min = Math.round(w.time / 60), me = w.id === S.world.id;
+    const box = card(w.name, `${STORY[w.stage]}, ${w.beat.length} of ${DUNGEONS.length} dungeons, ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`} played`, me, [
+      ['Play', () => { if (!me) become(null, w); worldMenu(false); begin(); }],
+      ['Rename', () => { const i = document.createElement('input'), b = box.querySelector('b'); i.maxLength = 24; i.value = w.name; i.setAttribute('aria-label', 'World name'); b.replaceWith(i); i.select();
+        let done = false; const end = keepIt => { if (done) return; done = true; const name = i.value.trim(); if (keepIt && name) { w.name = b.textContent = name; if (me) S.world.name = name; worlds = worlds.map(o => (o.id === w.id ? { ...o, name } : o)); save(); keepCast(); titleButtons(); } i.replaceWith(b); };
+        i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); }; i.onblur = () => end(true); }],
+      ['Delete', sure(w.name, () => forgetWorld(w.id))]]); return box; }));
+  $('worldBack').focus();
+}
+$('titleCast').onclick = () => castMenu(true); $('castNew').onclick = () => create(); $('castBack').onclick = () => { castMenu(false); $('start').focus(); };
+$('titleWorlds').onclick = () => worldMenu(true); $('titleNew').onclick = () => worldMenu(true, true); $('worldNew').onclick = () => worldMenu(true, true);
+$('worldBack').onclick = () => { if ($('worldList').hidden) worldMenu(true); else { worldMenu(false); $('start').focus(); } };
+$('worldGo').onclick = () => { become(null, newWorld($('worldName').value.trim())); worldMenu(false); begin(); };
+$('worldName').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('worldGo').click(); };
 let saveT = 0;
 const AREAS = [['village', 30], ['wood', 40], ['ruins', 34], ['peak', 44], ['light', 34]], tmp = new THREE.Vector3();
 let mapT = 0;
@@ -1204,7 +1299,8 @@ function mark(mk, g) { // a floating pointer to where to go
 }
 function hud(dt) {
   UI.showStats(S, S.lv >= MAXLV ? 1 : S.xp / need(S.lv)); UI.showBag(S.bag, P.boost / BOOST, S.hp <= 2); UI.showQuest(...quest());
-  UI.showPowers(P.ride ? [[fun.hull >= 0 ? 'Step ashore' : 'Jump off', fun.hull >= 0 ? 'B' : 'R'], ...(fun.hull >= 0 ? [] : [['Up', 'Space'], ['Down', 'Shift']]), ['Shoot', 'Click'], ['Map', 'M']] : [...(has('ruins') ? [['Sun bolt', 'Q']] : []), ...(has('wood') || P.angel ? [['Glide', 'Hold Space']] : []), ...(has('peak') ? [['Double jump', 'Space']] : []), ['Block', 'Right click'], ['Dodge', 'Shift'], ...(S.mount ? [['Fly', 'R']] : []), ...(S.boat >= 0 ? [['Boat', 'B']] : []), ['Dungeons', 'L'], ['Customize', 'C'], ['Map', 'M']]);
+  UI.showPowers(P.ride ? [[fun.hull >= 0 ? 'Step ashore' : 'Jump off', fun.hull >= 0 ? 'B' : 'R'], ...(fun.hull >= 0 ? [] : [['Up', 'Space'], ['Down', 'Shift']]), ['Shoot', 'Click'], ['Map', 'M']] : [...(has('ruins') ? [['Sun bolt', 'Q']] : []), ...(has('wood') || P.angel ? [['Glide', 'Hold Space']] : []), ...(has('peak') ? [['Double jump', 'Space']] : []), ['Block', 'Right click'], ['Parry', 'C'], ['Dodge', 'Shift'], ...(S.mount ? [['Fly', 'R']] : []), ...(S.boat >= 0 ? [['Boat', 'B']] : []), ['Dungeons', 'L'], ['Map', 'M']]);
+  $('swordRest').hidden = P.rest <= 0; $('swordRest').firstElementChild.style.width = `${(1 - P.rest / REST) * 100}%`; $('tHit').classList.toggle('wait', P.rest > 0); $('tParry').classList.toggle('wait', P.parryCd > 0);
   $('tBolt').classList.toggle('on', has('ruins')); $('rideBtn').hidden = S.lv < RIDE_LV || dungeons.on || !!bossFight; $('boatBtn').hidden = (S.boat < 0 && P.ride !== 'crew') || dungeons.on || !!bossFight; $('rideBtn').classList.toggle('in', !!rideInfo(P.ride)); $('boatBtn').classList.toggle('in', fun.hull >= 0);
   $('flash').style.opacity = Math.max(0, $('flash').style.opacity - dt * 2);
   near = null; let best = 9;
@@ -1261,17 +1357,17 @@ function loop(now) {
 
 function boot(hot) {
   recall(hot?.v ? hot : null); resize(); if (S.stage === 4) lampOn = 1; if (S.stage === 4) mood.from = mood.to = 'dawn';
-  const b = $('start'); b.disabled = false; b.onclick = () => begin(!hasSave); titleButtons();
+  const b = $('start'); b.disabled = false; titleButtons();
   // The window was reloaded in the middle of a game (an update, sleep, or the browser freeing memory): go back in, paused.
-  let playing = !!hot?.at; try { playing ||= !!sessionStorage.getItem(ALIVE); } catch { /* fine without */ }
-  if (hasSave && S.at && (playing || Date.now() - S.seen < 9e5)) {
-    begin(false); step(0.001); pause(true); $('pauseTitle').textContent = 'Right where you left off'; $('resume').textContent = 'Carry on';
+  let playing = !!hot?.at && !hot.resting; try { playing ||= !!sessionStorage.getItem(ALIVE); } catch { /* fine without */ }
+  if (hasSave && S.at && !hot?.resting && (playing || Date.now() - S.seen < 9e5)) {
+    begin(); step(0.001); pause(true); $('pauseTitle').textContent = 'Right where you left off'; $('resume').textContent = 'Carry on';
     let code = ''; try { code = sessionStorage.getItem(GROUP) || ''; } catch { /* fine without */ } if (code) join(code, kept(NICK), { ...S.look }, null); // back to the same friends
   }
-  if (window.__manual) window.game = { B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, near: () => near, talking: UI.talking, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
+  if (window.__manual) window.game = { B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, near: () => near, talking: UI.talking, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
   else requestAnimationFrame(loop);
 }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => { if (!hasSave) return {}; keepPlace(); return mode === 'title' ? { ...S, at: null } : S; });
+hot?.snapshot?.(() => { if (!hasSave) return {}; keepPlace(); keepCast(); return { ...S, cast, worlds, resting: mode === 'title' }; });
 addEventListener('pagehide', () => { if (hasSave && mode !== 'title') store(); });
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
