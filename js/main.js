@@ -83,8 +83,11 @@ function recall(hot) {
 const isStar = c => c.id.startsWith('star-'), starUsed = id => S.id === id || worlds.some(w => w.spots[id]);
 function guests() {
   cast = cast.filter(c => !isStar(c) || starUsed(c.id));
-  for (const h of STARS) for (const c of hasSave ? [...cast, S] : cast) if (h.from && c.id === h.from && !c.titled) { c.name = h.name; c.titled = true; } // a name given to the original later on stays
-  for (const { from, ...c } of copy(STARS)) if (!roster().some(o => o.id === c.id || o.id === from)) cast.push({ ...charOf(blank()), ...c });
+  for (const h of STARS) for (const c of hasSave ? [...cast, S] : cast) { // names given to the original or their world later on stay
+    if (!h.from || c.id !== h.from || c.titled === 2) continue; if (!c.titled) c.name = h.name; c.titled = 2;
+    for (const w of [...worlds, S.world]) if (w.id === h.home) w.name = h.homeName; if (c === S) { $('nick').value = c.name; keep(NICK, c.name); }
+  }
+  for (const { from, home, homeName, ...c } of copy(STARS)) if (!roster().some(o => o.id === c.id || o.id === from)) cast.push({ ...charOf(blank()), ...c });
 }
 const reach = n => { S.stage = n; S.did = Math.max(S.did, n); };
 

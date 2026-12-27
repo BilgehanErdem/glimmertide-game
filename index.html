@@ -369,7 +369,7 @@ if (location.hostname.endsWith('.github.io')) (async () => {
   let touched = false; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = true; }, { once: true, capture: true });
   try {
     const now = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
-    if (!/^[0-9a-f]{12}$/.test(now) || now === '38dca1188e2b' || sessionStorage.getItem('glimmertide-fetched') === now) return;
+    if (!/^[0-9a-f]{12}$/.test(now) || now === '386bbdbb4ea9' || sessionStorage.getItem('glimmertide-fetched') === now) return;
     const page = await fetch(location.pathname + location.search, { cache: 'reload' }); await page.text(); if (!page.ok) return;
     if (!touched) { sessionStorage.setItem('glimmertide-fetched', now); location.reload(); }
   } catch { /* offline: play the copy that is here */ }
@@ -15312,6 +15312,8 @@ addEventListener('error', e => {
     {
       id: "star-main-owner",
       from: "c1lgvi1m",
+      home: "wlvfdf3i",
+      homeName: "Owners world",
       name: "Main owner",
       lv: 43,
       xp: 129,
@@ -16507,11 +16509,17 @@ addEventListener('error', e => {
   var starUsed = (id2) => S2.id === id2 || worlds.some((w2) => w2.spots[id2]);
   function guests() {
     cast = cast.filter((c2) => !isStar(c2) || starUsed(c2.id));
-    for (const h2 of STARS) for (const c2 of hasSave ? [...cast, S2] : cast) if (h2.from && c2.id === h2.from && !c2.titled) {
-      c2.name = h2.name;
-      c2.titled = true;
+    for (const h2 of STARS) for (const c2 of hasSave ? [...cast, S2] : cast) {
+      if (!h2.from || c2.id !== h2.from || c2.titled === 2) continue;
+      if (!c2.titled) c2.name = h2.name;
+      c2.titled = 2;
+      for (const w2 of [...worlds, S2.world]) if (w2.id === h2.home) w2.name = h2.homeName;
+      if (c2 === S2) {
+        $4("nick").value = c2.name;
+        keep(NICK, c2.name);
+      }
     }
-    for (const { from, ...c2 } of copy(STARS)) if (!roster().some((o2) => o2.id === c2.id || o2.id === from)) cast.push({ ...charOf(blank()), ...c2 });
+    for (const { from, home, homeName, ...c2 } of copy(STARS)) if (!roster().some((o2) => o2.id === c2.id || o2.id === from)) cast.push({ ...charOf(blank()), ...c2 });
   }
   var reach = (n2) => {
     S2.stage = n2;
