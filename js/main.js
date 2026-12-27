@@ -8,6 +8,7 @@ import { makeFun, busySites, doorOf } from './fun.js';
 import { opens } from './secret.js';
 import * as K from './models.js';
 import { startAudio, setSound, hush, sound, sfx } from './audio.js';
+import { SITE, onSite, pack, unpack, combine } from './move.js';
 import { makeTutorial } from './tutorial.js';
 import { voices, setVoices, quiet, speaking, loudness, clips } from './voice.js';
 import { chat, setChat, chatNow, myMouth, mouthOf, linked, hush as muteMic } from './chat.js';
@@ -1065,7 +1066,7 @@ let near = null;
 function press(code) {
   if (!$('friends').hidden) { if (code === 'Escape') closeFriends(); return; }
   if (mode === 'pause') { if (code === 'Escape' || code === 'KeyP') pause(false); return; }
-  if (mode === 'title') { if (code === 'Escape') { if (!$('worlds').hidden) $('worldBack').click(); else if (!$('cast').hidden) $('castBack').click(); } return; }
+  if (mode === 'title') { if (code === 'Escape') { if (!$('move').hidden) moveMenu(false); else if (!$('worlds').hidden) $('worldBack').click(); else if (!$('cast').hidden) $('castBack').click(); } return; }
   if (mode === 'dress') { if (code === 'Escape') { if ($('secret').hidden) dressing(false); else secret(false); } return; }
   if (mode === 'book') { if (['Escape', 'KeyL'].includes(code)) book(false); return; }
   if (mode === 'map') { if (['Escape', 'KeyM'].includes(code)) map(false); return; }
@@ -1332,6 +1333,31 @@ function worldMenu(on, making) { // making: naming a new world
       ['Delete', sure(w.name, () => forgetWorld(w.id))]]); return box; }));
   $('worldBack').focus();
 }
+/* ---------- moving to another copy of the game ---------- */
+let coming = null, code = ''; // what somebody is about to bring here, and the code for taking everyone away
+const clearLink = () => { if (location.hash.startsWith('#move=')) history.replaceState(null, '', location.pathname + location.search); };
+function moveMenu(on) {
+  $('move').hidden = !on; $('moveNote').textContent = $('moveCode').value = ''; $('moveAsk').hidden = true; $('moveMain').hidden = false; coming = null; if (!on) { clearLink(); $('titleMove').focus(); return; }
+  $('moveOut').hidden = !hasSave; $('moveSite').hidden = onSite; $('moveClose').focus(); if (!hasSave) return;
+  code = ''; $('moveSite').removeAttribute('href'); $('moveCopy').disabled = true;
+  pack({ me: S.id, in: S.world.id, cast: roster(), worlds: atlas() }).then(c => { code = c; $('moveSite').href = `${SITE}#move=${c}`; $('moveCopy').disabled = false; });
+}
+async function lookInside(text) { // show who is in the code before anything changes
+  const all = await unpack(text), got = combine({ cast: roster(), worlds: atlas() }, all, blank(), OF_SPOT); if (!got) { $('moveNote').textContent = 'That code is not complete. Copy it again in the other game and paste all of it.'; return; }
+  coming = got; $('moveNote').textContent = ''; $('moveMain').hidden = true; $('moveAsk').hidden = false; const n = got.places;
+  $('moveWho').textContent = `Bring ${got.people.map(c => `${heroName(c)}, level ${c.lv}`).join(' and ')} with ${n} ${n === 1 ? 'world' : 'worlds'} to this game?`; $('moveYes').focus();
+}
+$('titleMove').onclick = () => moveMenu(true); $('moveClose').onclick = $('moveNo').onclick = () => moveMenu(false); $('moveLook').onclick = () => lookInside($('moveCode').value);
+$('moveCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(code); } catch { // some windows do not allow it: copy it the old way
+    const box = $('moveCode'), old = box.value; box.value = code; box.select(); const ok = document.execCommand('copy'); if (!ok) { $('moveNote').textContent = 'Your code is in the box below. Press Ctrl and C to copy it.'; return; } box.value = old;
+  }
+  $('moveNote').textContent = 'Copied! Open the other game, choose Move my game and paste it there.';
+};
+$('moveYes').onclick = () => { if (!coming) return; const { me, world } = coming; ({ cast, worlds } = coming); hasSave = false; become(me, world || newWorld()); moveMenu(false); $('start').focus(); };
+function fromLink() { if (!location.hash.startsWith('#move=')) return; if (mode !== 'title') toTitle(); const text = location.hash; moveMenu(true); lookInside(text); }
+addEventListener('hashchange', fromLink);
+
 $('titleCast').onclick = () => castMenu(true); $('castNew').onclick = () => create(); $('castBack').onclick = () => { castMenu(false); $('start').focus(); };
 $('titleWorlds').onclick = () => worldMenu(true); $('titleNew').onclick = () => worldMenu(true, true); $('worldNew').onclick = () => worldMenu(true, true);
 $('worldBack').onclick = () => { if ($('worldList').hidden) worldMenu(true); else { worldMenu(false); $('start').focus(); } };
@@ -1414,6 +1440,7 @@ function boot(hot) {
     begin(); step(0.001); pause(true); $('pauseTitle').textContent = 'Right where you left off'; $('resume').textContent = 'Carry on';
     let code = ''; try { code = sessionStorage.getItem(GROUP) || ''; } catch { /* fine without */ } if (code) join(code, kept(NICK), { ...S.look }, null); // back to the same friends
   }
+  fromLink();
   if (window.__manual) window.game = { B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, speaking, loudness, clips, tutorial, near: () => near, talking: UI.talking, talkText: UI.sentence, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
   else requestAnimationFrame(loop);
 }

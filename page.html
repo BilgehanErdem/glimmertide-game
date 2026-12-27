@@ -60,7 +60,7 @@
   <h1>GlimmerTide</h1>
   <p>The island lamp has gone out, and something in the dark is glad of it. Find the three light shards and bring back the morning.</p>
   <div class="row"><button id="start" class="big" disabled>Building the island</button><b id="titleNow" hidden></b></div>
-  <div class="row"><button id="titleNew" hidden>New game</button><button id="titleWorlds" hidden>Your worlds</button><button id="titleFriends">Play with friends</button><button id="titleCast" hidden>Characters</button><button id="titleDress" hidden>Customize</button></div>
+  <div class="row"><button id="titleNew" hidden>New game</button><button id="titleWorlds" hidden>Your worlds</button><button id="titleFriends">Play with friends</button><button id="titleCast" hidden>Characters</button><button id="titleDress" hidden>Customize</button><button id="titleMove">Move my game</button></div>
   <p id="trouble" role="alert" hidden></p>
   <p class="keys" id="titleKeys"><kbd>W A S D</kbd> move <kbd>Mouse</kbd> look <kbd>Space</kbd> jump <kbd>Click</kbd> sword <kbd>E</kbd> talk</p>
 </section>
@@ -102,6 +102,16 @@
   <div class="row"><button id="friendsDone" class="big">Play</button><button id="leaveCrew" hidden>Leave group</button></div>
 </div></section>
 
+<section id="move" class="sheet" hidden role="dialog" aria-label="Move my game"><div>
+  <button id="moveClose" class="close" aria-label="Close">×</button>
+  <h2>Move my game</h2>
+  <div id="moveAsk" hidden><p id="moveWho"></p><p>Everything that is already saved here stays.</p><div class="row"><button id="moveYes" class="big">Yes, bring them here</button><button id="moveNo">No</button></div></div>
+  <div id="moveMain">
+    <div id="moveOut"><h3>Take everyone with you</h3><p>All your characters and worlds, with their levels, outfits and creatures. They stay here too.</p><div class="row"><a id="moveSite" class="big" target="_blank" rel="noopener">Open them on the website</a><button id="moveCopy">Copy my code</button></div></div>
+    <div id="moveIn"><h3>Bring them here</h3><label>Paste the code from the other game<textarea id="moveCode" rows="3" autocomplete="off" spellcheck="false"></textarea></label><div class="row"><button id="moveLook">Bring them here</button></div></div>
+  </div>
+  <p id="moveNote" role="status"></p>
+</div></section>
 <section id="cast" class="sheet" hidden aria-label="Your characters"><div>
   <h2 id="castTitle">Characters</h2>
   <p id="castNote"></p>

@@ -156,6 +156,10 @@ body.touch #hud #bag button{width:56px;height:56px}
 @media(max-height:520px){#tBlock{right:204px;bottom:26px}}
 #boss b{letter-spacing:.02em}#boss span{margin-left:10px;color:#ffd98a;font-weight:700;text-shadow:0 2px 5px #000}
 
+/* moving to another copy of the game */
+#moveMain,#moveMain>div,#moveAsk{display:grid;gap:14px}#moveMain{gap:26px}#move h2{padding-right:52px}#move h3{font:400 24px/1.2 var(--show);margin:0}#move label{display:grid;gap:7px;font-weight:700}#moveNote:empty{display:none}#moveNote{font-weight:700;color:var(--gold)}
+#moveCode{font:15px/1.4 monospace;width:100%;resize:vertical;color:var(--ink);background:var(--cream);border:0;border-radius:12px;padding:12px 16px;user-select:text;-webkit-user-select:text}
+#moveSite{font-weight:700;line-height:1.2;color:var(--ink);background:var(--coral);border-radius:12px;padding:13px 20px;min-height:46px;text-decoration:none}#moveSite:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 /* playing with friends */
 .sheet>div:has(>.close){position:relative}.close{position:absolute;top:16px;right:16px;width:48px;height:48px;padding:0;border-radius:50%;font-size:30px;line-height:1}#friends h2{padding-right:52px}
 #friends{z-index:5}#friends label{display:grid;gap:7px;font-weight:700}#joinForm,#crewInfo{display:grid;gap:18px}
@@ -269,7 +273,7 @@ body.lesson #toast{top:200px}body.lesson #place{top:36%}
   <h1>GlimmerTide</h1>
   <p>The island lamp has gone out, and something in the dark is glad of it. Find the three light shards and bring back the morning.</p>
   <div class="row"><button id="start" class="big" disabled>Building the island</button><b id="titleNow" hidden></b></div>
-  <div class="row"><button id="titleNew" hidden>New game</button><button id="titleWorlds" hidden>Your worlds</button><button id="titleFriends">Play with friends</button><button id="titleCast" hidden>Characters</button><button id="titleDress" hidden>Customize</button></div>
+  <div class="row"><button id="titleNew" hidden>New game</button><button id="titleWorlds" hidden>Your worlds</button><button id="titleFriends">Play with friends</button><button id="titleCast" hidden>Characters</button><button id="titleDress" hidden>Customize</button><button id="titleMove">Move my game</button></div>
   <p id="trouble" role="alert" hidden></p>
   <p class="keys" id="titleKeys"><kbd>W A S D</kbd> move <kbd>Mouse</kbd> look <kbd>Space</kbd> jump <kbd>Click</kbd> sword <kbd>E</kbd> talk</p>
 </section>
@@ -311,6 +315,16 @@ body.lesson #toast{top:200px}body.lesson #place{top:36%}
   <div class="row"><button id="friendsDone" class="big">Play</button><button id="leaveCrew" hidden>Leave group</button></div>
 </div></section>
 
+<section id="move" class="sheet" hidden role="dialog" aria-label="Move my game"><div>
+  <button id="moveClose" class="close" aria-label="Close">×</button>
+  <h2>Move my game</h2>
+  <div id="moveAsk" hidden><p id="moveWho"></p><p>Everything that is already saved here stays.</p><div class="row"><button id="moveYes" class="big">Yes, bring them here</button><button id="moveNo">No</button></div></div>
+  <div id="moveMain">
+    <div id="moveOut"><h3>Take everyone with you</h3><p>All your characters and worlds, with their levels, outfits and creatures. They stay here too.</p><div class="row"><a id="moveSite" class="big" target="_blank" rel="noopener">Open them on the website</a><button id="moveCopy">Copy my code</button></div></div>
+    <div id="moveIn"><h3>Bring them here</h3><label>Paste the code from the other game<textarea id="moveCode" rows="3" autocomplete="off" spellcheck="false"></textarea></label><div class="row"><button id="moveLook">Bring them here</button></div></div>
+  </div>
+  <p id="moveNote" role="status"></p>
+</div></section>
 <section id="cast" class="sheet" hidden aria-label="Your characters"><div>
   <h2 id="castTitle">Characters</h2>
   <p id="castNote"></p>
@@ -355,7 +369,7 @@ if (location.hostname.endsWith('.github.io')) (async () => {
   let touched = false; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = true; }, { once: true, capture: true });
   try {
     const now = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
-    if (!/^[0-9a-f]{12}$/.test(now) || now === '0aa7e6785f02' || sessionStorage.getItem('glimmertide-fetched') === now) return;
+    if (!/^[0-9a-f]{12}$/.test(now) || now === '996ce8b788d1' || sessionStorage.getItem('glimmertide-fetched') === now) return;
     const page = await fetch(location.pathname + location.search, { cache: 'reload' }); await page.text(); if (!page.ok) return;
     if (!touched) { sessionStorage.setItem('glimmertide-fetched', now); location.reload(); }
   } catch { /* offline: play the copy that is here */ }
@@ -11548,7 +11562,7 @@ addEventListener('error', e => {
   var fire1 = new Ma({ color: "#ff8a3c" });
   var fire2 = new Ma({ color: "#ffe28a" });
   var flame = () => group2(new Ra(G2.cone(0.42, 1.2, 6).translate(0, 0.6, 0), fire1), new Ra(G2.cone(0.22, 0.75, 5).translate(0, 0.4, 0.12), fire2));
-  function glyph(kind, colour) {
+  function glyph(kind2, colour) {
     const cv = document.createElement("canvas");
     cv.width = cv.height = 128;
     const g2 = cv.getContext("2d");
@@ -11561,7 +11575,7 @@ addEventListener('error', e => {
     g2.lineWidth = 9;
     g2.lineCap = g2.lineJoin = "round";
     g2.beginPath();
-    if (kind === "Sun") {
+    if (kind2 === "Sun") {
       g2.arc(0, 0, 17, 0, 7);
       g2.fill();
       for (let i2 = 0; i2 < 8; i2++) {
@@ -11571,7 +11585,7 @@ addEventListener('error', e => {
       }
       g2.stroke();
     }
-    if (kind === "Wave") {
+    if (kind2 === "Wave") {
       for (const y2 of [-20, 2, 24]) {
         g2.moveTo(-40, y2);
         g2.bezierCurveTo(-20, y2 - 26, -14, y2 + 22, 2, y2);
@@ -11579,7 +11593,7 @@ addEventListener('error', e => {
       }
       g2.stroke();
     }
-    if (kind === "Leaf") {
+    if (kind2 === "Leaf") {
       g2.moveTo(-30, 34);
       g2.bezierCurveTo(-44, -22, 4, -46, 36, -36);
       g2.bezierCurveTo(44, 4, 18, 40, -30, 34);
@@ -11591,7 +11605,7 @@ addEventListener('error', e => {
       g2.lineTo(20, -20);
       g2.stroke();
     }
-    if (kind === "Star") {
+    if (kind2 === "Star") {
       for (let i2 = 0; i2 < 10; i2++) {
         const a2 = i2 * PI2 / 5 - PI2 / 2, r2 = i2 % 2 ? 19 : 44;
         g2.lineTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
@@ -11603,13 +11617,13 @@ addEventListener('error', e => {
     t2.colorSpace = ei;
     return t2;
   }
-  function brazier(kind, colour) {
+  function brazier(kind2, colour) {
     const base = mesh([[G2.cyl(0.5, 0.8, 1.5, 8), "#a57a55", [0, 0.75, 0]], [G2.cyl(1, 0.55, 0.6, 8), "#5a4a58", [0, 1.75, 0]], [G2.cyl(1.1, 1.2, 0.25, 8), "#cf9f63", [0, 0.12, 0]]]);
     const fl2 = flame();
     fl2.position.y = 1.9;
     fl2.scale.setScalar(1.5);
     fl2.visible = false;
-    const sign = new la(new Gn({ map: glyph(kind, colour) }));
+    const sign = new la(new Gn({ map: glyph(kind2, colour) }));
     sign.position.y = 4.4;
     sign.scale.setScalar(1.3);
     const g2 = group2(base, fl2, sign);
@@ -11659,7 +11673,7 @@ addEventListener('error', e => {
     water: () => kit([[G2.cyl(0.2, 0.2, 0.46, 14), "#4fc3f0", [0, -0.05, 0]], [G2.cyl(0.205, 0.205, 0.16, 14), "#ffffff", [0, -0.05, 0]], [G2.cyl(0.09, 0.2, 0.14, 14), "#8fdcf7", [0, 0.25, 0]], [G2.cyl(0.095, 0.095, 0.12, 10), "#2b6cb0", [0, 0.37, 0]]])
   };
   var foodGeo = {};
-  var food = (kind) => new Ra(foodGeo[kind] ||= FOOD[kind](), soft);
+  var food = (kind2) => new Ra(foodGeo[kind2] ||= FOOD[kind2](), soft);
   var HAIR = {
     short: (c2, top) => top ? [[G2.ball(0.13, 8, 6), c2, [0, 0.68, 0.12], [0.5, 0, 0], [0.7, 1.4, 0.9]]] : [],
     bun: (c2, top) => [[G2.ball(0.21, 10, 8), c2, top ? [0, 0.74, -0.16] : [0, 0.3, -0.5]]],
@@ -12026,10 +12040,10 @@ addEventListener('error', e => {
     return g2;
   }
   var eye = (x2, y2, z2, s2 = 1) => [[G2.ball(0.16 * s2, 10, 8), "#ffffff", [x2, y2, z2]], [G2.ball(0.085 * s2, 8, 6), "#1d1826", [x2 * 1.02, y2, z2 + 0.11 * s2]]];
-  function creature(kind) {
+  function creature(kind2) {
     const mat = new sc({ vertexColors: true });
     let g2;
-    if (kind === "gloop") g2 = group2(mesh([
+    if (kind2 === "gloop") g2 = group2(mesh([
       [G2.ball(0.8, 16, 12), "#a04fb0", [0, 0.55, 0], [0, 0, 0], [1, 0.8, 1]],
       [G2.ball(0.3, 8, 6), "#c77bd0", [-0.3, 0.95, 0.15], [0, 0, 0], [1, 0.5, 1]],
       ...eye(-0.25, 0.68, 0.62),
@@ -12037,7 +12051,7 @@ addEventListener('error', e => {
       [G2.cone(0.12, 0.45, 5), "#ff9fc4", [0, 1.3, 0]],
       [G2.box(0.24, 0.05, 0.05), "#3a1d42", [0, 0.42, 0.78]]
     ], mat));
-    if (kind === "crab") g2 = group2(mesh([
+    if (kind2 === "crab") g2 = group2(mesh([
       [G2.ball(0.75, 14, 10), "#e85d3f", [0, 0.55, 0], [0, 0, 0], [1.25, 0.6, 0.9]],
       [G2.ball(0.5, 10, 8), "#ff8a66", [0, 0.75, 0], [0, 0, 0], [1.2, 0.6, 0.9]],
       ...[-1, 1].flatMap((s2) => [
@@ -12048,7 +12062,7 @@ addEventListener('error', e => {
         ...eye(s2 * 0.25, 1.28, 0.45)
       ])
     ], mat));
-    if (kind === "wisp") {
+    if (kind2 === "wisp") {
       g2 = group2(mesh([
         [G2.rock(0.6, 1), "#5fc6ea", [0, 0, 0]],
         [G2.cone(0.42, 1.3, 7), "#9be3f7", [0, -0.75, -0.15], [PI2 + 0.2, 0, 0]],
@@ -12058,7 +12072,7 @@ addEventListener('error', e => {
         [G2.cone(0.15, 0.6, 4), "#e4fbff", [0.4, 0.5, 0], [0, 0, -0.6]]
       ], mat), glow("#8fe6ff", 3, 0.4));
     }
-    if (kind === "murk") return murk(mat);
+    if (kind2 === "murk") return murk(mat);
     g2.userData = { mat, body: g2.children[0] };
     return g2;
   }
@@ -12852,8 +12866,8 @@ addEventListener('error', e => {
     shark: () => ({ main: [[G2.ball(0.9, 14, 10), "#5f86a8", [0, 0.1, 0], Z2, [0.8, 0.75, 1.9]], [G2.ball(0.7, 12, 9), "#e4f1fa", [0, -0.18, 0.3], Z2, [0.85, 0.6, 1.9]], [G2.cone(0.42, 1, 4), "#4d7092", [0, 1, -0.1], [-0.35, 0, 0], [0.35, 1, 1]], [G2.cone(0.4, 1.1, 4), "#4d7092", [0, 0.4, -1.9], [-1, 0, 0], [0.3, 1, 1]], ...eye2(-0.5, 0.35, 1.05, 0.5), ...eye2(0.5, 0.35, 1.05, 0.5), ...two2((s2) => [[G2.cone(0.3, 0.9, 4), "#4d7092", [s2 * 0.85, -0.1, 0.1], [0, 0, -s2 * 1.9], [1, 1, 0.3]]]), ...[-0.3, -0.1, 0.1, 0.3].map((x2) => [G2.cone(0.08, 0.22, 4), "#ffffff", [x2, -0.05, 1.55 - Math.abs(x2) * 0.4], [PI3, 0, 0]])] })
   };
   Object.assign(FOE, FOE2);
-  function foe(kind) {
-    const mat = new sc({ vertexColors: true }), q2 = FOE[kind](), body = group3(mesh(q2.main, mat)), g2 = group3(body);
+  function foe(kind2) {
+    const mat = new sc({ vertexColors: true }), q2 = FOE[kind2](), body = group3(mesh(q2.main, mat)), g2 = group3(body);
     g2.userData = { mat, body };
     if (q2.wings) {
       g2.userData.wings = [-1, 1].map((s2) => {
@@ -12872,7 +12886,7 @@ addEventListener('error', e => {
     return g2;
   }
   var tint2 = (hex, k2) => "#" + new Pr(hex).lerp(new Pr(k2 > 0 ? "#ffffff" : "#000000"), Math.abs(k2)).getHexString();
-  function mount(kind, c2 = "#ff6f52") {
+  function mount(kind2, c2 = "#ff6f52") {
     const light = tint2(c2, 0.45), dark = tint2(c2, -0.35), u2 = { wings: [], tails: [] };
     const piv = (x2, y2, z2, parts) => {
       const g3 = group3(mesh(parts, soft));
@@ -12880,12 +12894,12 @@ addEventListener('error', e => {
       return g3;
     };
     let main;
-    if (RIDE[kind]) {
-      const q2 = RIDE[kind](c2, light, dark, piv);
+    if (RIDE[kind2]) {
+      const q2 = RIDE[kind2](c2, light, dark, piv);
       main = q2.main;
       u2.wings = q2.wings;
       u2.tails = q2.tails;
-    } else if (kind === "owl") {
+    } else if (kind2 === "owl") {
       main = [[G2.ball(1, 16, 12), c2, [0, 1, 0], [0.5, 0, 0], [1, 0.95, 1.35]], [G2.ball(0.75, 12, 9), light, [0, 0.8, 0.45], Z2, [1, 0.85, 1]], [G2.ball(0.78, 16, 12), c2, [0, 1.65, 1.25]], ...two2((s2) => [[G2.cyl(0.38, 0.38, 0.12, 18), "#fff4e2", [s2 * 0.32, 1.72, 1.88], [PI3 / 2, 0, s2 * 0.2]], [G2.ball(0.21, 10, 8), GOLD3, [s2 * 0.32, 1.72, 1.93]], [G2.ball(0.12, 8, 6), INK, [s2 * 0.32, 1.72, 2.08]], [G2.cone(0.2, 0.6, 5), dark, [s2 * 0.5, 2.35, 1.2], [0.2, 0, -s2 * 0.4]], [G2.cyl(0.09, 0.09, 0.5, 6), "#ffb13d", [s2 * 0.35, 0.1, 0]], [G2.cone(0.2, 0.4, 4), "#ffb13d", [s2 * 0.35, -0.12, 0.15], [PI3 / 2, 0, 0]]]), [G2.cone(0.14, 0.35, 5), "#ffb13d", [0, 1.5, 2.05], [PI3 - 0.4, 0, 0]], ...[-0.3, 0, 0.3].map((x2) => [G2.cone(0.13, 0.3, 4), dark, [x2, 0.85 - Math.abs(x2) * 0.3, 1.2], [PI3, 0, 0]])];
       u2.wings = [-1, 1].map((s2) => piv(s2 * 0.8, 1.3, 0.1, [0, 1, 2, 3].map((i2) => [G2.ball(0.55, 10, 7), i2 % 2 ? dark : c2, [s2 * (0.7 + i2 * 0.55), 0, -0.15 - i2 * 0.13], [0, s2 * 0.2, 0], [1.3, 0.14, 1.5 - i2 * 0.2]])));
       u2.tails = [piv(0, 1, -1.2, [-0.3, 0, 0.3].map((x2) => [G2.ball(0.4, 9, 7), x2 ? c2 : dark, [x2, 0, -0.5], [0, x2, 0], [0.6, 0.15, 1.6]]))];
@@ -13187,16 +13201,16 @@ addEventListener('error', e => {
     }
     function crowd(r2, n2) {
       for (let i2 = 0; i2 < n2; i2++) {
-        const a2 = i2 / n2 * PI4 * 2 + Math.random(), kind = D3.def.foes[Math.floor(Math.random() * D3.def.foes.length)], x2 = r2.x + Math.cos(a2) * 6.5, z2 = r2.z + Math.sin(a2) * 6.5;
-        r2.foes.push(minion(kind, x2, z2));
+        const a2 = i2 / n2 * PI4 * 2 + Math.random(), kind2 = D3.def.foes[Math.floor(Math.random() * D3.def.foes.length)], x2 = r2.x + Math.cos(a2) * 6.5, z2 = r2.z + Math.sin(a2) * 6.5;
+        r2.foes.push(minion(kind2, x2, z2));
         burst2(x2, Y2 + 1, z2, 14, D3.c.light, 5, 5);
       }
       sfx2("pop");
     }
     const tier = () => clamp(W4.S.lv - 1, D3.def.need, D3.def.need + 8);
-    function minion(kind, x2, z2, extra = {}) {
+    function minion(kind2, x2, z2, extra = {}) {
       const k2 = 1 + (power(tier()) - 1) * 1.05;
-      return W4.spawn(kind, x2, z2, { boost: k2, dun: true, woke: true, dmg: fierce(), xp: 6 + D3.def.need * 1.6, ...extra });
+      return W4.spawn(kind2, x2, z2, { boost: k2, dun: true, woke: true, dmg: fierce(), xp: 6 + D3.def.need * 1.6, ...extra });
     }
     function solve(r2) {
       if (r2.done) return;
@@ -14247,12 +14261,12 @@ addEventListener('error', e => {
     for (const [n2, q2] of ISLES.entries()) {
       const rand3 = rng(70 + n2), lists = {}, taken2 = [], keep2 = [...q2.doors.map((d2) => ({ ...d2, r: 8 })), { ...q2.camp, r: 9 }];
       for (let i2 = 0; i2 < 900; i2++) {
-        const x2 = q2.x + (rand3() - 0.5) * 190, z2 = q2.z + (rand3() - 0.5) * 190, h2 = ground(x2, z2), list = PLANTS[q2.id], [kind, gap, r2] = list[rand3() < 0.6 ? 0 : 1 + Math.floor(rand3() * (list.length - 1))];
+        const x2 = q2.x + (rand3() - 0.5) * 190, z2 = q2.z + (rand3() - 0.5) * 190, h2 = ground(x2, z2), list = PLANTS[q2.id], [kind2, gap, r2] = list[rand3() < 0.6 ? 0 : 1 + Math.floor(rand3() * (list.length - 1))];
         if (h2 < 1.6 || slope(x2, z2).s > 0.8 || keep2.some((k2) => near(k2, x2, z2) < k2.r) || taken2.some((t2) => near(t2, x2, z2) < gap) || near(q2, x2, z2) < (n2 > 3 ? 20 : q2.id === "ember" ? 34 : 0)) continue;
         const s2 = 0.8 + rand3() * 0.6;
         taken2.push({ x: x2, z: z2 });
-        (lists[kind] ||= []).push({ x: x2, z: z2, s: s2 });
-        if (r2) solid2({ x: x2, z: z2, r: r2 * s2, top: h2 + (LOW[kind] ? LOW[kind] * s2 : 9) });
+        (lists[kind2] ||= []).push({ x: x2, z: z2, s: s2 });
+        if (r2) solid2({ x: x2, z: z2, r: r2 * s2, top: h2 + (LOW[kind2] ? LOW[kind2] * s2 : 9) });
       }
       for (const [k2, list] of Object.entries(lists)) scatter2(k2 === "pine" ? PLANT.pine() : PROP[k2](), flat, list);
       if (n2 > 3) {
@@ -14327,19 +14341,19 @@ addEventListener('error', e => {
     const afloat = () => P3.ride === "boat" || P3.ride === "crew", hull = () => P3.ride === "crew" ? mate.host?.hull ?? 0 : W4.S.boat;
     const boatNow = () => BOATS[hull()];
     const colour = () => W4.LOOK.scarf[W4.S.look.scarf];
-    function setRide(kind) {
+    function setRide(kind2) {
       if (ride) {
         scene2.remove(ride);
         W4.bin(ride);
         ride = null;
       }
-      P3.ride = kind;
+      P3.ride = kind2;
       P3.vy = 0;
       P3.on = null;
-      mate = kind === "crew" ? { host: null, name: W4.S.mate || "", seat: 0, wait: 12, clash: 0 } : null;
-      if (!kind || kind === "crew") return;
-      ride = kind === "boat" ? ship(W4.S.boat) : mount(kind, colour());
-      if (kind === "boat") ride.scale.setScalar(boatNow().size);
+      mate = kind2 === "crew" ? { host: null, name: W4.S.mate || "", seat: 0, wait: 12, clash: 0 } : null;
+      if (!kind2 || kind2 === "crew") return;
+      ride = kind2 === "boat" ? ship(W4.S.boat) : mount(kind2, colour());
+      if (kind2 === "boat") ride.scale.setScalar(boatNow().size);
       scene2.add(ride);
       P3.roll = 0;
     }
@@ -14667,22 +14681,22 @@ addEventListener('error', e => {
       }
       u22.glider.visible = u22.shield.visible = false;
     }
-    function pose(m2, at3, dt2, kind, clock2, roll, speed, vy = 0) {
+    function pose(m2, at3, dt2, kind2, clock2, roll, speed, vy = 0) {
       const u2 = m2.userData;
       m2.position.set(at3.x, at3.y, at3.z);
       m2.rotation.set(0, at3.yaw, 0, "YXZ");
-      m2.rotation.z = kind === "boat" ? roll * -0.35 + Math.sin(clock2 * 1.3) * 0.03 : roll;
-      m2.rotation.x = kind === "boat" ? Math.sin(clock2 * 1.7) * 0.03 - Math.min(0.06, speed * 3e-3) : clamp(-vy * 0.025, -0.35, 0.35);
-      if (kind === "boat") return;
-      const swim = kind === "ray" && at3.y < -0.5, fast = swim ? 3 : (vy > 2 ? 11 : speed > 4 ? 6 : 8) * (kind === "bee" ? 5 : 1), f2 = Math.sin(clock2 * fast);
+      m2.rotation.z = kind2 === "boat" ? roll * -0.35 + Math.sin(clock2 * 1.3) * 0.03 : roll;
+      m2.rotation.x = kind2 === "boat" ? Math.sin(clock2 * 1.7) * 0.03 - Math.min(0.06, speed * 3e-3) : clamp(-vy * 0.025, -0.35, 0.35);
+      if (kind2 === "boat") return;
+      const swim = kind2 === "ray" && at3.y < -0.5, fast = swim ? 3 : (vy > 2 ? 11 : speed > 4 ? 6 : 8) * (kind2 === "bee" ? 5 : 1), f2 = Math.sin(clock2 * fast);
       u2.wings.forEach((w2, i2) => {
         w2.rotation.z = (i2 ? 1 : -1) * (f2 * (swim ? 0.16 : 0.55) + 0.12);
       });
       u2.tails.forEach((t2) => {
-        if (kind === "whale") t2.rotation.x = Math.sin(clock2 * 2.6) * 0.3;
+        if (kind2 === "whale") t2.rotation.x = Math.sin(clock2 * 2.6) * 0.3;
         else t2.rotation.y = Math.sin(clock2 * 2.2) * 0.2;
       });
-      u2.body.position.y = -(kind === "bee" || kind === "serpent" ? Math.sin(clock2 * 3) : f2) * 0.13;
+      u2.body.position.y = -(kind2 === "bee" || kind2 === "serpent" ? Math.sin(clock2 * 3) : f2) * 0.13;
     }
     const ball2 = ball(), bp = { x: SITES.ball.x, z: SITES.ball.z, y: ground(SITES.ball.x, SITES.ball.z) + 0.55, vx: 0, vy: 0, vz: 0, wait: 0 };
     scene2.add(ball2);
@@ -15231,6 +15245,68 @@ addEventListener('error', e => {
     if (ac2 && sound.on && ac2.state === "running") FX[name](ac2.currentTime);
   }
 
+  // js/move.js
+  var SITE = "https://bilgehanerdem.github.io/glimmertide-game/";
+  var onSite = SITE.startsWith(location.origin);
+  var TAG = "GT1.";
+  var through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+  async function pack(game) {
+    const b2 = await through(new TextEncoder().encode(JSON.stringify(game)), new CompressionStream("deflate-raw"));
+    let s2 = "";
+    for (const c2 of b2) s2 += String.fromCharCode(c2);
+    return TAG + btoa(s2).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  }
+  async function unpack(text) {
+    const code2 = /GT1\.([\w-]+)/.exec(String(text).replace(/\s+/g, ""))?.[1];
+    if (!code2 || code2.length > 4e5) return null;
+    try {
+      const raw = Uint8Array.from(atob(code2.replaceAll("-", "+").replaceAll("_", "/")), (c2) => c2.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(await through(raw, new DecompressionStream("deflate-raw"))));
+    } catch {
+      return null;
+    }
+  }
+  var ID = /^[\w-]{2,24}$/;
+  var isObj = (o2) => !!o2 && typeof o2 === "object" && !Array.isArray(o2);
+  var kind = (v2) => Array.isArray(v2) ? "list" : v2 === null ? "null" : typeof v2;
+  var like = (o2, model) => Object.fromEntries(Object.entries(o2).filter(([k2, v2]) => Object.hasOwn(model, k2) && (kind(v2) === kind(model[k2]) || model[k2] === null)));
+  var ahead = (a2, b2) => a2.lv - b2.lv || a2.xp - b2.xp || a2.did - b2.did;
+  function combine(here, there, model, spotKeys) {
+    if (!isObj(there) || !Array.isArray(there.cast) || !Array.isArray(there.worlds)) return null;
+    const { world: _2, ...hero2 } = { ...model, lesson: 0 }, spotModel = { at: [], seen: 0, dun: null, ride: null, boss: null, ...model }, cast2 = [...here.cast], worlds2 = [...here.worlds], came = /* @__PURE__ */ new Set();
+    const people = there.cast.filter((c2) => isObj(c2) && ID.test(c2.id)).slice(0, 20).map((c2) => {
+      const n2 = { ...hero2, lesson: void 0, ...like(c2, hero2) };
+      for (const k2 of spotKeys) delete n2[k2];
+      n2.look = { ...hero2.look, ...like(n2.look, hero2.look) };
+      n2.name = n2.name.slice(0, 14);
+      return n2;
+    });
+    for (const c2 of people) {
+      const i2 = cast2.findIndex((o2) => o2.id === c2.id);
+      if (i2 < 0) {
+        cast2.push(c2);
+        came.add(c2.id);
+      } else if (ahead(c2, cast2[i2]) >= 0) {
+        cast2[i2] = c2;
+        came.add(c2.id);
+      }
+    }
+    for (const w2 of there.worlds.filter((w3) => isObj(w3) && ID.test(w3.id) && isObj(w3.spots)).slice(0, 20)) {
+      const spots2 = Object.fromEntries(Object.entries(w2.spots).filter(([id2, s2]) => ID.test(id2) && isObj(s2)).map(([id2, s2]) => [id2, Object.fromEntries(Object.entries(like(s2, spotModel)).filter(([k2]) => spotKeys.includes(k2)))]));
+      const i2 = worlds2.findIndex((o2) => o2.id === w2.id);
+      if (i2 < 0) {
+        const name = String(w2.name ?? "").slice(0, 24) || "World";
+        worlds2.push({ id: w2.id, name: worlds2.some((o2) => o2.name === name) ? `${name} (moved)` : name, spots: spots2 });
+        continue;
+      }
+      const mine = worlds2[i2].spots;
+      worlds2[i2] = { ...worlds2[i2], spots: { ...spots2, ...mine, ...Object.fromEntries(Object.entries(spots2).filter(([id2]) => came.has(id2))) } };
+    }
+    const me3 = people.find((c2) => c2.id === there.me) || people[0];
+    if (!me3) return null;
+    return { cast: cast2, worlds: worlds2, me: cast2.find((c2) => c2.id === me3.id), world: worlds2.find((w2) => w2.id === there.in) || worlds2.find((w2) => w2.spots[me3.id]), people, places: there.worlds.length };
+  }
+
   // js/ui.js
   var ui_exports = {};
   __export(ui_exports, {
@@ -15573,19 +15649,19 @@ addEventListener('error', e => {
     if (Math.floor(talk.n / 4) !== Math.floor(before / 4) && !speaking()) sfx("talk");
     $2("words").textContent = talk.text.slice(0, talk.n);
   }
-  function talkKey(code) {
+  function talkKey(code2) {
     if (!talk) return;
     const ready2 = talk.n >= talk.text.length;
     if (talk.choices && ready2 && !talk.lines.length) {
       const n2 = talk.choices.length;
-      if (/^Digit[1-9]$/.test(code) && +code[5] <= n2) return pick(+code[5] - 1);
-      if (code === "ArrowDown" || code === "KeyS") talk.at = (talk.at + 1) % n2;
-      if (code === "ArrowUp" || code === "KeyW") talk.at = (talk.at + n2 - 1) % n2;
+      if (/^Digit[1-9]$/.test(code2) && +code2[5] <= n2) return pick(+code2[5] - 1);
+      if (code2 === "ArrowDown" || code2 === "KeyS") talk.at = (talk.at + 1) % n2;
+      if (code2 === "ArrowUp" || code2 === "KeyW") talk.at = (talk.at + n2 - 1) % n2;
       highlight();
-      if (code === "KeyE" || code === "Enter") pick(talk.at);
+      if (code2 === "KeyE" || code2 === "Enter") pick(talk.at);
       return;
     }
-    if (!["KeyE", "Enter", "Space", "Tap"].includes(code)) return;
+    if (!["KeyE", "Enter", "Space", "Tap"].includes(code2)) return;
     if (!ready2) return finishLine();
     if (talk.lines.length) return line();
     const then = talk.then;
@@ -15925,11 +16001,11 @@ addEventListener('error', e => {
     net.on = s2 === "on";
     net.change(why);
   };
-  function viaServer(code, mine) {
+  function viaServer(code2, mine) {
     const base = window.__mpServer || SERVER;
     let ws2, stop = false, tries = 0, timer2 = 0;
     const open = () => {
-      ws2 = new WebSocket(`${base}/room/${code}`);
+      ws2 = new WebSocket(`${base}/room/${code2}`);
       ws2.onopen = () => ws2.send(JSON.stringify({ t: "hi", ...me2 }));
       ws2.onmessage = (e2) => {
         if (mine !== turn2) return;
@@ -15978,11 +16054,11 @@ addEventListener('error', e => {
       ws2.close();
     }, idle: 5e3 };
   }
-  async function viaRoom(code, mine) {
+  async function viaRoom(code2, mine) {
     const lobby = await window.claude.use("room");
     if (mine !== turn2) return null;
     if (!lobby) throw new Error("none");
-    const room = await lobby.join("tide-" + code.toLowerCase());
+    const room = await lobby.join("tide-" + code2.toLowerCase());
     if (mine !== turn2) {
       room.leave();
       return null;
@@ -16018,16 +16094,16 @@ addEventListener('error', e => {
     }), close: () => room.leave().catch(() => {
     }), idle: 1e9 };
   }
-  async function join(code, name, look2, p2) {
+  async function join(code2, name, look2, p2) {
     leave();
     const mine = ++turn2;
-    net.code = code;
+    net.code = code2;
     me2 = { n: cleanName(name), l: look2, p: p2 };
     net.name = me2.n;
     status("joining");
     net.quiet = !!window.claude?.use && !window.__mpServer;
     try {
-      const l2 = window.claude?.use && !window.__mpServer ? await viaRoom(code, mine) : viaServer(code, mine);
+      const l2 = window.claude?.use && !window.__mpServer ? await viaRoom(code2, mine) : viaServer(code2, mine);
       if (mine === turn2) link = l2;
     } catch {
       if (mine === turn2) leave("none");
@@ -16507,10 +16583,10 @@ addEventListener('error', e => {
     solid({ x: R2.x + x2, z: R2.z + z2, w: w2, d: d2, top: ground(R2.x + x2, R2.z + z2) + h2 + 0.15 });
   });
   var GLYPH = { Sun: "#ffd166", Wave: "#6fe0e8", Leaf: "#9be36a", Star: "#ff9fc4" };
-  var braziers = Object.entries(GLYPH).map(([kind, colour], i2) => {
-    const a2 = i2 * PI6 / 2 + PI6 / 4, x2 = R2.x + Math.cos(a2) * 8, z2 = R2.z + Math.sin(a2) * 8, m2 = put2(brazier(kind, colour), x2, z2);
+  var braziers = Object.entries(GLYPH).map(([kind2, colour], i2) => {
+    const a2 = i2 * PI6 / 2 + PI6 / 4, x2 = R2.x + Math.cos(a2) * 8, z2 = R2.z + Math.sin(a2) * 8, m2 = put2(brazier(kind2, colour), x2, z2);
     solid({ x: x2, z: z2, r: 1.05, top: ground(x2, z2) + 2 });
-    return { kind, x: x2, z: z2, m: m2 };
+    return { kind: kind2, x: x2, z: z2, m: m2 };
   });
   var lit2 = [];
   var TABLET = [[-22, -14], [18, 17], [-9, 25], [23, -17]].map(([x2, z2]) => ({ x: R2.x + x2, z: R2.z + z2 }));
@@ -16572,39 +16648,39 @@ addEventListener('error', e => {
       if (h2 < 1 || slope(x2, z2).s > 0.75 || road < 3.6) continue;
       const dw = dist(p2, W3), dr3 = dist(p2, R2), df = dist(p2, F2), dl2 = dist(p2, L2), dv = dist(p2, V3);
       if (dl2 < 37 || dv < 27 || dr3 < 27 || df < 31 || dw < 15) continue;
-      let kind, gap, s2 = 0.8 + rand() * 0.5, r2;
+      let kind2, gap, s2 = 0.8 + rand() * 0.5, r2;
       if (rand() < 0.12) {
-        kind = "rock";
+        kind2 = "rock";
         gap = 1;
         r2 = 1.1 * s2;
       } else if (h2 < 1.9) {
-        kind = "palm";
+        kind2 = "palm";
         gap = 5;
         r2 = 0.35;
         if (rand() < 0.5) continue;
       } else if (dw < 48) {
-        kind = rand() < 0.75 ? "giant" : "bush";
-        gap = kind === "giant" ? 3.4 : 1.5;
-        r2 = kind === "giant" ? 1.05 * s2 : 0;
+        kind2 = rand() < 0.75 ? "giant" : "bush";
+        gap = kind2 === "giant" ? 3.4 : 1.5;
+        r2 = kind2 === "giant" ? 1.05 * s2 : 0;
       } else if (df < 52) {
-        kind = "pine";
+        kind2 = "pine";
         gap = 2.6;
         r2 = 0.4;
       } else if (dr3 < 44) {
         if (rand() < 0.8) continue;
-        kind = "palm";
+        kind2 = "palm";
         gap = 5;
         r2 = 0.35;
       } else {
-        kind = rand() < 0.65 ? "oak" : "bush";
+        kind2 = rand() < 0.65 ? "oak" : "bush";
         if (noise(x2 * 0.04, z2 * 0.04) < 0.42) continue;
-        gap = kind === "oak" ? 3 : 1.6;
-        r2 = kind === "oak" ? 0.5 : 0;
+        gap = kind2 === "oak" ? 3 : 1.6;
+        r2 = kind2 === "oak" ? 0.5 : 0;
       }
       if (!free(x2, z2, gap)) continue;
       taken.push({ x: x2, z: z2, g: gap * 0.5 });
-      kinds[kind].push({ x: x2, z: z2, s: s2 });
-      if (r2) solid({ x: x2, z: z2, r: r2, top: h2 + (kind === "rock" ? 1.05 * s2 : 9) });
+      kinds[kind2].push({ x: x2, z: z2, s: s2 });
+      if (r2) solid({ x: x2, z: z2, r: r2, top: h2 + (kind2 === "rock" ? 1.05 * s2 : 9) });
     }
     for (const [k2, list] of Object.entries(kinds)) scatter(PLANT[k2](), k2 === "rock" ? flat : windy, list);
     const tufts = [], blooms = [];
@@ -16679,11 +16755,11 @@ addEventListener('error', e => {
   var shots = [];
   var rings = [];
   var lootShell = shellGeo();
-  function drop2(x2, y2, z2, kind) {
-    const m2 = kind === "heart" ? heart() : kind === "apple" || kind === "water" ? food(kind) : new Ra(lootShell, soft);
+  function drop2(x2, y2, z2, kind2) {
+    const m2 = kind2 === "heart" ? heart() : kind2 === "apple" || kind2 === "water" ? food(kind2) : new Ra(lootShell, soft);
     m2.position.set(x2, y2 + 0.5, z2);
     scene.add(m2);
-    loot.push({ m: m2, kind, vx: (Math.random() - 0.5) * 6, vz: (Math.random() - 0.5) * 6, vy: 7, t: 0 });
+    loot.push({ m: m2, kind: kind2, vx: (Math.random() - 0.5) * 6, vz: (Math.random() - 0.5) * 6, vy: 7, t: 0 });
   }
   function shoot(from, dir, mine, colour, speed = 13, dmg = 1) {
     const m2 = new Ra(new Bl(mine ? 0.32 : 0.36, 1), new Ma({ color: colour }));
@@ -16783,10 +16859,10 @@ addEventListener('error', e => {
     if (!P2.block || P2.dead || Math.cos(angTo(P2, { x: x2, z: z2 }) - P2.yaw) < -0.1) return "";
     return P2.parry > 0 || P2.perfect && P2.guard < PERFECT ? "parry" : "block";
   }
-  function guardFx(kind) {
+  function guardFx(kind2) {
     P2.blockCd = 0.4;
     const x2 = P2.x + Math.sin(P2.yaw) * 0.9, z2 = P2.z + Math.cos(P2.yaw) * 0.9;
-    if (kind === "parry") {
+    if (kind2 === "parry") {
       sfx("parry");
       P2.parryCd = 0.2;
       freeze = 0.1;
@@ -17120,16 +17196,16 @@ addEventListener('error', e => {
     }
   }
   var BOOST = 10;
-  function snack(kind) {
+  function snack(kind2) {
     if (mode !== "play" || P2.dead || talking()) return;
-    if (!S2.bag[kind]) return toast(kind === "apple" ? "No apples left. Enemies drop them half the time." : "No water left. Enemies drop it half the time.", 1800);
-    S2.bag[kind]--;
+    if (!S2.bag[kind2]) return toast(kind2 === "apple" ? "No apples left. Enemies drop them half the time." : "No water left. Enemies drop it half the time.", 1800);
+    S2.bag[kind2]--;
     S2.hp = Math.min(S2.maxhp, S2.hp + 1);
     P2.boost = BOOST;
     sfx("heal");
-    burst(P2.x, P2.y + 1.5, P2.z, 18, kind === "apple" ? "#ff6f5e" : "#6fd3f7", 3, 5);
+    burst(P2.x, P2.y + 1.5, P2.z, 18, kind2 === "apple" ? "#ff6f5e" : "#6fd3f7", 3, 5);
     store();
-    toast(kind === "apple" ? "Crunch! You feel motivated." : "Gulp! You feel motivated.", 1800);
+    toast(kind2 === "apple" ? "Crunch! You feel motivated." : "Gulp! You feel motivated.", 1800);
   }
   function dodge() {
     if (P2.dodgeCd > 0 || P2.dead || P2.ride) return;
@@ -17256,13 +17332,13 @@ addEventListener('error', e => {
   };
   var XP = { gloop: 6, crab: 8, wisp: 8 };
   var BLOOD = { crab: "#ff8a66", wisp: "#9be3f7", murk: "#7dffd6", bat: "#7a68a0", bones: "#f3ead2", imp: "#ff7a4a", shroom: "#ffd9ec", shark: "#8fb4d0" };
-  function spawn(kind, x2, z2, extra = {}) {
-    const skin = kind;
-    kind = SKIN[kind] || kind;
-    const m2 = kind === "boss" ? boss(extra.id) : skin !== kind || ["bat", "bones", "imp", "shroom", "shark"].includes(kind) ? foe(skin) : creature(kind);
+  function spawn(kind2, x2, z2, extra = {}) {
+    const skin = kind2;
+    kind2 = SKIN[kind2] || kind2;
+    const m2 = kind2 === "boss" ? boss(extra.id) : skin !== kind2 || ["bat", "bones", "imp", "shroom", "shark"].includes(kind2) ? foe(skin) : creature(kind2);
     scene.add(m2);
-    const e2 = { kind, x: x2, z: z2, y: ground(x2, z2), vx: 0, vz: 0, vy: 0, home: { x: x2, z: z2 }, yaw: Math.random() * 6, t: Math.random() * 2, state: "idle", flash: 0, m: m2, max: KIND[kind].hp, ...KIND[kind], ...extra };
-    if (extra.boost) e2.hp = e2.max = KIND[kind].hp * extra.boost;
+    const e2 = { kind: kind2, x: x2, z: z2, y: ground(x2, z2), vx: 0, vz: 0, vy: 0, home: { x: x2, z: z2 }, yaw: Math.random() * 6, t: Math.random() * 2, state: "idle", flash: 0, m: m2, max: KIND[kind2].hp, ...KIND[kind2], ...extra };
+    if (extra.boost) e2.hp = e2.max = KIND[kind2].hp * extra.boost;
     m2.position.set(x2, e2.y, z2);
     foes.push(e2);
     return e2;
@@ -18738,69 +18814,70 @@ addEventListener('error', e => {
     } else lock();
   }
   var near2 = null;
-  function press(code) {
+  function press(code2) {
     if (!$4("friends").hidden) {
-      if (code === "Escape") closeFriends();
+      if (code2 === "Escape") closeFriends();
       return;
     }
     if (mode === "pause") {
-      if (code === "Escape" || code === "KeyP") pause(false);
+      if (code2 === "Escape" || code2 === "KeyP") pause(false);
       return;
     }
     if (mode === "title") {
-      if (code === "Escape") {
-        if (!$4("worlds").hidden) $4("worldBack").click();
+      if (code2 === "Escape") {
+        if (!$4("move").hidden) moveMenu(false);
+        else if (!$4("worlds").hidden) $4("worldBack").click();
         else if (!$4("cast").hidden) $4("castBack").click();
       }
       return;
     }
     if (mode === "dress") {
-      if (code === "Escape") {
+      if (code2 === "Escape") {
         if ($4("secret").hidden) dressing(false);
         else secret(false);
       }
       return;
     }
     if (mode === "book") {
-      if (["Escape", "KeyL"].includes(code)) book2(false);
+      if (["Escape", "KeyL"].includes(code2)) book2(false);
       return;
     }
     if (mode === "map") {
-      if (["Escape", "KeyM"].includes(code)) map(false);
+      if (["Escape", "KeyM"].includes(code2)) map(false);
       return;
     }
     if (mode === "film") {
-      if (shot?.t > 0.8 && ["Space", "Enter", "KeyE"].includes(code)) shot.t = shot.dur;
+      if (shot?.t > 0.8 && ["Space", "Enter", "KeyE"].includes(code2)) shot.t = shot.dur;
       return;
     }
     if (mode !== "play") return;
-    if (talking()) return talkKey(code);
-    if (code === "Space") {
+    if (talking()) return talkKey(code2);
+    if (code2 === "Space") {
       P2.buffer = 0.13;
       P2.short = true;
     }
-    if (code === "KeyJ") strike();
-    if (code === "KeyF" || code === "Mouse2") guardPress();
-    if (code === "ShiftLeft" || code === "ShiftRight" || code === "KeyK") dodge();
-    if (code === "KeyC") parry();
-    if (code === "KeyQ") bolt();
-    if (code === "Digit1") snack("apple");
-    if (code === "Digit2") snack("water");
-    if (code === "KeyE" || code === "Enter") near2?.act();
-    if (code === "KeyV" && chat.on) {
+    if (code2 === "KeyJ") strike();
+    if (code2 === "KeyF" || code2 === "Mouse2") guardPress();
+    if (code2 === "ShiftLeft" || code2 === "ShiftRight" || code2 === "KeyK") dodge();
+    if (code2 === "KeyC") parry();
+    if (code2 === "KeyQ") bolt();
+    if (code2 === "Digit1") snack("apple");
+    if (code2 === "Digit2") snack("water");
+    if (code2 === "KeyE" || code2 === "Enter") near2?.act();
+    if (code2 === "KeyV" && chat.on) {
       hush3(!chat.muted);
       toast(chat.muted ? "You are muted" : "Friends can hear you", 1800);
     }
-    if (code === "KeyX" && tutorial.on) tutorial.stop();
-    if (code === "KeyR") fun.fly();
-    if (code === "KeyB") fun.sail();
-    if (code === "KeyL") book2(true);
-    if (code === "KeyM") map(true);
-    if (code === "Tab" && locked()) {
+    if (code2 === "KeyX" && tutorial.on) tutorial.stop();
+    if (code2 === "KeyR") fun.fly();
+    if (code2 === "KeyB") fun.sail();
+    if (code2 === "KeyL") book2(true);
+    if (code2 === "KeyM") map(true);
+    if (code2 === "Tab" && locked()) {
       unlock();
       toast("Mouse is free. Click a button, or click the island to look around again.", 3500);
     }
-    if (code === "Escape" || code === "KeyP") pause(true);
+    if (code2 === "Escape" || code2 === "KeyP") pause(true);
   }
   addEventListener("keydown", (e2) => {
     if (e2.ctrlKey || e2.metaKey || e2.altKey) return;
@@ -19076,19 +19153,19 @@ addEventListener('error', e => {
     fun.runCrew(dt2, hero);
   }
   function rideOf2(f2, flags) {
-    const kind = flags & DO.owl ? RIDES[1 + (flags >> 12 & 7)]?.id || "owl" : flags & DO.dragon ? "dragon" : flags & DO.boat ? "boat" : "", size = flags >> 9 & 3, sig = kind + size + f2.peer?.look?.scarf;
-    if (f2.rideSig === sig) return kind;
+    const kind2 = flags & DO.owl ? RIDES[1 + (flags >> 12 & 7)]?.id || "owl" : flags & DO.dragon ? "dragon" : flags & DO.boat ? "boat" : "", size = flags >> 9 & 3, sig = kind2 + size + f2.peer?.look?.scarf;
+    if (f2.rideSig === sig) return kind2;
     f2.rideSig = sig;
     if (f2.ride) {
       bin(f2.ride);
       f2.ride = null;
     }
-    if (!kind) return "";
-    f2.ride = kind === "boat" ? ship(size) : mount(kind, pick2(LOOK2.scarf, f2.peer.look.scarf));
-    f2.size = kind === "boat" ? [1, 1.35, 1.8, 2.5][size] : 1;
+    if (!kind2) return "";
+    f2.ride = kind2 === "boat" ? ship(size) : mount(kind2, pick2(LOOK2.scarf, f2.peer.look.scarf));
+    f2.size = kind2 === "boat" ? [1, 1.35, 1.8, 2.5][size] : 1;
     f2.ride.scale.setScalar(f2.size);
     scene.add(f2.ride);
-    return kind;
+    return kind2;
   }
   function poseFriend(f2, [x2, y2, z2, yaw, speed, flags, count], dt2) {
     count %= 1e3;
@@ -19218,19 +19295,19 @@ addEventListener('error', e => {
       begin();
     } else if (mode === "pause") pause(false);
   }
-  function goOnline(code) {
+  function goOnline(code2) {
     const name = cleanName($4("nick").value);
     $4("nick").value = name;
     keep(NICK, name);
     $4("crewNote").textContent = "";
-    if (code.length !== 5) {
+    if (code2.length !== 5) {
       $4("crewNote").textContent = "A code has 5 letters or numbers. Ask your friend for theirs.";
       $4("codeIn").focus();
       return;
     }
-    join(code, name, { ...S2.look }, null);
+    join(code2, name, { ...S2.look }, null);
     try {
-      sessionStorage.setItem(GROUP, code);
+      sessionStorage.setItem(GROUP, code2);
     } catch {
     }
   }
@@ -19599,6 +19676,85 @@ addEventListener('error', e => {
     }));
     $4("worldBack").focus();
   }
+  var coming = null;
+  var code = "";
+  var clearLink = () => {
+    if (location.hash.startsWith("#move=")) history.replaceState(null, "", location.pathname + location.search);
+  };
+  function moveMenu(on3) {
+    $4("move").hidden = !on3;
+    $4("moveNote").textContent = $4("moveCode").value = "";
+    $4("moveAsk").hidden = true;
+    $4("moveMain").hidden = false;
+    coming = null;
+    if (!on3) {
+      clearLink();
+      $4("titleMove").focus();
+      return;
+    }
+    $4("moveOut").hidden = !hasSave;
+    $4("moveSite").hidden = onSite;
+    $4("moveClose").focus();
+    if (!hasSave) return;
+    code = "";
+    $4("moveSite").removeAttribute("href");
+    $4("moveCopy").disabled = true;
+    pack({ me: S2.id, in: S2.world.id, cast: roster(), worlds: atlas() }).then((c2) => {
+      code = c2;
+      $4("moveSite").href = `${SITE}#move=${c2}`;
+      $4("moveCopy").disabled = false;
+    });
+  }
+  async function lookInside(text) {
+    const all = await unpack(text), got = combine({ cast: roster(), worlds: atlas() }, all, blank(), OF_SPOT);
+    if (!got) {
+      $4("moveNote").textContent = "That code is not complete. Copy it again in the other game and paste all of it.";
+      return;
+    }
+    coming = got;
+    $4("moveNote").textContent = "";
+    $4("moveMain").hidden = true;
+    $4("moveAsk").hidden = false;
+    const n2 = got.places;
+    $4("moveWho").textContent = `Bring ${got.people.map((c2) => `${heroName(c2)}, level ${c2.lv}`).join(" and ")} with ${n2} ${n2 === 1 ? "world" : "worlds"} to this game?`;
+    $4("moveYes").focus();
+  }
+  $4("titleMove").onclick = () => moveMenu(true);
+  $4("moveClose").onclick = $4("moveNo").onclick = () => moveMenu(false);
+  $4("moveLook").onclick = () => lookInside($4("moveCode").value);
+  $4("moveCopy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      const box = $4("moveCode"), old = box.value;
+      box.value = code;
+      box.select();
+      const ok = document.execCommand("copy");
+      if (!ok) {
+        $4("moveNote").textContent = "Your code is in the box below. Press Ctrl and C to copy it.";
+        return;
+      }
+      box.value = old;
+    }
+    $4("moveNote").textContent = "Copied! Open the other game, choose Move my game and paste it there.";
+  };
+  $4("moveYes").onclick = () => {
+    if (!coming) return;
+    const { me: me3, world: world2 } = coming;
+    ({ cast, worlds } = coming);
+    hasSave = false;
+    become(me3, world2 || newWorld());
+    moveMenu(false);
+    $4("start").focus();
+  };
+  function fromLink() {
+    if (!location.hash.startsWith("#move=")) return;
+    if (mode !== "title") toTitle();
+    const text = location.hash;
+    moveMenu(true);
+    lookInside(text);
+  }
+  addEventListener("hashchange", fromLink);
   $4("titleCast").onclick = () => castMenu(true);
   $4("castNew").onclick = () => create();
   $4("castBack").onclick = () => {
@@ -19871,13 +20027,14 @@ addEventListener('error', e => {
       pause(true);
       $4("pauseTitle").textContent = "Right where you left off";
       $4("resume").textContent = "Carry on";
-      let code = "";
+      let code2 = "";
       try {
-        code = sessionStorage.getItem(GROUP) || "";
+        code2 = sessionStorage.getItem(GROUP) || "";
       } catch {
       }
-      if (code) join(code, kept(NICK), { ...S2.look }, null);
+      if (code2) join(code2, kept(NICK), { ...S2.look }, null);
     }
+    fromLink();
     if (window.__manual) window.game = { B: bosses_exports, K: models_exports, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book: book2, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S2, P: P2, view, keys, press, step: step2, render, foes, ledges, goal, solids, get mode() {
       return mode;
     }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, speaking, loudness, clips, tutorial, near: () => near2, talking, talkText: sentence, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory };
