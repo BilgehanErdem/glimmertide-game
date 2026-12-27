@@ -351,6 +351,17 @@ body.lesson #toast{top:200px}body.lesson #place{top:36%}
 </div></section>
 
 <script>
+if (location.hostname.endsWith('.github.io')) (async () => {
+  let touched = false; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = true; }, { once: true, capture: true });
+  try {
+    const now = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
+    if (!/^[0-9a-f]{12}$/.test(now) || now === '0aa7e6785f02' || sessionStorage.getItem('glimmertide-fetched') === now) return;
+    const page = await fetch(location.pathname + location.search, { cache: 'reload' }); await page.text(); if (!page.ok) return;
+    if (!touched) { sessionStorage.setItem('glimmertide-fetched', now); location.reload(); }
+  } catch { /* offline: play the copy that is here */ }
+})();
+</script>
+<script>
 addEventListener('error', e => {
   const s = document.getElementById('start'), t = document.getElementById('trouble');
   if (!s || !s.disabled || !e.message) return; // only failures before the game has started
