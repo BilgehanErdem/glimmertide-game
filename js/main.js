@@ -870,7 +870,7 @@ const OUTFITS = [ // [id, name, how it is earned, test]
   ...Object.entries(SHOP_OUTFITS).map(([id, cost]) => [id, '', `Buy from Penny, ${cost} shells`, () => false]),
 ];
 function checkRides() { // tells you once when a new creature lets you ride it
-  const open = RIDES.filter(r => r.lv <= S.lv), fresh = open.slice(Math.max(2, S.rides)); if (!S.mount || open.length <= S.rides || dungeons.on || P.dead) return; S.rides = open.length; if (!fresh.length) return; store(); sfx('shard');
+  const open = RIDES.filter(r => r.lv <= S.lv), fresh = open.slice(Math.max(2, S.rides)); if (open.length <= S.rides || dungeons.on || P.dead) return; S.rides = open.length; if (!fresh.length) return; store(); sfx('shard');
   UI.toast(`${fresh.length > 1 ? `${fresh.length} new creatures want` : `The ${fresh[0].name} wants`} to carry you! ${UI.touch ? 'Tap the dress button' : 'Press C'} and pick your ride.`, 7000);
 }
 let newT = 0, dressYaw = 0, roomUp = 0, gliderT = 0; // gliderT: the chosen glider is held up for a moment

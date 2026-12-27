@@ -282,10 +282,10 @@ body.touch #dressBtn kbd{display:none}
 <section id="dress" hidden aria-label="Customize your character">
   <h2>Customize</h2>
   <div id="whoRow" class="picks" role="group" aria-label="Girl or boy"></div>
+  <h3 id="rideTitle">Creature to ride</h3><div id="rideRow" class="picks"></div>
   <h3>Sword</h3><div id="bladeRow" class="picks"></div>
   <h3>Glider</h3><div id="gliderRow" class="picks"></div>
   <h3>Outfits <span id="outfitCount"></span></h3><div id="outfitRow"></div>
-  <h3 id="rideTitle" hidden>Your ride</h3><div id="rideRow" class="picks" hidden></div>
   <h3>Hair style</h3><div id="styleRow" class="picks"></div>
   <h3>Hair colour</h3><div id="hairRow" class="dots"></div>
   <h3>Skin</h3><div id="skinRow" class="dots"></div>
@@ -15328,8 +15328,7 @@ addEventListener('error', e => {
       return b2;
     }));
     $2("whoRow").replaceChildren(...[["girl", "Girl"], ["boy", "Boy"]].map(([v2, text]) => button("who", v2, look2.who === v2, "", text)));
-    $2("rideTitle").hidden = $2("rideRow").hidden = !look2.mount;
-    if (look2.mount) $2("rideRow").replaceChildren(...look2.rides.map((r2) => {
+    $2("rideRow").replaceChildren(...look2.rides.map((r2) => {
       const b2 = button("mount", r2.id, look2.mount === r2.id, "", r2.open ? r2.name : `${r2.name}: level ${r2.lv}`);
       b2.disabled = !r2.open;
       return b2;
@@ -17615,7 +17614,7 @@ addEventListener('error', e => {
   ];
   function checkRides() {
     const open = RIDES.filter((r2) => r2.lv <= S2.lv), fresh = open.slice(Math.max(2, S2.rides));
-    if (!S2.mount || open.length <= S2.rides || dungeons.on || P2.dead) return;
+    if (open.length <= S2.rides || dungeons.on || P2.dead) return;
     S2.rides = open.length;
     if (!fresh.length) return;
     store();

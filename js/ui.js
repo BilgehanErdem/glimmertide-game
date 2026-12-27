@@ -91,7 +91,7 @@ export function wardrobe(look, colours, styles, outfits, set) {
   const button = (key, value, on, label, text) => { const b = el('button', text); b.id = `w-${key}-${value}`; b.setAttribute('aria-pressed', on); if (label) b.setAttribute('aria-label', label); b.onclick = () => set(key, value); return b; };
   for (const key of ['skin', 'hair', 'scarf']) $(key + 'Row').replaceChildren(...colours[key].map((c, i) => { const b = button(key, i, look[key] === i, `${key} colour ${i + 1}`); b.style.background = c; return b; }));
   $('whoRow').replaceChildren(...[['girl', 'Girl'], ['boy', 'Boy']].map(([v, text]) => button('who', v, look.who === v, '', text)));
-  $('rideTitle').hidden = $('rideRow').hidden = !look.mount; if (look.mount) $('rideRow').replaceChildren(...look.rides.map(r => { const b = button('mount', r.id, look.mount === r.id, '', r.open ? r.name : `${r.name}: level ${r.lv}`); b.disabled = !r.open; return b; }));
+  $('rideRow').replaceChildren(...look.rides.map(r => { const b = button('mount', r.id, look.mount === r.id, '', r.open ? r.name : `${r.name}: level ${r.lv}`); b.disabled = !r.open; return b; }));
   $('bladeRow').replaceChildren(...Object.entries(BLADES).map(([v, text]) => button('blade', v, (look.blade || 'steel') === v, '', text)));
   $('gliderRow').replaceChildren(...Object.entries(GLIDES).map(([v, text]) => button('glider', v, (look.glider || 'leaf') === v, '', text)));
   $('styleRow').replaceChildren(...styles.map(s => button('style', s, look.style === s, '', HAIR_NAME[s])));
