@@ -1,0 +1,1 @@
+GlimmerTide multiplayer server: Cloudflare Worker `glimmertide-mp`, one Durable Object class `Room` (binding `ROOM`, SQLite class, migration tag v1), compatibility date 2025-06-01, served at glimmertide-mp.bilgehane.workers.dev. The game's address for it is `SERVER` in js/net.js.

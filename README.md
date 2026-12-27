@@ -1,12 +1,14 @@
 # GlimmerTide
 
-A 3D adventure game set on a low-poly island at sunset. The island lamp has gone out: find the three light shards, face the Murk and bring back the morning. Built with [three.js](https://threejs.org).
+A 3D adventure game set on a low-poly island at sunset. The island lamp has gone out: find the three light shards, face the Murk and bring back the morning. Beyond the main story there are 15 dungeons with their own bosses, four more islands, levels, a dragon or owl to ride, boats to buy, and outfits, swords and gliders to collect. Built with [three.js](https://threejs.org).
 
 ## Play
 
 Open `index.html` in a browser with WebGL2, such as Chrome or Edge. It is one self-contained file, though its fonts load from Google Fonts when online.
 
-Controls: WASD to move, mouse to look, Space to jump, click for the sword, E to talk. Touch controls appear on phones and tablets.
+Controls: WASD to move, mouse to look, Space to jump, click for the sword, right click to block, E to talk, C to customize, L for dungeons, B for your boat, R for your ride, M for the map. Touch controls appear on phones and tablets.
+
+Up to 8 friends can play together with a code. `server/worker.js` is the Cloudflare Worker that passes their positions along.
 
 ## Build
 

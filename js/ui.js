@@ -1,5 +1,5 @@
 // Everything drawn over the 3D view: health, quests, map, talking.
-import { PLACE, SIZE, drawMap } from './terrain.js';
+import { PLACE, SIZE, ISLES, drawMap, isleMaps } from './terrain.js';
 import { sfx } from './audio.js';
 
 export const $ = id => document.getElementById(id);
@@ -11,9 +11,14 @@ if (touch) document.body.classList.add('touch');
 let seen = {};
 const once = (k, v, fn) => { const s = JSON.stringify(v); if (seen[k] !== s) { seen[k] = s; fn(); } };
 
-export function showStats(s) {
-  once('hp', [s.hp, s.maxhp], () => { $('hearts').innerHTML = HEART.repeat(s.maxhp); [...$('hearts').children].forEach((h, i) => h.classList.toggle('on', i < s.hp)); });
+export function showStats(s, xp) {
+  once('lv', s.lv, () => { $('levelText').textContent = `Level ${s.lv}`; }); once('xp', Math.round(xp * 100), () => { $('level').querySelector('i').style.width = `${xp * 100}%`; });
+  once('hp', [s.hp, s.maxhp], () => { $('hearts').classList.toggle('many', s.maxhp > 7); $('hearts').innerHTML = HEART.repeat(s.maxhp); [...$('hearts').children].forEach((h, i) => h.classList.toggle('on', i < s.hp)); });
   once('coins', s.coins, () => { $('shells').textContent = s.coins; });
+}
+export function showBag(bag, boost, low) {
+  once('bag', [bag, low], () => { for (const k of ['apple', 'water']) { const b = $(k); b.classList.toggle('none', !bag[k]); b.classList.toggle('low', low && bag[k] > 0); b.querySelector('b').textContent = bag[k]; b.setAttribute('aria-label', `${k === 'apple' ? 'Eat an apple' : 'Drink water'}, ${bag[k]} left`); } });
+  $('boost').classList.toggle('on', boost > 0); if (boost > 0) $('boost').querySelector('i').style.width = `${boost * 100}%`;
 }
 export function showQuest(name, rows) {
   once('quest', [name, rows], () => {
@@ -30,7 +35,7 @@ export function place(text) { $('place').textContent = text; $('place').classLis
 export function prompt(text) {
   once('prompt', text, () => { const p = $('prompt'); p.classList.toggle('on', !!text); p.replaceChildren(el('kbd', 'E'), document.createTextNode(text || '')); });
 }
-export function bossBar(frac) { $('boss').classList.toggle('on', frac != null); if (frac != null) $('boss').querySelector('i').style.width = `${frac * 100}%`; }
+export function bossBar(frac, name, title) { $('boss').classList.toggle('on', frac != null); if (frac != null) once('boss', name, () => { $('boss').querySelector('b').textContent = name; $('boss').querySelector('span').textContent = title; }); if (frac != null) $('boss').querySelector('i').style.width = `${frac * 100}%`; }
 
 /* ---------- talking ---------- */
 let talk = null;
@@ -78,31 +83,67 @@ export function talkKey(code) {
 }
 $('talk').addEventListener('click', () => talkKey('Tap'));
 
+/* ---------- wardrobe ---------- */
+const HAIR_NAME = { short: 'Short', bun: 'Bun', tails: 'Pigtails', long: 'Long', curly: 'Curly', crop: 'Crop', spiky: 'Spiky', swept: 'Swept', curls: 'Curls', mohawk: 'Mohawk' };
+const BLADES = { steel: 'Steel', flame: 'Flame', ice: 'Ice', candy: 'Candy', star: 'Star', pirate: 'Pirate', crystal: 'Crystal', light: 'Light' }, GLIDES = { leaf: 'Leaf', cloud: 'Cloud', butterfly: 'Butterfly', kite: 'Kite', brolly: 'Umbrella', dragon: 'Dragon wings', rainbow: 'Rainbow', shell: 'Seashell' };
+export function wardrobe(look, colours, styles, outfits, set) {
+  const focus = document.activeElement?.id;
+  const button = (key, value, on, label, text) => { const b = el('button', text); b.id = `w-${key}-${value}`; b.setAttribute('aria-pressed', on); if (label) b.setAttribute('aria-label', label); b.onclick = () => set(key, value); return b; };
+  for (const key of ['skin', 'hair', 'scarf']) $(key + 'Row').replaceChildren(...colours[key].map((c, i) => { const b = button(key, i, look[key] === i, `${key} colour ${i + 1}`); b.style.background = c; return b; }));
+  $('whoRow').replaceChildren(...[['girl', 'Girl'], ['boy', 'Boy']].map(([v, text]) => button('who', v, look.who === v, '', text)));
+  $('rideTitle').hidden = $('rideRow').hidden = !look.mount; if (look.mount) $('rideRow').replaceChildren(...[['owl', 'Owl'], ['dragon', 'Dragon']].map(([v, text]) => button('mount', v, look.mount === v, '', text)));
+  $('bladeRow').replaceChildren(...Object.entries(BLADES).map(([v, text]) => button('blade', v, (look.blade || 'steel') === v, '', text)));
+  $('gliderRow').replaceChildren(...Object.entries(GLIDES).map(([v, text]) => button('glider', v, (look.glider || 'leaf') === v, '', text)));
+  $('styleRow').replaceChildren(...styles.map(s => button('style', s, look.style === s, '', HAIR_NAME[s])));
+  $('outfitRow').replaceChildren(...outfits.map(o => {
+    const b = button('outfit', o.id, look.outfit === o.id), dot = el('i'); dot.style.background = o.open || o.secret ? `linear-gradient(${o.coat} 62%, ${o.trim} 62%)` : ''; b.disabled = !o.open && !o.secret;
+    b.append(dot, el('b', o.name), el('small', look.outfit === o.id ? 'Wearing' : o.open ? 'Try it on' : o.secret ? '🔒 Password' : o.how)); return b;
+  }));
+  $('outfitCount').textContent = `${outfits.filter(o => o.open).length} of ${outfits.length}`;
+  if (focus?.startsWith('w-')) $(focus)?.focus();
+}
+
 /* ---------- maps ---------- */
-let base;
-const at = (v, s) => (v + SIZE / 2) / SIZE * s;
+let land, isles; // little pictures of every island, drawn once
+const tiles = all => { land ||= { x: 0, z: 0, span: SIZE, cv: drawMap() }; if (all) isles ||= isleMaps().map(({ q, span, cv }) => ({ x: q.x, z: q.z, span, cv })); return [land, ...(isles || [])]; };
+function chart(g, S, cx, cz, k, all) { g.fillStyle = '#2f8f97'; g.fillRect(0, 0, S, S); g.imageSmoothingEnabled = true; for (const t of tiles(all)) g.drawImage(t.cv, S / 2 + (t.x - t.span / 2 - cx) * k, S / 2 + (t.z - t.span / 2 - cz) * k, t.span * k, t.span * k); }
+function rooms(g, S, cx, cz, k, d) { // the rooms of a dungeon, seen from above
+  g.fillStyle = '#17122a'; g.fillRect(0, 0, S, S);
+  for (const q of d.rooms) { const w = q.h * 2 * k - 5; g.fillStyle = q.k === 'x' ? '#a02f3f' : q.done ? '#5f8f7a' : q.i === d.room ? '#6d6484' : '#3c3556'; g.fillRect(S / 2 + (q.x - cx) * k - w / 2, S / 2 + (q.z - cz) * k - w / 2, w, w); }
+  g.fillStyle = '#ffd166'; for (const q of d.gates) { g.beginPath(); g.arc(S / 2 + (q.x - cx) * k, S / 2 + (q.z - cz) * k, q.open ? 4 : 8, 0, 7); g.fill(); }
+}
 function pin(g, x, y, r, colour) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = colour; g.fill(); g.lineWidth = r * 0.45; g.strokeStyle = '#1c2430'; g.stroke(); }
 function arrow(g, x, y, r, yaw) {
   g.save(); g.translate(x, y); g.rotate(-yaw + Math.PI); g.beginPath(); g.moveTo(0, -r * 1.3); g.lineTo(r, r); g.lineTo(0, r * 0.45); g.lineTo(-r, r); g.closePath();
   g.fillStyle = '#ff5a3c'; g.fill(); g.lineWidth = r * 0.3; g.strokeStyle = '#fff'; g.stroke(); g.restore();
 }
-export function miniMap(p, yaw, goal, foes) {
-  base ||= drawMap();
-  const g = $('mini').getContext('2d'), S = 320, zoom = 2.7, bx = at(p.x, base.width), by = at(p.z, base.width), px = base.width / SIZE * zoom;
-  g.fillStyle = '#2f8f97'; g.fillRect(0, 0, S, S);
-  g.imageSmoothingEnabled = true; g.drawImage(base, S / 2 - bx * zoom, S / 2 - by * zoom, base.width * zoom, base.width * zoom);
+export function miniMap(p, yaw, goal, foes, pals = [], dun, wide = 1) {
+  const g = $('mini').getContext('2d'), S = 320, px = (dun ? 4.2 : 3.5) / wide; if (dun) rooms(g, S, p.x, p.z, px, dun); else chart(g, S, p.x, p.z, px, Math.max(Math.abs(p.x), Math.abs(p.z)) > 130);
   for (const f of foes) pin(g, S / 2 + (f.x - p.x) * px, S / 2 + (f.z - p.z) * px, 6, '#c24bd6');
-  if (goal) { let dx = (goal.x - p.x) * px, dy = (goal.z - p.z) * px; const d = Math.hypot(dx, dy), m = Math.min(1, 134 / (d || 1)); pin(g, S / 2 + dx * m, S / 2 + dy * m, 11, '#ffd166'); }
+  if (goal) { let dx = (goal.x - p.x) * px, dy = (goal.z - p.z) * px; const m = Math.min(1, 134 / (Math.hypot(dx, dy) || 1)); pin(g, S / 2 + dx * m, S / 2 + dy * m, 11, '#ffd166'); }
+  for (const f of pals) { let dx = (f.x - p.x) * px, dy = (f.z - p.z) * px; const m = Math.min(1, 140 / (Math.hypot(dx, dy) || 1)); pin(g, S / 2 + dx * m, S / 2 + dy * m, 10, f.colour); } // friends stay on the edge when far away
   arrow(g, S / 2, S / 2, 14, yaw);
 }
-export function bigMap(p, yaw, goal, fires, npcs) {
-  base ||= drawMap();
-  const g = $('mapView').getContext('2d'), S = 840, span = 316, at = v => (v + span / 2) / span * S, cut = base.width * span / SIZE, off = (base.width - cut) / 2;
-  g.drawImage(base, off, off, cut, cut, 0, 0, S, S);
-  for (const f of fires) pin(g, at(f.x), at(f.z), 8, '#ff8a3c');
-  for (const n of npcs) pin(g, at(n.x), at(n.z), 6, '#fff4e2');
-  g.textAlign = 'center'; g.lineJoin = 'round'; g.font = '400 30px Caprasimo, Georgia, serif';
-  for (const q of Object.values(PLACE)) { const x = at(q.x), y = at(q.z) + (q === PLACE.light ? 58 : -44); g.lineWidth = 8; g.strokeStyle = '#0c3440'; g.strokeText(q.name, x, y); g.fillStyle = '#fff4e2'; g.fillText(q.name, x, y); }
-  if (goal) pin(g, at(goal.x), at(goal.z), 14, '#ffd166');
-  arrow(g, at(p.x), at(p.z), 16, yaw);
+export function bigMap(p, yaw, goal, fires, npcs, pals, { wide, q, dun, doors }) {
+  const g = $('mapView').getContext('2d'), S = 840; let cx = 0, cz = 0, span = 316;
+  if (dun) { const xs = dun.rooms.flatMap(o => [o.x - o.h, o.x + o.h]), zs = dun.rooms.flatMap(o => [o.z - o.h, o.z + o.h]); cx = (Math.min(...xs) + Math.max(...xs)) / 2; cz = (Math.min(...zs) + Math.max(...zs)) / 2; span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) + 14; } else if (wide) { span = 1060; cz = -25; } else if (q) { cx = q.x; cz = q.z; span = 230; }
+  const k = S / span, X = v => S / 2 + (v - cx) * k, Z = v => S / 2 + (v - cz) * k, text = (t, x, z, size) => { g.font = `400 ${size}px Caprasimo, Georgia, serif`; g.lineWidth = 8; g.strokeStyle = '#0c3440'; g.strokeText(t, x, z); g.fillStyle = '#fff4e2'; g.fillText(t, x, z); };
+  g.textAlign = 'center'; g.lineJoin = 'round';
+  if (dun) rooms(g, S, cx, cz, k, dun); else {
+    chart(g, S, cx, cz, k, true);
+    if (!wide) { for (const f of fires) pin(g, X(f.x), Z(f.z), 8, '#ff8a3c'); for (const n of npcs) pin(g, X(n.x), Z(n.z), 6, '#fff4e2'); }
+    for (const d of doors) { const x = X(d.x), z = Z(d.z), r = wide ? 9 : 13; g.save(); g.translate(x, z); g.rotate(Math.PI / 4); g.fillStyle = d.done ? '#7be08f' : d.open ? '#c79bff' : '#6b6478'; g.fillRect(-r, -r, r * 2, r * 2); g.lineWidth = 4; g.strokeStyle = '#1c2430'; g.strokeRect(-r, -r, r * 2, r * 2); g.restore(); if (!wide) text(d.name, x, z + 40, 21); }
+    if (wide) { text('Pebble Island', X(0), Z(-165), 34); for (const i of ISLES) text(i.name, X(i.x), Z(i.z - i.r - 14), 32); } else if (!q) for (const i of Object.values(PLACE)) text(i.name, X(i.x), Z(i.z) + (i === PLACE.light ? 58 : -44), 30);
+  }
+  if (goal) pin(g, X(goal.x), Z(goal.z), 14, '#ffd166');
+  for (const f of pals) { pin(g, X(f.x), Z(f.z), 12, f.colour); g.font = '700 24px sans-serif'; g.lineWidth = 6; g.strokeStyle = '#0c3440'; g.strokeText(f.name, X(f.x), Z(f.z) - 20); g.fillStyle = '#fff'; g.fillText(f.name, X(f.x), Z(f.z) - 20); }
+  arrow(g, X(p.x), Z(p.z), 16, yaw);
+}
+export function book(s, chapters, dungeons, next, top) {
+  $('bookNote').textContent = s.lv >= top ? 'Level 60. There is nothing left to teach you!' : `Level ${s.lv}. ${next - s.xp} more experience to level ${s.lv + 1}. ${s.beat.length} of ${dungeons.length} dungeons beaten.`;
+  $('bookList').replaceChildren(...chapters.map((c, i) => {
+    const box = el('section'), list = el('ul'); box.append(el('h3', `Chapter ${i + 1}: ${c.name}`), el('p', c.place), list);
+    for (const d of dungeons.filter(q => q.ch === i)) { const done = s.beat.includes(d.id), li = el('li', null, done ? 'done' : s.lv >= d.need ? 'open' : 'shut'); li.append(el('b', d.name), el('span', done ? `${d.boss} beaten` : s.lv >= d.need ? 'Ready for you' : `Needs level ${d.need}`)); list.append(li); }
+    return box;
+  }));
 }

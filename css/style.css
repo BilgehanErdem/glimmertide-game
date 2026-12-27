@@ -35,7 +35,7 @@ body.title::before{content:"";position:fixed;inset:35% 0 0;background:linear-gra
 #purse{display:flex;align-items:center;gap:8px;font-size:24px;text-shadow:0 2px 4px #0c3440}
 #purse svg{width:28px;fill:var(--gold);filter:drop-shadow(0 2px 2px #0005)}
 #purse .line{fill:none;stroke:#c97c2c;stroke-width:1.5}
-#quest{position:absolute;left:20px;top:104px;width:min(280px,46vw);background:#0c3440cc;border-radius:14px;padding:12px 16px;font-size:15px}
+#quest{margin-top:4px;width:min(280px,46vw);background:#0c3440cc;border-radius:14px;padding:12px 16px;font-size:15px}
 #quest b{font-family:var(--show);font-weight:400;font-size:18px;color:var(--gold)}
 #quest ul{list-style:none;margin:4px 0 0;padding:0}
 #quest li{padding-left:24px;position:relative;line-height:1.35;margin:5px 0}
@@ -51,7 +51,7 @@ body.title::before{content:"";position:fixed;inset:35% 0 0;background:linear-gra
 #boss.on{display:block}
 #boss b{font-family:var(--show);font-weight:400;font-size:26px;text-shadow:0 2px 6px #000}
 #boss div{height:18px;border-radius:9px;background:#1a1026cc;border:3px solid var(--cream);overflow:hidden}
-#boss div i{display:block;height:100%;width:100%;background:#a86bff;transition:width .25s}
+#boss div i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a4d,#ffb84d);transition:width .25s}
 #place{position:absolute;top:19%;left:0;right:0;text-align:center;font:400 clamp(34px,6vw,58px)/1 var(--show);text-shadow:0 3px 14px #0c3440;opacity:0;transition:opacity .7s}
 #place.on{opacity:1}
 #toast{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(520px,84vw);background:var(--cream);color:var(--ink);font-weight:700;border-radius:14px;padding:12px 20px;text-align:center;opacity:0;transition:opacity .25s}
@@ -96,12 +96,86 @@ body.touch #more,body.touch #powers,body.touch #titleKeys,body.touch #prompt kbd
 @media(max-width:760px),(max-height:520px){
   #mapBtn{width:96px;height:96px;right:12px;top:12px;border-width:4px}
   #stats{left:12px;top:10px}#hearts svg{width:25px;height:24px}
-  #quest{left:12px;top:82px;padding:8px 12px;font-size:13px;width:min(230px,54vw)}
+  #quest{padding:8px 12px;font-size:13px;width:min(230px,54vw)}
   #quest b{font-size:15px}#toast{top:228px;width:84vw}#place{top:322px}
-  #prompt{bottom:196px}#boss{bottom:auto;top:128px;width:56vw}
+  #prompt{bottom:196px}#boss{bottom:auto;top:304px;width:64vw}
   #boss b{font-size:19px}#boss div{height:14px}
   #titleScreen p{font-size:17px}.sheet>div{padding:22px 18px}
 }
 @media(max-height:520px){#toast{top:12px;width:auto;max-width:44vw}#place{top:32%}#prompt{bottom:24px}#boss{top:12px}#quest li.done{display:none}#titleScreen h1{font-size:56px}#titleScreen p{margin:8px 0 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #titleScreen #trouble{background:var(--cream);color:var(--ink);text-shadow:none;border-radius:14px;padding:14px 18px;margin:16px 0 0;font-size:17px;user-select:text;-webkit-user-select:text}
+
+#fade{position:fixed;inset:0;background:#0c3440;opacity:0;pointer-events:none;z-index:4}
+#fade.go{animation:fade .6s}
+@keyframes fade{from{opacity:1}to{opacity:0}}
+#dress{position:fixed;right:18px;top:18px;bottom:18px;width:min(440px,44vw);background:#0c3440ee;border-radius:24px;padding:22px 24px;overflow-y:auto;touch-action:pan-y;z-index:2}
+#dress h2{font-size:36px;color:var(--gold)}
+#dress h3{font-size:16px;margin:16px 0 8px}
+#dress h3 span{font-weight:400;opacity:.85}
+#dress .row{position:sticky;bottom:-22px;background:var(--deep);margin:18px -24px -22px;padding:14px 24px}
+#outfitRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#outfitRow button{display:grid;justify-items:center;align-content:start;gap:3px;padding:10px 5px;text-align:center;font-size:14px}
+#outfitRow i{width:34px;height:34px;border-radius:50%;background:#fff3;border:2px solid var(--cream)}
+#outfitRow small{font-size:13px;font-weight:400;line-height:1.2}
+#outfitRow button:disabled{background:#ffffff12}#outfitRow button:disabled i{border-style:dashed}
+#dress [aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}
+.picks{display:flex;flex-wrap:wrap;gap:8px}.picks button{padding:10px 14px;font-size:15px;min-height:44px}
+.dots{display:flex;flex-wrap:wrap;gap:10px}.dots button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:3px solid #fff4e2}
+#dress .dots [aria-pressed=true]{outline-offset:2px}
+@media(max-width:760px){#dress{left:0;right:0;bottom:0;top:46%;width:auto;border-radius:24px 24px 0 0;padding:16px 16px 22px}#dress h2{display:none}#dress h3{margin-top:12px}#dress h3:first-of-type{margin-top:0}#dress .row{margin:16px -16px -22px;padding:12px 16px}}
+
+#bag{position:absolute;left:20px;bottom:20px;display:flex;flex-wrap:wrap;gap:10px;width:150px}
+#hud #bag button{position:relative;width:68px;height:68px;padding:8px;background:#0c3440cc;border:3px solid var(--cream);border-radius:18px}
+#bag svg{width:100%;height:100%;display:block}
+#bag b{position:absolute;right:-7px;top:-9px;min-width:26px;padding:2px 6px;border-radius:13px;background:var(--gold);color:var(--ink);font-size:16px}
+#bag kbd{position:absolute;left:-7px;bottom:-7px;margin:0}
+#bag .none svg{opacity:.35;filter:grayscale(1)}#bag .none b{background:#c9c4ba}
+#hud #bag .low{animation:want .8s infinite alternate}
+@keyframes want{to{background:var(--coral);transform:scale(1.1)}}
+#boost{width:100%;font-weight:700;font-size:16px;color:var(--gold);text-shadow:0 1px 5px #000c;visibility:hidden}
+#boost.on{visibility:visible}
+#boost div{height:12px;border-radius:6px;background:#0c3440cc;border:2px solid var(--cream);overflow:hidden}
+#boost i{display:block;height:100%;background:var(--gold)}
+body.touch #bag{left:26px;bottom:180px}body.touch #bag kbd{display:none}
+body.touch #hud #bag button{width:56px;height:56px}
+@media(prefers-reduced-motion:reduce){#hud #bag .low{animation:none;background:var(--coral)}}
+@media(max-height:520px){body.touch #bag{left:182px;bottom:26px}}
+
+#hud #dressBtn{position:absolute;right:62px;top:192px;width:72px;height:72px;padding:9px;border-radius:50%;background:var(--cream);border:4px solid var(--coral);box-shadow:0 4px 12px #0005}
+#hud #dressBtn:hover{background:#fff}
+#dressBtn svg{width:100%;height:100%;display:block}
+#dressBtn kbd{position:absolute;right:-8px;bottom:-4px;margin:0;background:var(--coral)}
+body.touch #dressBtn kbd{display:none}
+@media(max-width:760px),(max-height:520px){#hud #dressBtn{width:54px;height:54px;padding:6px;right:33px;top:118px}body.touch #hud #dressBtn{right:74px;top:112px}}
+
+#tBlock{right:26px;bottom:202px}
+@media(max-height:520px){#tBlock{right:204px;bottom:26px}}
+#boss b{letter-spacing:.02em}#boss span{margin-left:10px;color:#ffd98a;font-weight:700;text-shadow:0 2px 5px #000}
+
+/* playing with friends */
+#friends{z-index:5}#friends label{display:grid;gap:7px;font-weight:700}#joinForm,#crewInfo{display:grid;gap:18px}
+#joinForm[hidden],#crewInfo[hidden]{display:none}
+#friends input{font:inherit;font-size:20px;font-weight:700;min-width:0;width:100%;box-sizing:border-box;color:var(--ink);background:var(--cream);border:0;border-radius:12px;padding:12px 16px}
+#codeIn{text-transform:uppercase;letter-spacing:.18em}.pair{display:flex;gap:12px;align-items:center}
+#codeOut{font-family:var(--show);font-weight:400;font-size:46px;letter-spacing:.14em;color:var(--gold);line-height:1.1;user-select:all}
+#crewList{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:18px}#crewList li{display:flex;align-items:center;gap:10px}#crewList i{width:14px;height:14px;border-radius:50%;border:2px solid var(--cream)}#crewList span{margin-left:auto;opacity:.8}
+#crewNote:empty{display:none}
+#hud #crew{justify-self:start;align-self:flex-start;min-height:36px;padding:6px 13px;font-size:15px;background:#0c3440cc;border:2px solid #7fe0ee;border-radius:18px}
+#hud #crew[hidden]{display:none}
+#whoRow{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}#whoRow button{font-size:19px;padding:12px}
+
+/* levels, book, rides and the secret */
+#level{display:flex;align-items:center;gap:10px;font-size:18px;text-shadow:0 2px 4px #0c3440}
+#level div{width:130px;height:12px;border-radius:6px;background:#0c3440cc;border:2px solid var(--cream);overflow:hidden}#level i{display:block;height:100%;width:0;background:#7dffb0}
+#hearts.many svg{width:22px;height:21px}#hearts.many{max-width:270px;gap:3px}
+#gear{position:absolute;right:18px;top:284px;display:flex;gap:10px;justify-content:center;width:160px}
+#hud #gear button{position:relative;width:46px;height:46px;min-height:0;padding:6px;border-radius:50%;background:var(--cream);border:3px solid #8a4fc4}#hud #gear button.in{background:var(--gold);border-color:var(--coral)}
+#gear svg{width:100%;height:100%;display:block}#gear kbd{position:absolute;right:-7px;bottom:-8px;margin:0;padding:3px 6px;font-size:12px;background:var(--coral)}body.touch #gear kbd{display:none}
+#marker2{position:absolute;left:0;top:0;text-align:center;font-weight:700;font-size:14px;text-shadow:0 1px 4px #000a;will-change:transform}#marker2 i{display:block;width:16px;height:16px;background:#c79bff;border:3px solid var(--ink);border-radius:50%;margin:0 auto 5px}#marker2 span{white-space:nowrap}
+#book>div{max-height:92vh;grid-template-rows:auto auto minmax(0,1fr) auto;width:min(860px,100%)}#bookList{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;touch-action:pan-y}
+#bookList h3{font:400 19px/1.2 var(--show);color:var(--gold);margin:0}#bookList p{opacity:.85;font-size:15px}#bookList ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+#bookList li{background:#ffffff1a;border-radius:10px;padding:8px 12px;display:grid;border-left:6px solid #6b6478}#bookList li span{font-size:14px}#bookList .open{border-color:#c79bff}#bookList .done{border-color:#7be08f}#bookList .shut{color:#cfd6d8}
+#secret{z-index:6}#secret>div{width:min(440px,100%)}#password{font:inherit;font-size:22px;font-weight:700;width:100%;color:var(--ink);background:var(--cream);border:0;border-radius:12px;padding:13px 16px;user-select:text;-webkit-user-select:text}#secretNote:empty{display:none}#secretNote{color:#ffb3a0;font-weight:700}
+@media(max-width:760px),(max-height:520px){#gear{top:182px;right:12px;width:auto;flex-direction:column;gap:8px}#level{font-size:15px}#level div{width:86px}#quest li.done{display:none}#hearts.many svg{width:18px;height:17px}}
+@media(max-height:520px){#gear{top:12px;right:120px;flex-direction:row}}

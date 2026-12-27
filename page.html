@@ -15,15 +15,29 @@
 <div id="hud">
   <div id="stats">
     <div id="hearts" aria-label="Health"></div>
+    <div id="level"><b id="levelText">Level 1</b><div><i></i></div></div>
     <div id="purse"><svg viewBox="0 0 24 24"><path d="M12 21 3 10a9 9 0 0 1 18 0z"/><path d="M12 20V3M12 20 7 5M12 20l5-15" class="line"/></svg><b id="shells">0</b></div>
+    <button id="crew" hidden></button>
+    <div id="quest"><b id="questName"></b><ul id="questList"></ul></div>
   </div>
-  <div id="quest"><b id="questName"></b><ul id="questList"></ul></div>
   <button id="mapBtn" aria-label="Open map"><canvas id="mini" width="320" height="320"></canvas></button>
+  <button id="dressBtn" aria-label="Customize your character"><svg viewBox="0 0 32 32"><path fill="#ff8fa3" d="M10 3h3c0 3 6 3 6 0h3l1 8-3 4 7 13c-6 3-16 3-22 0l7-13-3-4z"/><path fill="#ffd166" d="M11.500 13.500h9l-.7 2.500h-7.600z"/><path d="M12 19l-3 8M16 19v9M20 19l3 8" stroke="#e0607c" stroke-width="1.500" fill="none"/></svg><kbd>C</kbd></button>
+  <div id="gear">
+    <button id="bookBtn" aria-label="Adventure book: all dungeons"><svg viewBox="0 0 32 32"><path fill="#8a4fc4" d="M5 5h19a3 3 0 0 1 3 3v19H8a3 3 0 0 1-3-3z"/><path fill="#fff4e2" d="M8 23h17v3H8.500a1.500 1.500 0 0 1 0-3z"/><path fill="#ffd166" d="m16 8 2 4 4.500.5-3.300 3 .9 4.400L16 17.700l-4 2.200.9-4.400-3.400-3 4.500-.5z"/></svg><kbd>L</kbd></button>
+    <button id="rideBtn" aria-label="Ride your owl or dragon" hidden><svg viewBox="0 0 32 32"><path fill="#4fa3e0" d="M3 9c8-5 17-3 25 6-4-1-6 0-7 2-3-1-5 0-6 3-3-2-5-1-6 1C9 15 7 11 3 9z"/><path fill="#bfe6ff" d="M8 9c5-1 10 0 14 4-6-1-10-2-14-4z"/></svg><kbd>R</kbd></button>
+    <button id="boatBtn" aria-label="Board your boat or step ashore" hidden><svg viewBox="0 0 32 32"><path fill="#fff" stroke="#2f7f95" stroke-width="1.500" d="M15 4v16H5zM17 7l9 13h-9z"/><path fill="#c4523a" d="M3 22h26l-4 6H7z"/></svg><kbd>B</kbd></button>
+  </div>
   <div id="marker"><i></i><span></span></div>
-  <div id="boss"><b>The Murk</b><div><i></i></div></div>
+  <div id="marker2"><i></i><span></span></div>
+  <div id="boss"><b>???</b><span>The Final Boss</span><div><i></i></div></div>
   <div id="place"></div>
   <div id="toast" role="status"></div>
   <button id="prompt"></button>
+  <div id="bag">
+    <div id="boost"><span>Motivated!</span><div><i></i></div></div>
+    <button id="apple"><svg viewBox="0 0 32 32"><path fill="#e8392f" d="M16 10c-3-3-11-2-11 7 0 7 5 12 8 12 2 0 2-1 3-1s1 1 3 1c3 0 8-5 8-12 0-9-8-10-11-7z"/><path d="M16 10c0-3 1-5 2-6" fill="none" stroke="#8a5f3f" stroke-width="2.4" stroke-linecap="round"/><path fill="#7ec24f" d="M18 7c2-4 6-4 8-3-1 3-4 5-8 3z"/></svg><b>0</b><kbd>1</kbd></button>
+    <button id="water"><svg viewBox="0 0 32 32"><path fill="#2b6cb0" d="M12 2h8v5h-8z"/><path fill="#6fd3f7" d="M12 8h8c0 3 4 3 4 7v12a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V15c0-4 4-4 4-7z"/><path fill="#fff" d="M8 17h16v7H8z"/><path fill="#2f9fd8" d="M16 18c2 2 2.500 3 2.500 3.500a2.500 2.500 0 0 1-5 0c0-.5.5-1.500 2.500-3.500z"/></svg><b>0</b><kbd>2</kbd></button>
+  </div>
   <div id="powers"></div>
 </div>
 
@@ -31,6 +45,7 @@
   <div id="stick"><i></i></div>
   <button data-key="KeyQ" id="tBolt">Bolt</button>
   <button data-key="ShiftLeft" id="tDodge">Dodge</button>
+  <button data-key="KeyF" id="tBlock">Block</button>
   <button data-key="KeyJ" id="tHit">Sword</button>
   <button data-key="Space" id="tJump">Jump</button>
   <button id="tPause" aria-label="Pause">II</button>
@@ -41,23 +56,64 @@
 <section id="titleScreen">
   <h1>GlimmerTide</h1>
   <p>The island lamp has gone out, and something in the dark is glad of it. Find the three light shards and bring back the morning.</p>
-  <div class="row"><button id="start" class="big" disabled>Building the island</button><button id="fresh" hidden>New game</button></div>
+  <div class="row"><button id="start" class="big" disabled>Building the island</button><button id="fresh" hidden>New game</button><button id="titleFriends">Play with friends</button></div>
   <p id="trouble" role="alert" hidden></p>
   <p class="keys" id="titleKeys"><kbd>W A S D</kbd> move <kbd>Mouse</kbd> look <kbd>Space</kbd> jump <kbd>Click</kbd> sword <kbd>E</kbd> talk</p>
 </section>
 
 <section id="pause" class="sheet" hidden><div>
-  <h2>Paused</h2>
-  <div class="row"><button id="resume" class="big">Keep playing</button><button id="mute">Sound: on</button><button id="stuck">Return to campfire</button></div>
+  <h2 id="pauseTitle">Paused</h2>
+  <div class="row"><button id="resume" class="big">Keep playing</button><button id="pauseFriends">Play with friends</button><button id="pauseDress">Customize</button><button id="pauseBook">Dungeons</button><button id="mute">Sound: on</button><button id="stuck">Return to campfire</button></div>
   <label for="sens">Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
   <dl id="controls"></dl>
 </div></section>
 
-<section id="bigMap" class="sheet" hidden><div><h2>The island</h2><canvas id="mapView" width="840" height="840"></canvas><div class="row"><button id="mapClose" class="big">Close map</button></div></div></section>
+<section id="bigMap" class="sheet" hidden><div><h2 id="mapTitle">The island</h2><canvas id="mapView" width="840" height="840"></canvas><div class="row"><button id="mapClose" class="big">Close map</button><button id="mapWide">Whole sea</button></div></div></section>
+
+<section id="book" class="sheet" hidden aria-label="Adventure book"><div><h2>Adventure book</h2><p id="bookNote"></p><div id="bookList"></div><div class="row"><button id="bookClose" class="big">Close book</button></div></div></section>
+
+<section id="secret" class="sheet" hidden role="dialog" aria-label="Password"><div>
+  <h2>Password</h2>
+  <p>This outfit is a secret. Type the password to wear it.</p>
+  <input id="password" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Password">
+  <p id="secretNote" role="status"></p>
+  <div class="row"><button id="secretGo" class="big">Unlock</button><button id="secretNo">Back</button></div>
+</div></section>
+
+<section id="friends" class="sheet" hidden aria-label="Play with friends"><div>
+  <h2>Play with friends</h2>
+  <div id="joinForm">
+    <label for="nick">Your name <input id="nick" maxlength="14" autocomplete="off" placeholder="Explorer"></label>
+    <div class="row"><button id="makeCode" class="big">Start a new group</button></div>
+    <label for="codeIn">Or type a friend's code <span class="pair"><input id="codeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"><button id="joinCode">Join</button></span></label>
+  </div>
+  <div id="crewInfo" hidden>
+    <p>Your friends type this code to join you:</p>
+    <div class="pair"><b id="codeOut"></b><button id="copyCode">Copy</button></div>
+    <ul id="crewList"></ul>
+  </div>
+  <p id="crewNote" role="status"></p>
+  <div class="row"><button id="friendsDone" class="big">Play</button><button id="leaveCrew" hidden>Leave group</button></div>
+</div></section>
+
+<div id="fade"></div>
+<section id="dress" hidden aria-label="Customize your character">
+  <h2>Customize</h2>
+  <div id="whoRow" class="picks" role="group" aria-label="Girl or boy"></div>
+  <h3>Sword</h3><div id="bladeRow" class="picks"></div>
+  <h3>Glider</h3><div id="gliderRow" class="picks"></div>
+  <h3>Outfits <span id="outfitCount"></span></h3><div id="outfitRow"></div>
+  <h3 id="rideTitle" hidden>Your ride</h3><div id="rideRow" class="picks" hidden></div>
+  <h3>Hair style</h3><div id="styleRow" class="picks"></div>
+  <h3>Hair colour</h3><div id="hairRow" class="dots"></div>
+  <h3>Skin</h3><div id="skinRow" class="dots"></div>
+  <h3>Scarf</h3><div id="scarfRow" class="dots"></div>
+  <div class="row"><button id="dressDone" class="big">Done</button><button id="dressMix">Surprise me</button></div>
+</section>
 
 <section id="ending" class="sheet" hidden><div>
   <h2>Morning comes back</h2>
-  <p>The great lamp turns once more. Boats find their way home, the Murk melts into harmless fog, and Pebble Harbour has a new hero.</p>
+  <p>The great lamp turns once more. Boats find their way home, the monster melts into harmless fog, and Pebble Harbour has a new hero.</p>
   <dl id="score"></dl>
   <div class="row"><button id="onward" class="big">Keep exploring</button><button id="again">Start a new game</button></div>
 </div></section>

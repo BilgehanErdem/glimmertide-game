@@ -27,6 +27,15 @@ export const PLACE = {
   ruins: { x: 92, z: 4, name: 'Sun Ruins' },
   peak: { x: 0, z: -98, name: 'Frostpeak' },
 };
+// Far islands, one for each later chapter. They are out of swimming range, so you need a ride.
+const ring = (x, z) => [-90, 30, 150].map(a => ({ x: x + Math.cos(a * Math.PI / 180) * 58, z: z + Math.sin(a * Math.PI / 180) * 58 })); // where the three dungeon doors stand
+export const ISLES = [
+  { id: 'ember', name: 'Ember Isle', x: 400, z: 260, r: 92, s: 1, bump: 5, a: '#6b4a44', b: '#52393a', sand: '#7a6a66', rock: '#3d3036', top: '#ff7a3c', line: 38 },
+  { id: 'gloom', name: 'Gloomcap Isle', x: -400, z: 250, r: 90, s: 2.2, bump: 9, a: '#4d7a5e', b: '#5b5a86', sand: '#8c86a8', rock: '#4a4564', top: '#7d6fb0', line: 60 },
+  { id: 'frost', name: 'Frostbell Isle', x: -390, z: -300, r: 90, s: 3.7, bump: 10, a: '#eef6fb', b: '#cfe4f2', sand: '#b9d3e4', rock: '#7f9bb8', top: '#ffffff', line: 14 },
+  { id: 'star', name: 'Starfall Isle', x: 390, z: -310, r: 92, s: 5.1, bump: 7, a: '#7a6bd0', b: '#9a7fe0', sand: '#ffd9ec', rock: '#4b3f8f', top: '#ffc6e6', line: 13 },
+].map(q => ({ ...q, doors: ring(q.x, q.z), camp: { x: q.x, z: q.z + 62 } }));
+const ISPAN = 230, IN = 104, ICELL = ISPAN / IN;
 const away = (p, x, z) => Math.hypot(x - p.x, z - p.z);
 
 const ROADS = [
@@ -59,18 +68,43 @@ function shape(x, z) {
   return h;
 }
 
+function isleShape(q, x, z) {
+  const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
+  const edge = q.r + 6 * Math.sin(a * 3 + q.s) + 4 * Math.sin(a * 7 + q.s * 2), land = smooth(edge + 12, edge - 14, d);
+  let h = -8 + land * 11.6 + land * (fbm(x * 0.03 + q.s, z * 0.03) - 0.45) * q.bump;
+  if (q.id === 'ember') h += 36 * smooth(44, 11, d) - 20 * smooth(11, 4, d);
+  if (q.id === 'gloom') h += land * 7 * smooth(30, 8, d);
+  if (q.id === 'frost') h += land * 26 * smooth(0.5, 0.85, noise(x * 0.05 + 7, z * 0.05)) * smooth(48, 24, d);
+  if (q.id === 'star') h += land * (5 * smooth(46, 42, d) + 5 * smooth(30, 26, d) + 6 * smooth(15, 11, d));
+  for (const p of [...q.doors, q.camp]) h = lerp(h, 4.2, smooth(20, 10, away(p, x, z)));
+  return h;
+}
+
 export const SIZE = 420, N = 230, CELL = SIZE / N;
 const grid = new Float32Array((N + 1) * (N + 1));
 for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) grid[j * (N + 1) + i] = shape(i * CELL - SIZE / 2, j * CELL - SIZE / 2);
 
-// Height of the drawn mesh (same triangles), so feet always meet the ground.
-export function ground(x, z) {
-  const u = clamp((x + SIZE / 2) / CELL, 0, N - 0.001), v = clamp((z + SIZE / 2) / CELL, 0, N - 0.001);
-  const i = Math.floor(u), j = Math.floor(v), fx = u - i, fz = v - j, k = j * (N + 1) + i;
-  const a = grid[k], d = grid[k + 1], b = grid[k + N + 1], c = grid[k + N + 2];
+for (const q of ISLES) {
+  q.x0 = q.x - ISPAN / 2; q.z0 = q.z - ISPAN / 2; q.grid = new Float32Array((IN + 1) ** 2);
+  for (let j = 0; j <= IN; j++) for (let i = 0; i <= IN; i++) q.grid[j * (IN + 1) + i] = isleShape(q, q.x0 + i * ICELL, q.z0 + j * ICELL);
+}
+export const isleAt = (x, z) => ISLES.find(q => Math.abs(x - q.x) < ISPAN / 2 && Math.abs(z - q.z) < ISPAN / 2);
+function read(grid, n, u, v) {
+  const i = Math.floor(u), j = Math.floor(v), fx = u - i, fz = v - j, k = j * (n + 1) + i;
+  const a = grid[k], d = grid[k + 1], b = grid[k + n + 1], c = grid[k + n + 2];
   return fx + fz <= 1 ? a + (d - a) * fx + (b - a) * fz : c + (b - c) * (1 - fx) + (d - c) * (1 - fz);
 }
+export const UNDER = 1500, pit = { floor: null }; // dungeons are far to the east; the one you are in says how high its floor is
+
+// Height of the drawn mesh (same triangles), so feet always meet the ground.
+export function ground(x, z) {
+  if (x > UNDER) return pit.floor ? pit.floor(x, z) : -30;
+  if (Math.abs(x) > SIZE / 2 || Math.abs(z) > SIZE / 2) { const q = isleAt(x, z); return q ? read(q.grid, IN, clamp((x - q.x0) / ICELL, 0, IN - 0.001), clamp((z - q.z0) / ICELL, 0, IN - 0.001)) : -8; }
+  const u = clamp((x + SIZE / 2) / CELL, 0, N - 0.001), v = clamp((z + SIZE / 2) / CELL, 0, N - 0.001);
+  return read(grid, N, u, v);
+}
 export function slope(x, z) {
+  if (x > UNDER) return { gx: 0, gz: 0, s: 0 };
   const e = 0.9, gx = (ground(x + e, z) - ground(x - e, z)) / (2 * e), gz = (ground(x, z + e) - ground(x, z - e)) / (2 * e);
   return { gx, gz, s: Math.hypot(gx, gz) };
 }
@@ -81,7 +115,8 @@ const C = Object.fromEntries(Object.entries({
 }).map(([k, v]) => [k, new THREE.Color(v)]));
 
 export function tint(x, z, h, s, out = new THREE.Color(), j = noise(x * 1.7, z * 1.7)) {
-  const n = noise(x * 0.12, z * 0.12);
+  const n = noise(x * 0.12, z * 0.12), q = (Math.abs(x) > SIZE / 2 || Math.abs(z) > SIZE / 2) && isleAt(x, z);
+  if (q) return isleTint(q, x, z, h, s, out, j, n);
   out.copy(C.grass).lerp(C.grass2, n);
   out.lerp(j > 0.5 ? C.moss : C.moss2, smooth(58, 34, away(PLACE.wood, x, z) + n * 10));
   out.lerp(n > 0.5 ? C.dune : C.dune2, smooth(48, 32, away(PLACE.ruins, x, z) + n * 8));
@@ -96,8 +131,20 @@ export function tint(x, z, h, s, out = new THREE.Color(), j = noise(x * 1.7, z *
   return out.multiplyScalar(0.94 + j * 0.1);
 }
 
-export function makeTerrain() {
-  const geo = new THREE.PlaneGeometry(SIZE, SIZE, N, N).rotateX(-Math.PI / 2);
+function isleTint(q, x, z, h, s, out, j, n) {
+  const c = q.c ||= Object.fromEntries(['a', 'b', 'sand', 'rock', 'top'].map(k => [k, new THREE.Color(q[k])])), d = away(q, x, z);
+  out.copy(c.a).lerp(c.b, smooth(0.35, 0.65, n));
+  if (s > 0.8) out.lerp(c.rock, smooth(0.8, 1.2, s));
+  if (h > q.line - 2) out.lerp(c.top, smooth(q.line - 2, q.line + 2, h + n * 2));
+  if (q.id === 'ember') { if (d < 10) out.set('#ff6a2c'); else { const v = Math.abs(Math.sin(Math.atan2(z - q.z, x - q.x) * 4 + Math.sin(d * 0.22) * 1.3)); if (d < 40 && v < 0.16) out.set(j > 0.5 ? '#ff8a3c' : '#ff5a2a'); } }
+  out.lerp(c.sand, smooth(2.4, 1.3, h + n * 0.5)); out.lerp(C.deep, smooth(0, -4, h));
+  return out.multiplyScalar(0.94 + j * 0.1);
+}
+
+export function makeTerrain() { return group(patch(SIZE, N, 0, 0, grid), ...ISLES.map(q => patch(ISPAN, IN, q.x, q.z, q.grid))); }
+const group = (...kids) => { const g = new THREE.Group(); g.add(...kids); return g; };
+function patch(SIZE, N, cx, cz, grid) {
+  const geo = new THREE.PlaneGeometry(SIZE, SIZE, N, N).rotateX(-Math.PI / 2).translate(cx, 0, cz);
   const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, grid[i]);
   const flat = geo.toNonIndexed(), q = flat.attributes.position, col = new Float32Array(q.count * 3), c = new THREE.Color();
@@ -129,16 +176,17 @@ export function makeSea() {
   tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
   const mat = new THREE.ShaderMaterial({
     transparent: true,
-    uniforms: { map: { value: tex }, time: sky.time, low: sky.low, glow: sky.glow, sun: sky.sun, size: { value: SIZE } },
+    uniforms: { map: { value: tex }, time: sky.time, low: sky.low, glow: sky.glow, sun: sky.sun, size: { value: SIZE }, isles: { value: ISLES.map(q => new THREE.Vector3(q.x, q.z, q.r)) } },
     vertexShader: `varying vec3 w; uniform float time;
       void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz;
         gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `varying vec3 w; uniform sampler2D map; uniform float time,size; uniform vec3 low,glow,sun;
+    fragmentShader: `varying vec3 w; uniform sampler2D map; uniform float time,size; uniform vec3 low,glow,sun; uniform vec3 isles[4];
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
       void main(){
         vec2 uv=w.xz/size+.5; float inside=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
         float depth=mix(8.,8.-texture2D(map,uv).r*10.,inside);
+        for(int i=0;i<4;i++) depth=min(depth,max(.9,(length(w.xz-isles[i].xy)-isles[i].z)*.28));
         float a=n(w.xz*.35+time*.35), b=n(w.xz*.8-time*.5);
         vec3 c=mix(vec3(.10,.62,.60),vec3(.015,.21,.30),smoothstep(.2,6.5,depth+a));
         vec3 v=normalize(cameraPosition-w); vec3 nn=normalize(vec3(a-.5,3.2,b-.5));
@@ -179,11 +227,11 @@ export function makeSky() {
 }
 
 // Small top-down picture of the island for the map.
-export function drawMap(size = 420) {
+export function drawMap(size = 420, cx = 0, cz = 0, span = SIZE) {
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const g = cv.getContext('2d'), img = g.createImageData(size, size), c = new THREE.Color();
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
-    const x = i / size * SIZE - SIZE / 2, z = j / size * SIZE - SIZE / 2, h = ground(x, z), k = (j * size + i) * 4;
+    const x = cx + i / size * span - span / 2, z = cz + j / size * span - span / 2, h = ground(x, z), k = (j * size + i) * 4;
     if (h < 0) c.set(h > -1.2 ? '#7fd0c4' : '#2f8f97'); else {
       tint(x, z, h, slope(x, z).s, c);
       c.multiplyScalar(clamp(1 + (ground(x - 2, z - 2) - h) * -0.16, 0.6, 1.3));
@@ -194,3 +242,4 @@ export function drawMap(size = 420) {
   g.putImageData(img, 0, 0);
   return cv;
 }
+export const isleMaps = () => ISLES.map(q => ({ q, span: ISPAN, cv: drawMap(170, q.x, q.z, ISPAN) }));
