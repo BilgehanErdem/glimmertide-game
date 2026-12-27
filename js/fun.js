@@ -152,7 +152,7 @@ export function makeFun(W) {
   }
   let wet = false; // the Sky Ray is in the water
   function swims(dt, up) {
-    const sea = P.ride === 'ray' && ground(P.x, P.z) < -1.7, was = wet; wet = sea && up <= 0 && (wet || P.y < 0);
+    const sea = P.ride === 'ray' && ground(P.x, P.z) < -1.7, was = wet; wet = sea && up <= 0 && (wet || P.y < 0.6);
     if (wet !== was) { sfx('land'); burst(P.x, 0.2, P.z, 40, '#d8fff8', 7, 7); if (!wet && up > 0) P.vy = 13; }
     if (!wet) return false;
     P.x += P.vx * dt; P.z += P.vz * dt; W.pushOut(P, 1.1); P.vy = 0; bits.touch = 0; P.y = lerp(P.y, -1.15 + Math.sin(W.clock * 2) * 0.1, 1 - Math.exp(-dt * 7));

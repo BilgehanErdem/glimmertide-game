@@ -14507,7 +14507,7 @@ addEventListener('error', e => {
     let wet = false;
     function swims(dt2, up2) {
       const sea = P3.ride === "ray" && ground(P3.x, P3.z) < -1.7, was = wet;
-      wet = sea && up2 <= 0 && (wet || P3.y < 0);
+      wet = sea && up2 <= 0 && (wet || P3.y < 0.6);
       if (wet !== was) {
         sfx2("land");
         burst2(P3.x, 0.2, P3.z, 40, "#d8fff8", 7, 7);
