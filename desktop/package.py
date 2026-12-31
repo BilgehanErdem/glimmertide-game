@@ -14,3 +14,7 @@ d = os.path.join(out, 'resources', 'default_app.asar')
 if os.path.exists(d): os.remove(d)
 exe = os.path.join(out, 'electron.exe')
 if os.path.exists(exe): os.rename(exe, os.path.join(out, 'GlimmerTide.exe'))
+exe = os.path.join(out, 'electron')
+if os.path.exists(exe): # Linux: a zip does not bring the "may be started" marks along
+    os.rename(exe, os.path.join(out, 'glimmertide-bin')); shutil.copy(os.path.join(here, 'launch.sh'), os.path.join(out, 'GlimmerTide'))
+    for f in ('GlimmerTide', 'glimmertide-bin', 'chrome_crashpad_handler'): os.chmod(os.path.join(out, f), 0o755)

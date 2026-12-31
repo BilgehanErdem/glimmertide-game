@@ -54,7 +54,7 @@ export function makeFun(W) {
   ISLES.forEach((q, n) => { const [id, name, look, hi, bye] = LOCALS[n], three = DUNGEONS.filter(d => d.ch === n + 1);
     person(id, name, look, q.camp.x + 5, q.camp.z - 3, who => { const left = three.filter(d => !W.S.beat.includes(d.id)); UI.say(who, left.length ? [left.length === three.length ? hi : `${three.length - left.length} down, ${left.length} to go! You are really doing it.`, `Try ${left[0].name} next. ${left[0].boss} lives there. You need to be level ${left[0].need}.`] : [bye]); });
   });
-  person('finn', 'Finn the Mapmaker', { coat: '#3f8f6a', trim: '#ffd166', hair: '#a8562f', hat: 'cap', skin: '#ffdcc2' }, 19.5, 87.5, who => UI.say(who, W.S.beat.length ? [`${W.S.beat.length} of ${DUNGEONS.length} dungeons beaten! ${W.next()}`, 'Nine more islands lie across the sea, and Coral Isle is the closest, just south of here. Sail there, or fly once you are level 10.'] : ['See that glowing door? It goes down to the Slime Cellar. There are forty dungeons like it, spread over ten islands.', 'Beating creatures makes you stronger. Beat your first boss and you will jump straight to level 5!', 'At level 10 a dragon or an owl will let you ride it. Level 60 is as high as anyone has ever gone.', UI.touch ? 'Tap the book button to see every dungeon.' : 'Press L to open the adventure book and see every dungeon.']));
+  person('finn', 'Finn the Mapmaker', { coat: '#3f8f6a', trim: '#ffd166', hair: '#a8562f', hat: 'cap', skin: '#ffdcc2' }, 19.5, 87.5, who => UI.say(who, W.S.beat.length ? [`${W.S.beat.length} of ${DUNGEONS.length} dungeons beaten! ${W.next()}`, 'Nine more islands lie across the sea, and Coral Isle is the closest, just south of here. Sail there, or fly once you are level 10.'] : ['See that glowing door? It goes down to the Slime Cellar. There are forty dungeons like it, spread over ten islands.', 'Beating creatures makes you stronger. Beat your first boss and you will jump straight to level 5!', 'At level 10 a dragon or an owl will let you ride it. Level 60 is as high as anyone has ever gone.', UI.touch ? 'Tap the book button to see every dungeon.' : UI.pad ? `Press ${UI.key('L')} to open the adventure book and see every dungeon.` : 'Press L to open the adventure book and see every dungeon.']));
   person('penny', 'Penny', { coat: '#ff8fc4', trim: '#7fe0ee', hair: '#5a3022', bun: true, skin: '#e0a377' }, -8.5, 101.5, clothes);
   function clothes(who) {
     const list = Object.entries(SHOP_OUTFITS).filter(([id]) => !W.S.outfits.includes(id)).slice(0, 5).map(([id, cost]) => [`${W.outfitName(id)}, ${cost} shells`, () => {
@@ -82,7 +82,7 @@ export function makeFun(W) {
     if (busy() || P.ride) return;
     if (W.S.lv < RIDE_LV) return UI.toast(`You can ride a dragon or an owl at level ${RIDE_LV}. ${W.next()}`, 3500);
     if (!W.S.mount) return pickRide(fly);
-    setRide(W.S.mount); P.vy = 9; sfx('flap'); burst(P.x, P.y + 1, P.z, 24, '#ffffff', 6, 5); if (!bits.taught) { bits.taught = true; UI.toast(UI.touch ? 'Hold Jump to go up and Dodge to go down. Sword shoots.' : 'Hold Space to go up and Shift to go down. Click to shoot. Press R to jump off.', 5500); }
+    setRide(W.S.mount); P.vy = 9; sfx('flap'); burst(P.x, P.y + 1, P.z, 24, '#ffffff', 6, 5); if (!bits.taught) { bits.taught = true; UI.toast(UI.touch ? 'Hold Jump to go up and Dodge to go down. Sword shoots.' : `Hold ${UI.key('Space')} to go up and ${UI.key('Shift')} to go down. ${UI.pad ? `Press ${UI.key('Click')}` : 'Click'} to shoot. Press ${UI.key('R')} to jump off.`, 5500); }
   }
   function off() {
     if (!dryNear(P.x, P.z, 40) && P.y < 60 && !W.home(P.x, P.z)) return UI.toast('Only deep sea below. Fly closer to land first.', 2200);
@@ -103,7 +103,7 @@ export function makeFun(W) {
   function board(f) {
     const seat = freeSeat(f); if (seat < 0) return UI.toast(`${f.name}'s ${BOATS[f.hull].name} is full. A bigger boat has more room.`, 3000);
     W.S.mate = f.name; setRide('crew'); mate.host = f; mate.seat = seat; Object.assign(P, { x: f.x, y: f.y, z: f.z, yaw: f.yaw, vx: 0, vz: 0, grounded: false }); W.view.yaw = f.yaw + PI; W.snap(); sfx('land'); W.store();
-    UI.toast(`Welcome aboard! ${f.name} is the captain. ${boatNow().guns ? 'You can fire the cannons too. ' : ''}${UI.touch ? 'Tap the boat button' : 'Press B'} near land to step ashore.`, 5000);
+    UI.toast(`Welcome aboard! ${f.name} is the captain. ${boatNow().guns ? 'You can fire the cannons too. ' : ''}${UI.touch ? 'Tap the boat button' : `Press ${UI.key('B')}`} near land to step ashore.`, 5000);
   }
   function ashore(d) { setRide(null); Object.assign(P, { x: d.x, z: d.z, vx: 0, vz: 0, vy: 0, grounded: true }); P.y = W.floorAt(d.x, d.z, 3)[0]; P.safe = Math.max(P.safe, 1); sfx('land'); W.store(); }
   function overboard() { // the captain left: never leave anyone stuck in deep water
@@ -127,12 +127,12 @@ export function makeFun(W) {
     if (W.S.boat < 0 && mooring()) return board(mooring());
     if (W.S.boat < 0) return UI.toast('You need a boat first. Pell sells them on the dock in Pebble Harbour.', 3500);
     const w = wetNear(P.x, P.z); if (!w) return UI.toast('Go to the water first.', 2000);
-    P.yaw = Math.atan2(w.x - P.x, w.z - P.z); Object.assign(P, { x: w.x, z: w.z, y: SEA, vx: 0, vz: 0 }); setRide('boat'); W.view.yaw = P.yaw + PI; W.snap(); sfx('land'); burst(P.x, 0.2, P.z, 24, '#d8fff8', 6, 4); UI.toast(`${boatNow().name}! ${boatNow().guns ? 'Click to fire the cannons. ' : ''}${UI.touch ? 'Tap the boat button' : 'Press B'} near land to step ashore.`, 4500);
+    P.yaw = Math.atan2(w.x - P.x, w.z - P.z); Object.assign(P, { x: w.x, z: w.z, y: SEA, vx: 0, vz: 0 }); setRide('boat'); W.view.yaw = P.yaw + PI; W.snap(); sfx('land'); burst(P.x, 0.2, P.z, 24, '#d8fff8', 6, 4); UI.toast(`${boatNow().name}! ${boatNow().guns ? `${UI.pad ? `Press ${UI.key('Click')}` : 'Click'} to fire the cannons. ` : ''}${UI.touch ? 'Tap the boat button' : `Press ${UI.key('B')}`} near land to step ashore.`, 4500);
   }
   function boatShop(who, back) {
-    const list = BOATS.map((b, i) => (W.S.boats.includes(i) ? (i === W.S.boat ? null : [`Use my ${b.name}`, () => { W.S.boat = i; W.store(); sfx('chest'); UI.toast(`${b.name} is ready. ${UI.touch ? 'Tap the boat button' : 'Press B'} by the water.`); }]) : [`${b.name}, ${b.cost} shells. ${b.text}`, () => {
+    const list = BOATS.map((b, i) => (W.S.boats.includes(i) ? (i === W.S.boat ? null : [`Use my ${b.name}`, () => { W.S.boat = i; W.store(); sfx('chest'); UI.toast(`${b.name} is ready. ${UI.touch ? 'Tap the boat button' : `Press ${UI.key('B')}`} by the water.`); }]) : [`${b.name}, ${b.cost} shells. ${b.text}`, () => {
       if (!W.owner.pay(b.cost)) return UI.say(who, [`The ${b.name} is ${b.cost} shells and you have ${W.owner.purse()}. Beat a few dungeons and come back!`]);
-      W.S.boats.push(i); W.S.boat = i; W.store(); sfx('shard'); burst(P.x, P.y + 2, P.z, 40, '#ffd166', 7, 8); UI.toast(`The ${b.name} is yours! ${UI.touch ? 'Tap the boat button' : 'Press B'} by the water to sail.`, 6000); }])).filter(Boolean);
+      W.S.boats.push(i); W.S.boat = i; W.store(); sfx('shard'); burst(P.x, P.y + 2, P.z, 40, '#ffd166', 7, 8); UI.toast(`The ${b.name} is yours! ${UI.touch ? 'Tap the boat button' : `Press ${UI.key('B')}`} by the water to sail.`, 6000); }])).filter(Boolean);
     UI.ask(who, `Finest boats on the sea! You have ${W.owner.purse()} golden shells.`, [...list, ['Back', back]]);
   }
   function runRide(dt, wx, wz) { // moves you while you are riding

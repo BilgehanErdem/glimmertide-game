@@ -210,3 +210,28 @@ body.touch #hud #bag button{width:56px;height:56px}
 body.lesson #toast{top:200px}body.lesson #place{top:36%}
 @media(max-width:760px){#lesson{top:auto;bottom:250px;width:84vw;padding:10px 14px 8px}#lesson p{font-size:17px;margin:2px 0 6px}body.lesson #toast{top:228px}}
 @media(max-height:520px){#lesson{top:8px;bottom:auto;width:42vw;padding:8px 12px 6px}#lesson p{font-size:15px;margin:2px 0 4px}#lessonKeys{font-size:14px;margin-bottom:2px}body.lesson #toast{top:150px}}
+
+/* playing with a controller */
+#padBar{position:fixed;left:0;right:0;bottom:0;margin:0;padding:11px 24px;background:#0a2a34;font-weight:700;z-index:7;display:none;pointer-events:none}#padBar kbd,#oskKeysHelp kbd{margin:0 4px 0 10px}#padBar kbd:first-child{margin-left:0}
+body.pad:has(.sheet:not([hidden]),#dress:not([hidden])):not(:has(#osk:not([hidden]))) #padBar{display:block}
+body.pad :is(button,input,textarea,a):focus{outline:4px solid var(--gold);outline-offset:3px}
+body.pad :is(.sheet,#dress) :is(button,input,textarea,a){scroll-margin:110px 0}
+body.nomouse,body.nomouse *{cursor:none!important}
+body.pad .sheet{padding-bottom:68px}body.pad #dress{bottom:66px}
+body.pad button:focus{background:var(--gold);color:var(--ink)}body.pad #dress .dots button:focus{outline:5px solid #fff;outline-offset:3px;transform:scale(1.12)}
+#osk{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(860px,96vw);z-index:9;background:#0c3440fa;border:3px solid var(--gold);border-radius:22px;padding:14px 18px;display:grid;gap:10px;box-shadow:0 10px 50px #000a}
+#oskText{background:var(--cream);color:var(--ink);border-radius:10px;padding:6px 14px;font-size:24px;min-height:48px;white-space:pre;overflow:hidden}
+#oskKeys{display:grid;gap:7px}#oskKeys div{display:flex;gap:7px}#oskKeys button{flex:1;padding:4px;font-size:22px;min-height:46px}#oskKeys button.at{background:var(--gold);color:var(--ink);outline:3px solid var(--cream)}
+#oskKeysHelp{margin:0;text-align:center;font-weight:700}
+/* a small screen held in the hands: no letter smaller than 9 pixels, which takes 19px type */
+body.deck,body.deck :is(button,kbd,#quest,#powers,#marker,#marker2,#more,#lesson b,#lessonSkip,#lessonKeys,.picks button,#outfitRow button,#outfitRow small,#bookList p,#bookList li,#bookList li span,#castList small,#castList button,#worldList small,#worldList button,#worldPick button,#worlds h3,#dress h3,#bag b,#boost,#level,#crew,#moveCode,#titleNow,label,small,li,dd){font-size:19px}
+body.deck #titleScreen{max-width:1080px;padding:44px 56px}body.deck #titleScreen h1{font-size:92px}body.deck #titleScreen :is(p,.keys){font-size:20px}body.deck #titleScreen #start{font-size:24px}
+body.deck #quest{width:320px}body.deck #quest b,body.deck #questName{font-size:21px}body.deck #quest li{line-height:1.25}
+body.deck #words{font-size:23px}body.deck #who{font-size:26px}body.deck #talk{width:min(860px,94vw)}body.deck #choices button{font-size:20px;min-height:44px;padding:9px 16px}
+body.deck #lesson{width:540px}body.deck #lesson p{font-size:24px}body.deck #lessonKeys kbd{font-size:21px}body.deck #toast{font-size:20px;max-width:560px}body.lesson.deck #toast{top:236px}
+body.deck kbd{padding:4px 8px;margin-left:10px}body.deck #gear kbd,body.deck #bag kbd{font-size:19px;padding:2px 7px}body.deck #gear{gap:16px;width:190px;right:10px;top:200px}body.deck #gear kbd{right:-14px;bottom:-13px}
+body.deck #powers{gap:4px}body.deck .sheet>div{width:min(860px,100%)}body.deck #boss span{font-size:20px}body.deck #level div{width:120px}
+body.deck #outfitRow{grid-template-columns:repeat(2,minmax(0,1fr))}body.deck #dress{width:480px}body.deck #padBar{font-size:20px}body.deck #oskKeysHelp{font-size:20px}
+body.deck #mapView{width:min(100%,70vh)}body.deck #bigMap>div{padding:14px 28px;gap:10px;justify-items:center}body.deck #bigMap h2{font-size:32px}
+body.deck #bookList{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}body.deck #book>div{width:min(1120px,100%);max-height:86vh}
+#graphics:empty{display:none}

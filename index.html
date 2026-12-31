@@ -219,6 +219,31 @@ body.touch #hud #bag button{width:56px;height:56px}
 body.lesson #toast{top:200px}body.lesson #place{top:36%}
 @media(max-width:760px){#lesson{top:auto;bottom:250px;width:84vw;padding:10px 14px 8px}#lesson p{font-size:17px;margin:2px 0 6px}body.lesson #toast{top:228px}}
 @media(max-height:520px){#lesson{top:8px;bottom:auto;width:42vw;padding:8px 12px 6px}#lesson p{font-size:15px;margin:2px 0 4px}#lessonKeys{font-size:14px;margin-bottom:2px}body.lesson #toast{top:150px}}
+
+/* playing with a controller */
+#padBar{position:fixed;left:0;right:0;bottom:0;margin:0;padding:11px 24px;background:#0a2a34;font-weight:700;z-index:7;display:none;pointer-events:none}#padBar kbd,#oskKeysHelp kbd{margin:0 4px 0 10px}#padBar kbd:first-child{margin-left:0}
+body.pad:has(.sheet:not([hidden]),#dress:not([hidden])):not(:has(#osk:not([hidden]))) #padBar{display:block}
+body.pad :is(button,input,textarea,a):focus{outline:4px solid var(--gold);outline-offset:3px}
+body.pad :is(.sheet,#dress) :is(button,input,textarea,a){scroll-margin:110px 0}
+body.nomouse,body.nomouse *{cursor:none!important}
+body.pad .sheet{padding-bottom:68px}body.pad #dress{bottom:66px}
+body.pad button:focus{background:var(--gold);color:var(--ink)}body.pad #dress .dots button:focus{outline:5px solid #fff;outline-offset:3px;transform:scale(1.12)}
+#osk{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(860px,96vw);z-index:9;background:#0c3440fa;border:3px solid var(--gold);border-radius:22px;padding:14px 18px;display:grid;gap:10px;box-shadow:0 10px 50px #000a}
+#oskText{background:var(--cream);color:var(--ink);border-radius:10px;padding:6px 14px;font-size:24px;min-height:48px;white-space:pre;overflow:hidden}
+#oskKeys{display:grid;gap:7px}#oskKeys div{display:flex;gap:7px}#oskKeys button{flex:1;padding:4px;font-size:22px;min-height:46px}#oskKeys button.at{background:var(--gold);color:var(--ink);outline:3px solid var(--cream)}
+#oskKeysHelp{margin:0;text-align:center;font-weight:700}
+/* a small screen held in the hands: no letter smaller than 9 pixels, which takes 19px type */
+body.deck,body.deck :is(button,kbd,#quest,#powers,#marker,#marker2,#more,#lesson b,#lessonSkip,#lessonKeys,.picks button,#outfitRow button,#outfitRow small,#bookList p,#bookList li,#bookList li span,#castList small,#castList button,#worldList small,#worldList button,#worldPick button,#worlds h3,#dress h3,#bag b,#boost,#level,#crew,#moveCode,#titleNow,label,small,li,dd){font-size:19px}
+body.deck #titleScreen{max-width:1080px;padding:44px 56px}body.deck #titleScreen h1{font-size:92px}body.deck #titleScreen :is(p,.keys){font-size:20px}body.deck #titleScreen #start{font-size:24px}
+body.deck #quest{width:320px}body.deck #quest b,body.deck #questName{font-size:21px}body.deck #quest li{line-height:1.25}
+body.deck #words{font-size:23px}body.deck #who{font-size:26px}body.deck #talk{width:min(860px,94vw)}body.deck #choices button{font-size:20px;min-height:44px;padding:9px 16px}
+body.deck #lesson{width:540px}body.deck #lesson p{font-size:24px}body.deck #lessonKeys kbd{font-size:21px}body.deck #toast{font-size:20px;max-width:560px}body.lesson.deck #toast{top:236px}
+body.deck kbd{padding:4px 8px;margin-left:10px}body.deck #gear kbd,body.deck #bag kbd{font-size:19px;padding:2px 7px}body.deck #gear{gap:16px;width:190px;right:10px;top:200px}body.deck #gear kbd{right:-14px;bottom:-13px}
+body.deck #powers{gap:4px}body.deck .sheet>div{width:min(860px,100%)}body.deck #boss span{font-size:20px}body.deck #level div{width:120px}
+body.deck #outfitRow{grid-template-columns:repeat(2,minmax(0,1fr))}body.deck #dress{width:480px}body.deck #padBar{font-size:20px}body.deck #oskKeysHelp{font-size:20px}
+body.deck #mapView{width:min(100%,70vh)}body.deck #bigMap>div{padding:14px 28px;gap:10px;justify-items:center}body.deck #bigMap h2{font-size:32px}
+body.deck #bookList{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}body.deck #book>div{width:min(1120px,100%);max-height:86vh}
+#graphics:empty{display:none}
 </style>
 </head>
 <body class="title">
@@ -273,7 +298,7 @@ body.lesson #toast{top:200px}body.lesson #place{top:36%}
   <h1>GlimmerTide</h1>
   <p>The island lamp has gone out, and something in the dark is glad of it. Find the three light shards and bring back the morning.</p>
   <div class="row"><button id="start" class="big" disabled>Building the island</button><b id="titleNow" hidden></b></div>
-  <div class="row"><button id="titleNew" hidden>New game</button><button id="titleWorlds" hidden>Your worlds</button><button id="titleFriends">Play with friends</button><button id="titleCast" hidden>Characters</button><button id="titleDress" hidden>Customize</button><button id="titleMove">Move my game</button></div>
+  <div class="row"><button id="titleNew" hidden>New game</button><button id="titleWorlds" hidden>Your worlds</button><button id="titleFriends">Play with friends</button><button id="titleCast" hidden>Characters</button><button id="titleDress" hidden>Customize</button><button id="titleMove">Move my game</button><button id="quit" hidden>Quit game</button></div>
   <p id="trouble" role="alert" hidden></p>
   <p class="keys" id="titleKeys"><kbd>W A S D</kbd> move <kbd>Mouse</kbd> look <kbd>Space</kbd> jump <kbd>Click</kbd> sword <kbd>E</kbd> talk</p>
 </section>
@@ -284,6 +309,7 @@ body.lesson #toast{top:200px}body.lesson #place{top:36%}
   <p id="voiceNote" role="status" hidden></p>
   <label for="sens">Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
   <dl id="controls"></dl>
+  <p id="graphics"></p>
 </div></section>
 
 <section id="bigMap" class="sheet" hidden><div><h2 id="mapTitle">The island</h2><canvas id="mapView" width="840" height="840"></canvas><div class="row"><button id="mapClose" class="big">Close map</button><button id="mapWide">Whole sea</button></div></div></section>
@@ -341,6 +367,8 @@ body.lesson #toast{top:200px}body.lesson #place{top:36%}
   <div class="row"><button id="worldGo" class="big">Create and play</button><button id="worldNew" class="big">New world</button><button id="worldBack">Back</button></div>
 </div></section>
 
+<p id="padBar"></p>
+<div id="osk" role="dialog" aria-label="Keyboard" hidden><b id="oskText"></b><div id="oskKeys"></div><p id="oskKeysHelp"></p></div>
 <div id="fade"></div>
 <section id="dress" hidden aria-label="Customize your character">
   <h2>Customize</h2>
@@ -369,7 +397,7 @@ if (location.hostname.endsWith('.github.io')) (async () => {
   let touched = false; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = true; }, { once: true, capture: true });
   try {
     const now = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
-    if (!/^[0-9a-f]{12}$/.test(now) || now === 'a84c1f882441' || sessionStorage.getItem('glimmertide-fetched') === now) return;
+    if (!/^[0-9a-f]{12}$/.test(now) || now === '75b56f70db19' || sessionStorage.getItem('glimmertide-fetched') === now) return;
     const page = await fetch(location.pathname + location.search, { cache: 'reload' }); await page.text(); if (!page.ok) return;
     if (!touched) { sessionStorage.setItem('glimmertide-fetched', now); location.reload(); }
   } catch { /* offline: play the copy that is here */ }
@@ -8633,10 +8661,10 @@ addEventListener('error', e => {
         const e3 = Hn2[P3];
         w2 = e3.vertexShader, I2 = e3.fragmentShader;
       } else w2 = r3.vertexShader, I2 = r3.fragmentShader, l2.update(r3), N3 = l2.getVertexShaderID(r3), y2 = l2.getFragmentShaderID(r3);
-      const F3 = e2.getRenderTarget(), B2 = e2.state.buffers.depth.getReversed(), G4 = true === S3.isInstancedMesh, H2 = true === S3.isBatchedMesh, V4 = !!r3.map, W4 = !!r3.matcap, z2 = !!b2, k2 = !!r3.aoMap, X2 = !!r3.lightMap, K3 = !!r3.bumpMap, Y3 = !!r3.normalMap, q2 = !!r3.displacementMap, j2 = !!r3.emissiveMap, Z3 = !!r3.metalnessMap, $5 = !!r3.roughnessMap, Q3 = r3.anisotropy > 0, J2 = r3.clearcoat > 0, ee2 = r3.dispersion > 0, te2 = r3.iridescence > 0, ne2 = r3.sheen > 0, ie2 = r3.transmission > 0, re2 = Q3 && !!r3.anisotropyMap, ae2 = J2 && !!r3.clearcoatMap, oe2 = J2 && !!r3.clearcoatNormalMap, se2 = J2 && !!r3.clearcoatRoughnessMap, le2 = te2 && !!r3.iridescenceMap, ce2 = te2 && !!r3.iridescenceThicknessMap, de2 = ne2 && !!r3.sheenColorMap, ue2 = ne2 && !!r3.sheenRoughnessMap, fe2 = !!r3.specularMap, pe2 = !!r3.specularColorMap, me3 = !!r3.specularIntensityMap, Ee2 = ie2 && !!r3.transmissionMap, xe2 = ie2 && !!r3.thicknessMap, Ae2 = !!r3.gradientMap, Re2 = !!r3.alphaMap, be2 = r3.alphaTest > 0, Ce2 = !!r3.alphaHash, Pe2 = !!r3.extensions;
+      const F3 = e2.getRenderTarget(), B2 = e2.state.buffers.depth.getReversed(), G4 = true === S3.isInstancedMesh, H2 = true === S3.isBatchedMesh, V4 = !!r3.map, W4 = !!r3.matcap, z2 = !!b2, k2 = !!r3.aoMap, X2 = !!r3.lightMap, K3 = !!r3.bumpMap, Y3 = !!r3.normalMap, q2 = !!r3.displacementMap, j2 = !!r3.emissiveMap, Z3 = !!r3.metalnessMap, $6 = !!r3.roughnessMap, Q3 = r3.anisotropy > 0, J2 = r3.clearcoat > 0, ee2 = r3.dispersion > 0, te2 = r3.iridescence > 0, ne2 = r3.sheen > 0, ie2 = r3.transmission > 0, re2 = Q3 && !!r3.anisotropyMap, ae2 = J2 && !!r3.clearcoatMap, oe2 = J2 && !!r3.clearcoatNormalMap, se2 = J2 && !!r3.clearcoatRoughnessMap, le2 = te2 && !!r3.iridescenceMap, ce2 = te2 && !!r3.iridescenceThicknessMap, de2 = ne2 && !!r3.sheenColorMap, ue2 = ne2 && !!r3.sheenRoughnessMap, fe2 = !!r3.specularMap, pe2 = !!r3.specularColorMap, me3 = !!r3.specularIntensityMap, Ee2 = ie2 && !!r3.transmissionMap, xe2 = ie2 && !!r3.thicknessMap, Ae2 = !!r3.gradientMap, Re2 = !!r3.alphaMap, be2 = r3.alphaTest > 0, Ce2 = !!r3.alphaHash, Pe2 = !!r3.extensions;
       let Le2 = Q;
       r3.toneMapped && (null !== F3 && true !== F3.isXRRenderTarget || (Le2 = e2.toneMapping));
-      const Ue2 = { shaderID: P3, shaderType: r3.type, shaderName: r3.name, vertexShader: w2, fragmentShader: I2, defines: r3.defines, customVertexShaderID: N3, customFragmentShaderID: y2, isRawShaderMaterial: true === r3.isRawShaderMaterial, glslVersion: r3.glslVersion, precision: _2, batching: H2, batchingColor: H2 && null !== S3._colorsTexture, instancing: G4, instancingColor: G4 && null !== S3.instanceColor, instancingMorph: G4 && null !== S3.morphTexture, outputColorSpace: null === F3 ? e2.outputColorSpace : true === F3.isXRRenderTarget ? F3.texture.colorSpace : Rs.workingColorSpace, alphaToCoverage: !!r3.alphaToCoverage, map: V4, matcap: W4, envMap: z2, envMapMode: z2 && b2.mapping, envMapCubeUVHeight: C4, aoMap: k2, lightMap: X2, bumpMap: K3, normalMap: Y3, displacementMap: q2, emissiveMap: j2, normalMapObjectSpace: Y3 && r3.normalMapType === Ke, normalMapTangentSpace: Y3 && r3.normalMapType === Qe, packedNormalMap: Y3 && r3.normalMapType === Qe && (De2 = r3.normalMap.format, De2 === Yt || De2 === ce || De2 === ke), metalnessMap: Z3, roughnessMap: $5, anisotropy: Q3, anisotropyMap: re2, clearcoat: J2, clearcoatMap: ae2, clearcoatNormalMap: oe2, clearcoatRoughnessMap: se2, dispersion: ee2, iridescence: te2, iridescenceMap: le2, iridescenceThicknessMap: ce2, sheen: ne2, sheenColorMap: de2, sheenRoughnessMap: ue2, specularMap: fe2, specularColorMap: pe2, specularIntensityMap: me3, transmission: ie2, transmissionMap: Ee2, thicknessMap: xe2, gradientMap: Ae2, opaque: false === r3.transparent && r3.blending === y && false === r3.alphaToCoverage, alphaMap: Re2, alphaTest: be2, alphaHash: Ce2, combine: r3.combine, mapUv: V4 && E3(r3.map.channel), aoMapUv: k2 && E3(r3.aoMap.channel), lightMapUv: X2 && E3(r3.lightMap.channel), bumpMapUv: K3 && E3(r3.bumpMap.channel), normalMapUv: Y3 && E3(r3.normalMap.channel), displacementMapUv: q2 && E3(r3.displacementMap.channel), emissiveMapUv: j2 && E3(r3.emissiveMap.channel), metalnessMapUv: Z3 && E3(r3.metalnessMap.channel), roughnessMapUv: $5 && E3(r3.roughnessMap.channel), anisotropyMapUv: re2 && E3(r3.anisotropyMap.channel), clearcoatMapUv: ae2 && E3(r3.clearcoatMap.channel), clearcoatNormalMapUv: oe2 && E3(r3.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: se2 && E3(r3.clearcoatRoughnessMap.channel), iridescenceMapUv: le2 && E3(r3.iridescenceMap.channel), iridescenceThicknessMapUv: ce2 && E3(r3.iridescenceThicknessMap.channel), sheenColorMapUv: de2 && E3(r3.sheenColorMap.channel), sheenRoughnessMapUv: ue2 && E3(r3.sheenRoughnessMap.channel), specularMapUv: fe2 && E3(r3.specularMap.channel), specularColorMapUv: pe2 && E3(r3.specularColorMap.channel), specularIntensityMapUv: me3 && E3(r3.specularIntensityMap.channel), transmissionMapUv: Ee2 && E3(r3.transmissionMap.channel), thicknessMapUv: xe2 && E3(r3.thicknessMap.channel), alphaMapUv: Re2 && E3(r3.alphaMap.channel), vertexTangents: !!x2.attributes.tangent && (Y3 || Q3), vertexNormals: !!x2.attributes.normal, vertexColors: r3.vertexColors, vertexAlphas: true === r3.vertexColors && !!x2.attributes.color && 4 === x2.attributes.color.itemSize, pointsUvs: true === S3.isPoints && !!x2.attributes.uv && (V4 || Re2), fog: !!M3, useFog: true === r3.fog, fogExp2: !!M3 && M3.isFogExp2, flatShading: false === r3.wireframe && (true === r3.flatShading || void 0 === x2.attributes.normal && false === Y3 && (r3.isMeshLambertMaterial || r3.isMeshPhongMaterial || r3.isMeshStandardMaterial || r3.isMeshPhysicalMaterial)), sizeAttenuation: true === r3.sizeAttenuation, logarithmicDepthBuffer: h2, reversedDepthBuffer: B2, skinning: true === S3.isSkinnedMesh, morphTargets: void 0 !== x2.morphAttributes.position, morphNormals: void 0 !== x2.morphAttributes.normal, morphColors: void 0 !== x2.morphAttributes.color, morphTargetsCount: D3, morphTextureStride: O3, numDirLights: s3.directional.length, numPointLights: s3.point.length, numSpotLights: s3.spot.length, numSpotLightMaps: s3.spotLightMap.length, numRectAreaLights: s3.rectArea.length, numHemiLights: s3.hemi.length, numDirLightShadows: s3.directionalShadowMap.length, numPointLightShadows: s3.pointShadowMap.length, numSpotLightShadows: s3.spotShadowMap.length, numSpotLightShadowsWithMaps: s3.numSpotLightShadowsWithMaps, numLightProbes: s3.numLightProbes, numLightProbeGrids: T2.length, numClippingPlanes: o2.numPlanes, numClipIntersection: o2.numIntersection, dithering: r3.dithering, shadowMapEnabled: e2.shadowMap.enabled && u3.length > 0, shadowMapType: e2.shadowMap.type, toneMapping: Le2, decodeVideoTexture: V4 && true === r3.map.isVideoTexture && Rs.getTransfer(r3.map.colorSpace) === ri, decodeVideoTextureEmissive: j2 && true === r3.emissiveMap.isVideoTexture && Rs.getTransfer(r3.emissiveMap.colorSpace) === ri, premultipliedAlpha: r3.premultipliedAlpha, doubleSided: r3.side === p, flipSided: r3.side === d, useDepthPacking: r3.depthPacking >= 0, depthPacking: r3.depthPacking || 0, index0AttributeName: r3.index0AttributeName, extensionClipCullDistance: Pe2 && true === r3.extensions.clipCullDistance && n2.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (Pe2 && true === r3.extensions.multiDraw || H2) && n2.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: n2.has("KHR_parallel_shader_compile"), customProgramCacheKey: r3.customProgramCacheKey() };
+      const Ue2 = { shaderID: P3, shaderType: r3.type, shaderName: r3.name, vertexShader: w2, fragmentShader: I2, defines: r3.defines, customVertexShaderID: N3, customFragmentShaderID: y2, isRawShaderMaterial: true === r3.isRawShaderMaterial, glslVersion: r3.glslVersion, precision: _2, batching: H2, batchingColor: H2 && null !== S3._colorsTexture, instancing: G4, instancingColor: G4 && null !== S3.instanceColor, instancingMorph: G4 && null !== S3.morphTexture, outputColorSpace: null === F3 ? e2.outputColorSpace : true === F3.isXRRenderTarget ? F3.texture.colorSpace : Rs.workingColorSpace, alphaToCoverage: !!r3.alphaToCoverage, map: V4, matcap: W4, envMap: z2, envMapMode: z2 && b2.mapping, envMapCubeUVHeight: C4, aoMap: k2, lightMap: X2, bumpMap: K3, normalMap: Y3, displacementMap: q2, emissiveMap: j2, normalMapObjectSpace: Y3 && r3.normalMapType === Ke, normalMapTangentSpace: Y3 && r3.normalMapType === Qe, packedNormalMap: Y3 && r3.normalMapType === Qe && (De2 = r3.normalMap.format, De2 === Yt || De2 === ce || De2 === ke), metalnessMap: Z3, roughnessMap: $6, anisotropy: Q3, anisotropyMap: re2, clearcoat: J2, clearcoatMap: ae2, clearcoatNormalMap: oe2, clearcoatRoughnessMap: se2, dispersion: ee2, iridescence: te2, iridescenceMap: le2, iridescenceThicknessMap: ce2, sheen: ne2, sheenColorMap: de2, sheenRoughnessMap: ue2, specularMap: fe2, specularColorMap: pe2, specularIntensityMap: me3, transmission: ie2, transmissionMap: Ee2, thicknessMap: xe2, gradientMap: Ae2, opaque: false === r3.transparent && r3.blending === y && false === r3.alphaToCoverage, alphaMap: Re2, alphaTest: be2, alphaHash: Ce2, combine: r3.combine, mapUv: V4 && E3(r3.map.channel), aoMapUv: k2 && E3(r3.aoMap.channel), lightMapUv: X2 && E3(r3.lightMap.channel), bumpMapUv: K3 && E3(r3.bumpMap.channel), normalMapUv: Y3 && E3(r3.normalMap.channel), displacementMapUv: q2 && E3(r3.displacementMap.channel), emissiveMapUv: j2 && E3(r3.emissiveMap.channel), metalnessMapUv: Z3 && E3(r3.metalnessMap.channel), roughnessMapUv: $6 && E3(r3.roughnessMap.channel), anisotropyMapUv: re2 && E3(r3.anisotropyMap.channel), clearcoatMapUv: ae2 && E3(r3.clearcoatMap.channel), clearcoatNormalMapUv: oe2 && E3(r3.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: se2 && E3(r3.clearcoatRoughnessMap.channel), iridescenceMapUv: le2 && E3(r3.iridescenceMap.channel), iridescenceThicknessMapUv: ce2 && E3(r3.iridescenceThicknessMap.channel), sheenColorMapUv: de2 && E3(r3.sheenColorMap.channel), sheenRoughnessMapUv: ue2 && E3(r3.sheenRoughnessMap.channel), specularMapUv: fe2 && E3(r3.specularMap.channel), specularColorMapUv: pe2 && E3(r3.specularColorMap.channel), specularIntensityMapUv: me3 && E3(r3.specularIntensityMap.channel), transmissionMapUv: Ee2 && E3(r3.transmissionMap.channel), thicknessMapUv: xe2 && E3(r3.thicknessMap.channel), alphaMapUv: Re2 && E3(r3.alphaMap.channel), vertexTangents: !!x2.attributes.tangent && (Y3 || Q3), vertexNormals: !!x2.attributes.normal, vertexColors: r3.vertexColors, vertexAlphas: true === r3.vertexColors && !!x2.attributes.color && 4 === x2.attributes.color.itemSize, pointsUvs: true === S3.isPoints && !!x2.attributes.uv && (V4 || Re2), fog: !!M3, useFog: true === r3.fog, fogExp2: !!M3 && M3.isFogExp2, flatShading: false === r3.wireframe && (true === r3.flatShading || void 0 === x2.attributes.normal && false === Y3 && (r3.isMeshLambertMaterial || r3.isMeshPhongMaterial || r3.isMeshStandardMaterial || r3.isMeshPhysicalMaterial)), sizeAttenuation: true === r3.sizeAttenuation, logarithmicDepthBuffer: h2, reversedDepthBuffer: B2, skinning: true === S3.isSkinnedMesh, morphTargets: void 0 !== x2.morphAttributes.position, morphNormals: void 0 !== x2.morphAttributes.normal, morphColors: void 0 !== x2.morphAttributes.color, morphTargetsCount: D3, morphTextureStride: O3, numDirLights: s3.directional.length, numPointLights: s3.point.length, numSpotLights: s3.spot.length, numSpotLightMaps: s3.spotLightMap.length, numRectAreaLights: s3.rectArea.length, numHemiLights: s3.hemi.length, numDirLightShadows: s3.directionalShadowMap.length, numPointLightShadows: s3.pointShadowMap.length, numSpotLightShadows: s3.spotShadowMap.length, numSpotLightShadowsWithMaps: s3.numSpotLightShadowsWithMaps, numLightProbes: s3.numLightProbes, numLightProbeGrids: T2.length, numClippingPlanes: o2.numPlanes, numClipIntersection: o2.numIntersection, dithering: r3.dithering, shadowMapEnabled: e2.shadowMap.enabled && u3.length > 0, shadowMapType: e2.shadowMap.type, toneMapping: Le2, decodeVideoTexture: V4 && true === r3.map.isVideoTexture && Rs.getTransfer(r3.map.colorSpace) === ri, decodeVideoTextureEmissive: j2 && true === r3.emissiveMap.isVideoTexture && Rs.getTransfer(r3.emissiveMap.colorSpace) === ri, premultipliedAlpha: r3.premultipliedAlpha, doubleSided: r3.side === p, flipSided: r3.side === d, useDepthPacking: r3.depthPacking >= 0, depthPacking: r3.depthPacking || 0, index0AttributeName: r3.index0AttributeName, extensionClipCullDistance: Pe2 && true === r3.extensions.clipCullDistance && n2.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (Pe2 && true === r3.extensions.multiDraw || H2) && n2.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: n2.has("KHR_parallel_shader_compile"), customProgramCacheKey: r3.customProgramCacheKey() };
       var De2;
       return Ue2.vertexUv1s = d2.has(1), Ue2.vertexUv2s = d2.has(2), Ue2.vertexUv3s = d2.has(3), d2.clear(), Ue2;
     }, getProgramCacheKey: function(t3) {
@@ -9144,7 +9172,7 @@ addEventListener('error', e => {
     function Y3(t3) {
       false !== l2[t3] && (e2.disable(t3), l2[t3] = false);
     }
-    k2[e2.TEXTURE_2D] = z2(e2.TEXTURE_2D, e2.TEXTURE_2D, 1), k2[e2.TEXTURE_CUBE_MAP] = z2(e2.TEXTURE_CUBE_MAP, e2.TEXTURE_CUBE_MAP_POSITIVE_X, 6), k2[e2.TEXTURE_2D_ARRAY] = z2(e2.TEXTURE_2D_ARRAY, e2.TEXTURE_2D_ARRAY, 1, 1), k2[e2.TEXTURE_3D] = z2(e2.TEXTURE_3D, e2.TEXTURE_3D, 1, 1), i2.setClear(0, 0, 0, 1), r2.setClear(1), a2.setClear(0), X2(e2.DEPTH_TEST), r2.setFunc(q), $5(false), Q3(r), X2(e2.CULL_FACE), Z3(m);
+    k2[e2.TEXTURE_2D] = z2(e2.TEXTURE_2D, e2.TEXTURE_2D, 1), k2[e2.TEXTURE_CUBE_MAP] = z2(e2.TEXTURE_CUBE_MAP, e2.TEXTURE_CUBE_MAP_POSITIVE_X, 6), k2[e2.TEXTURE_2D_ARRAY] = z2(e2.TEXTURE_2D_ARRAY, e2.TEXTURE_2D_ARRAY, 1, 1), k2[e2.TEXTURE_3D] = z2(e2.TEXTURE_3D, e2.TEXTURE_3D, 1, 1), i2.setClear(0, 0, 0, 1), r2.setClear(1), a2.setClear(0), X2(e2.DEPTH_TEST), r2.setFunc(q), $6(false), Q3(r), X2(e2.CULL_FACE), Z3(m);
     const q2 = { [w]: e2.FUNC_ADD, [M]: e2.FUNC_SUBTRACT, [S]: e2.FUNC_REVERSE_SUBTRACT };
     q2[_] = e2.MIN, q2[A] = e2.MAX;
     const j2 = { [T]: e2.ZERO, [z]: e2.ONE, [C]: e2.SRC_COLOR, [B]: e2.SRC_ALPHA, [V]: e2.SRC_ALPHA_SATURATE, [R]: e2.DST_COLOR, [O]: e2.DST_ALPHA, [I]: e2.ONE_MINUS_SRC_COLOR, [k]: e2.ONE_MINUS_SRC_ALPHA, [N]: e2.ONE_MINUS_DST_COLOR, [P]: e2.ONE_MINUS_DST_ALPHA, [E]: e2.CONSTANT_COLOR, [L]: e2.ONE_MINUS_CONSTANT_COLOR, [F]: e2.CONSTANT_ALPHA, [j]: e2.ONE_MINUS_CONSTANT_ALPHA };
@@ -9188,7 +9216,7 @@ addEventListener('error', e => {
         }
       } else true === h2 && (Y3(e2.BLEND), h2 = false);
     }
-    function $5(t3) {
+    function $6(t3) {
       b2 !== t3 && (t3 ? e2.frontFace(e2.CW) : e2.frontFace(e2.CCW), b2 = t3);
     }
     function Q3(t3) {
@@ -9215,10 +9243,10 @@ addEventListener('error', e => {
     }, setBlending: Z3, setMaterial: function(t3, n2) {
       t3.side === p ? Y3(e2.CULL_FACE) : X2(e2.CULL_FACE);
       let o3 = t3.side === d;
-      n2 && (o3 = !o3), $5(o3), t3.blending === y && false === t3.transparent ? Z3(m) : Z3(t3.blending, t3.blendEquation, t3.blendSrc, t3.blendDst, t3.blendEquationAlpha, t3.blendSrcAlpha, t3.blendDstAlpha, t3.blendColor, t3.blendAlpha, t3.premultipliedAlpha), r2.setFunc(t3.depthFunc), r2.setTest(t3.depthTest), r2.setMask(t3.depthWrite), i2.setMask(t3.colorWrite);
+      n2 && (o3 = !o3), $6(o3), t3.blending === y && false === t3.transparent ? Z3(m) : Z3(t3.blending, t3.blendEquation, t3.blendSrc, t3.blendDst, t3.blendEquationAlpha, t3.blendSrcAlpha, t3.blendDstAlpha, t3.blendColor, t3.blendAlpha, t3.premultipliedAlpha), r2.setFunc(t3.depthFunc), r2.setTest(t3.depthTest), r2.setMask(t3.depthWrite), i2.setMask(t3.colorWrite);
       const s3 = t3.stencilWrite;
       a2.setTest(s3), s3 && (a2.setMask(t3.stencilWriteMask), a2.setFunc(t3.stencilFunc, t3.stencilRef, t3.stencilFuncMask), a2.setOp(t3.stencilFail, t3.stencilZFail, t3.stencilZPass)), J2(t3.polygonOffset, t3.polygonOffsetFactor, t3.polygonOffsetUnits), true === t3.alphaToCoverage ? X2(e2.SAMPLE_ALPHA_TO_COVERAGE) : Y3(e2.SAMPLE_ALPHA_TO_COVERAGE);
-    }, setFlipSided: $5, setCullFace: Q3, setLineWidth: function(t3) {
+    }, setFlipSided: $6, setCullFace: Q3, setLineWidth: function(t3) {
       t3 !== P3 && (N3 && e2.lineWidth(t3), P3 = t3);
     }, setPolygonOffset: J2, setScissorTest: function(t3) {
       t3 ? X2(e2.SCISSOR_TEST) : Y3(e2.SCISSOR_TEST);
@@ -9641,7 +9669,7 @@ addEventListener('error', e => {
       }
       i2.bindFramebuffer(e2.FRAMEBUFFER, null);
     }
-    const Z3 = [], $5 = [];
+    const Z3 = [], $6 = [];
     function Q3(e3) {
       return Math.min(a2.maxSamples, e3.samples);
     }
@@ -9796,7 +9824,7 @@ addEventListener('error', e => {
               const t3 = r2.get(n3[i3]).__webglTexture;
               e2.framebufferTexture2D(e2.DRAW_FRAMEBUFFER, e2.COLOR_ATTACHMENT0, e2.TEXTURE_2D, t3, 0);
             }
-            e2.blitFramebuffer(0, 0, a3, o3, 0, 0, a3, o3, s3, e2.NEAREST), true === c2 && (Z3.length = 0, $5.length = 0, Z3.push(e2.COLOR_ATTACHMENT0 + i3), t2.depthBuffer && false === t2.resolveDepthBuffer && (Z3.push(l3), $5.push(l3), e2.invalidateFramebuffer(e2.DRAW_FRAMEBUFFER, $5)), e2.invalidateFramebuffer(e2.READ_FRAMEBUFFER, Z3));
+            e2.blitFramebuffer(0, 0, a3, o3, 0, 0, a3, o3, s3, e2.NEAREST), true === c2 && (Z3.length = 0, $6.length = 0, Z3.push(e2.COLOR_ATTACHMENT0 + i3), t2.depthBuffer && false === t2.resolveDepthBuffer && (Z3.push(l3), $6.push(l3), e2.invalidateFramebuffer(e2.DRAW_FRAMEBUFFER, $6)), e2.invalidateFramebuffer(e2.READ_FRAMEBUFFER, Z3));
           }
           if (i2.bindFramebuffer(e2.READ_FRAMEBUFFER, null), i2.bindFramebuffer(e2.DRAW_FRAMEBUFFER, null), u3) for (let t3 = 0; t3 < n3.length; t3++) {
             i2.bindFramebuffer(e2.FRAMEBUFFER, d3.__webglMultisampledFramebuffer), e2.framebufferRenderbuffer(e2.FRAMEBUFFER, e2.COLOR_ATTACHMENT0 + t3, e2.RENDERBUFFER, d3.__webglColorRenderbuffer[t3]);
@@ -10269,7 +10297,7 @@ addEventListener('error', e => {
       let W4 = 0, z2 = 0, k2 = null, X2 = -1, Y3 = null;
       const q2 = new Js(), j2 = new Js();
       let Z3 = null;
-      const $5 = new Pr(0);
+      const $6 = new Pr(0);
       let Q3 = 0, J2 = t2.width, ee2 = t2.height, te2 = 1, ne2 = null, ie2 = null;
       const re2 = new Js(0, 0, J2, ee2), ae2 = new Js(0, 0, J2, ee2);
       let oe2 = false;
@@ -10579,7 +10607,7 @@ addEventListener('error', e => {
         const r3 = w2.state.transmissionRenderTarget[i2.id], a3 = i2.viewport || q2;
         r3.setSize(a3.z * G4.transmissionResolutionScale, a3.w * G4.transmissionResolutionScale);
         const s3 = G4.getRenderTarget(), l3 = G4.getActiveCubeFace(), d3 = G4.getActiveMipmapLevel();
-        G4.setRenderTarget(r3), G4.getClearColor($5), Q3 = G4.getClearAlpha(), Q3 < 1 && G4.setClearColor(16777215, 0.5), G4.clear(), me3 && Oe2.render(n2);
+        G4.setRenderTarget(r3), G4.getClearColor($6), Q3 = G4.getClearAlpha(), Q3 < 1 && G4.setClearColor(16777215, 0.5), G4.clear(), me3 && Oe2.render(n2);
         const u2 = G4.toneMapping;
         G4.toneMapping = Q;
         const p3 = i2.viewport;
@@ -10594,7 +10622,7 @@ addEventListener('error', e => {
           }
           true === e4 && (xe2.updateMultisampleRenderTarget(r3), xe2.updateRenderTargetMipmap(r3));
         }
-        G4.setRenderTarget(s3, l3, d3), G4.setClearColor($5, Q3), void 0 !== p3 && (i2.viewport = p3), G4.toneMapping = u2;
+        G4.setRenderTarget(s3, l3, d3), G4.setClearColor($6, Q3), void 0 !== p3 && (i2.viewport = p3), G4.toneMapping = u2;
       }
       function at3(e3, t3, n2) {
         const i2 = true === t3.isScene ? t3.overrideMaterial : null;
@@ -12146,7 +12174,7 @@ addEventListener('error', e => {
       return f2;
     });
     const arm = (s2) => {
-      const finger = at2(0, 0.12, 2.75, mesh([limb([0, 0, 0], [-s2 * 0.1, 0.62, 0.95], 0.42, 0.28, "#e0574d"), limb([-s2 * 0.1, 0.62, 0.95], [-s2 * 0.05, 0.2, 1.95], 0.28, 0.03, BONE), [G2.ball(0.4, 9, 7), "#e0574d"]], mat));
+      const finger2 = at2(0, 0.12, 2.75, mesh([limb([0, 0, 0], [-s2 * 0.1, 0.62, 0.95], 0.42, 0.28, "#e0574d"), limb([-s2 * 0.1, 0.62, 0.95], [-s2 * 0.05, 0.2, 1.95], 0.28, 0.03, BONE), [G2.ball(0.4, 9, 7), "#e0574d"]], mat));
       const g3 = at2(s2 * 1.95, 1.75, 0.9, mesh([
         [G2.ball(0.55, 10, 8), DEEP2],
         limb([0, 0, 0], [s2 * 1.15, 0.3, 0.7], 0.42, 0.34, DEEP2),
@@ -12160,10 +12188,10 @@ addEventListener('error', e => {
         limb([0, -0.25, 2.9], [0, -0.3, 3.9], 0.5, 0.3, "#c8433f"),
         limb([0, -0.3, 3.9], [0, 0.05, 4.75], 0.3, 0.03, BONE),
         ...[0, 1, 2].map((i2) => [G2.cone(0.1, 0.3, 5), BONE, [0, 0.08 - i2 * 0.04, 3.1 + i2 * 0.35]])
-      ], mat), finger);
+      ], mat), finger2);
       g3.add(hand);
       g3.scale.setScalar(s2 > 0 ? 1.18 : 0.85);
-      g3.userData = { finger };
+      g3.userData = { finger: finger2 };
       return g3;
     };
     const arms = [arm(-1), arm(1)];
@@ -13083,11 +13111,11 @@ addEventListener('error', e => {
           }
           const pool = new Ra(new Pl(r2.h * 2, r2.h * 2).rotateX(-PI4 / 2), new Ma({ color: c2.pit }));
           add(pool, r2.x, r2.z, Y2 - 5);
-          const small = def.hard > 1 ? 1.5 : 1.8, along = (s2) => DIR[s2].map((v2) => v2 * 4.3);
+          const small2 = def.hard > 1 ? 1.5 : 1.8, along = (s2) => DIR[s2].map((v2) => v2 * 4.3);
           [along(r2.from), [0, 0], along(r2.to)].forEach(([dx, dz], i2) => {
-            const m2 = mesh([[G3.cyl(small, small * 0.85, 0.5, 8), c2.trim, [0, -0.25, 0]], [G3.cone(small * 0.8, 1.3, 8), c2.wall, [0, -1.1, 0], [PI4, 0, 0]]]), px = r2.x + dx, pz = r2.z + dz;
+            const m2 = mesh([[G3.cyl(small2, small2 * 0.85, 0.5, 8), c2.trim, [0, -0.25, 0]], [G3.cone(small2 * 0.8, 1.3, 8), c2.wall, [0, -1.1, 0], [PI4, 0, 0]]]), px = r2.x + dx, pz = r2.z + dz;
             add(m2, px, pz);
-            const s2 = solid2({ x: px, z: pz, r: small, top: Y2, base: Y2 - 0.7, m: m2, x0: px, z0: pz, y0: Y2, move: i2 === 1 ? 2.2 + def.hard * 0.25 : def.hard > 1 ? 1.2 : 0, ph: i2 * 2, ang: Math.abs(dx) > 0.1 || i2 === 1 && DIR[r2.to][0] ? PI4 / 2 : 0 });
+            const s2 = solid2({ x: px, z: pz, r: small2, top: Y2, base: Y2 - 0.7, m: m2, x0: px, z0: pz, y0: Y2, move: i2 === 1 ? 2.2 + def.hard * 0.25 : def.hard > 1 ? 1.2 : 0, ph: i2 * 2, ang: Math.abs(dx) > 0.1 || i2 === 1 && DIR[r2.to][0] ? PI4 / 2 : 0 });
             movers2.push(s2);
           });
         } else {
@@ -14324,7 +14352,7 @@ addEventListener('error', e => {
         UI.say(who, left2.length ? [left2.length === three.length ? hi3 : `${three.length - left2.length} down, ${left2.length} to go! You are really doing it.`, `Try ${left2[0].name} next. ${left2[0].boss} lives there. You need to be level ${left2[0].need}.`] : [bye]);
       });
     });
-    person3("finn", "Finn the Mapmaker", { coat: "#3f8f6a", trim: "#ffd166", hair: "#a8562f", hat: "cap", skin: "#ffdcc2" }, 19.5, 87.5, (who) => UI.say(who, W4.S.beat.length ? [`${W4.S.beat.length} of ${DUNGEONS.length} dungeons beaten! ${W4.next()}`, "Nine more islands lie across the sea, and Coral Isle is the closest, just south of here. Sail there, or fly once you are level 10."] : ["See that glowing door? It goes down to the Slime Cellar. There are forty dungeons like it, spread over ten islands.", "Beating creatures makes you stronger. Beat your first boss and you will jump straight to level 5!", "At level 10 a dragon or an owl will let you ride it. Level 60 is as high as anyone has ever gone.", UI.touch ? "Tap the book button to see every dungeon." : "Press L to open the adventure book and see every dungeon."]));
+    person3("finn", "Finn the Mapmaker", { coat: "#3f8f6a", trim: "#ffd166", hair: "#a8562f", hat: "cap", skin: "#ffdcc2" }, 19.5, 87.5, (who) => UI.say(who, W4.S.beat.length ? [`${W4.S.beat.length} of ${DUNGEONS.length} dungeons beaten! ${W4.next()}`, "Nine more islands lie across the sea, and Coral Isle is the closest, just south of here. Sail there, or fly once you are level 10."] : ["See that glowing door? It goes down to the Slime Cellar. There are forty dungeons like it, spread over ten islands.", "Beating creatures makes you stronger. Beat your first boss and you will jump straight to level 5!", "At level 10 a dragon or an owl will let you ride it. Level 60 is as high as anyone has ever gone.", UI.touch ? "Tap the book button to see every dungeon." : UI.pad ? `Press ${UI.key("L")} to open the adventure book and see every dungeon.` : "Press L to open the adventure book and see every dungeon."]));
     person3("penny", "Penny", { coat: "#ff8fc4", trim: "#7fe0ee", hair: "#5a3022", bun: true, skin: "#e0a377" }, -8.5, 101.5, clothes);
     function clothes(who) {
       const list = Object.entries(SHOP_OUTFITS).filter(([id2]) => !W4.S.outfits.includes(id2)).slice(0, 5).map(([id2, cost]) => [`${W4.outfitName(id2)}, ${cost} shells`, () => {
@@ -14394,7 +14422,7 @@ addEventListener('error', e => {
       burst2(P3.x, P3.y + 1, P3.z, 24, "#ffffff", 6, 5);
       if (!bits2.taught) {
         bits2.taught = true;
-        UI.toast(UI.touch ? "Hold Jump to go up and Dodge to go down. Sword shoots." : "Hold Space to go up and Shift to go down. Click to shoot. Press R to jump off.", 5500);
+        UI.toast(UI.touch ? "Hold Jump to go up and Dodge to go down. Sword shoots." : `Hold ${UI.key("Space")} to go up and ${UI.key("Shift")} to go down. ${UI.pad ? `Press ${UI.key("Click")}` : "Click"} to shoot. Press ${UI.key("R")} to jump off.`, 5500);
       }
     }
     function off() {
@@ -14412,7 +14440,7 @@ addEventListener('error', e => {
     const taken = (host, seat) => W4.friends.some((o2) => o2.on === host && o2.seat === seat), freeSeat = (host) => SEATS[host.hull].findIndex((_2, i2) => !taken(host, i2));
     const sails = (f2) => f2.seen && f2.kind === "boat" && f2.m.visible;
     const v3 = new Ts();
-    function deck(m2, ship2, size, seat, yaw) {
+    function deck2(m2, ship2, size, seat, yaw) {
       const [x2, z2] = SEATS[size][seat] || SEATS[size][0];
       ship2.updateMatrixWorld();
       m2.position.copy(ship2.localToWorld(v3.set(x2, ship2.userData.seat, z2)));
@@ -14442,7 +14470,7 @@ addEventListener('error', e => {
       W4.snap();
       sfx2("land");
       W4.store();
-      UI.toast(`Welcome aboard! ${f2.name} is the captain. ${boatNow().guns ? "You can fire the cannons too. " : ""}${UI.touch ? "Tap the boat button" : "Press B"} near land to step ashore.`, 5e3);
+      UI.toast(`Welcome aboard! ${f2.name} is the captain. ${boatNow().guns ? "You can fire the cannons too. " : ""}${UI.touch ? "Tap the boat button" : `Press ${UI.key("B")}`} near land to step ashore.`, 5e3);
     }
     function ashore(d2) {
       setRide(null);
@@ -14498,7 +14526,7 @@ addEventListener('error', e => {
           if (s2 >= 0 && Math.random() < 0.5) mate.seat = s2;
         }
       } else mate.clash = 0;
-      deck(hero2, f2.ride, f2.hull, mate.seat, f2.yaw);
+      deck2(hero2, f2.ride, f2.hull, mate.seat, f2.yaw);
     }
     function sail() {
       if (afloat()) {
@@ -14518,14 +14546,14 @@ addEventListener('error', e => {
       W4.snap();
       sfx2("land");
       burst2(P3.x, 0.2, P3.z, 24, "#d8fff8", 6, 4);
-      UI.toast(`${boatNow().name}! ${boatNow().guns ? "Click to fire the cannons. " : ""}${UI.touch ? "Tap the boat button" : "Press B"} near land to step ashore.`, 4500);
+      UI.toast(`${boatNow().name}! ${boatNow().guns ? `${UI.pad ? `Press ${UI.key("Click")}` : "Click"} to fire the cannons. ` : ""}${UI.touch ? "Tap the boat button" : `Press ${UI.key("B")}`} near land to step ashore.`, 4500);
     }
     function boatShop(who, back) {
       const list = BOATS.map((b2, i2) => W4.S.boats.includes(i2) ? i2 === W4.S.boat ? null : [`Use my ${b2.name}`, () => {
         W4.S.boat = i2;
         W4.store();
         sfx2("chest");
-        UI.toast(`${b2.name} is ready. ${UI.touch ? "Tap the boat button" : "Press B"} by the water.`);
+        UI.toast(`${b2.name} is ready. ${UI.touch ? "Tap the boat button" : `Press ${UI.key("B")}`} by the water.`);
       }] : [`${b2.name}, ${b2.cost} shells. ${b2.text}`, () => {
         if (!W4.owner.pay(b2.cost)) return UI.say(who, [`The ${b2.name} is ${b2.cost} shells and you have ${W4.owner.purse()}. Beat a few dungeons and come back!`]);
         W4.S.boats.push(i2);
@@ -14533,7 +14561,7 @@ addEventListener('error', e => {
         W4.store();
         sfx2("shard");
         burst2(P3.x, P3.y + 2, P3.z, 40, "#ffd166", 7, 8);
-        UI.toast(`The ${b2.name} is yours! ${UI.touch ? "Tap the boat button" : "Press B"} by the water to sail.`, 6e3);
+        UI.toast(`The ${b2.name} is yours! ${UI.touch ? "Tap the boat button" : `Press ${UI.key("B")}`} by the water to sail.`, 6e3);
       }]).filter(Boolean);
       UI.ask(who, `Finest boats on the sea! You have ${W4.owner.purse()} golden shells.`, [...list, ["Back", back]]);
     }
@@ -14994,7 +15022,7 @@ addEventListener('error', e => {
       race = null;
       if (P3.ride) setRide(null);
     }
-    return { deck, mooring, board, runCrew, get mate() {
+    return { deck: deck2, mooring, board, runCrew, get mate() {
       return mate;
     }, get hull() {
       return afloat() ? hull() : -1;
@@ -15402,16 +15430,22 @@ addEventListener('error', e => {
     bigMap: () => bigMap,
     book: () => book,
     bossBar: () => bossBar,
+    deck: () => deck,
     hush: () => hush2,
+    key: () => key,
     miniMap: () => miniMap,
+    onPad: () => onPad,
+    pad: () => pad2,
     place: () => place,
     prompt: () => prompt,
     say: () => say,
     sentence: () => sentence,
+    setPad: () => setPad,
     showBag: () => showBag,
     showPowers: () => showPowers,
     showQuest: () => showQuest,
     showStats: () => showStats,
+    small: () => small,
     talkKey: () => talkKey,
     talker: () => talker,
     talking: () => talking,
@@ -15592,9 +15626,39 @@ addEventListener('error', e => {
     return e2;
   };
   var HEART = '<svg viewBox="0 0 32 30"><path d="M16 27C5 19 2 14 2 9a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 5-3 10-14 18z"/></svg>';
-  var touch = matchMedia("(pointer:coarse)").matches;
-  if (touch) document.body.classList.add("touch");
+  var deck = new URLSearchParams(location.search).has("deck");
+  var finger = !deck && matchMedia("(pointer:coarse)").matches;
+  var touch = finger;
+  var pad2 = "";
+  var DPAD = { M: "D-⁠pad up", B: "D-⁠pad down", 1: "D-⁠pad left", 2: "D-⁠pad right", Mouse: "Right stick", Walk: "Left stick" };
+  var SET = {
+    steam: { E: "Y", Space: "A", "Hold Space": "Hold A", Click: "X", "Right click": "L2", C: "L1", Shift: "B", Q: "R2", R: "R1", L: "View", Esc: "Menu", X: "View", V: "L3", Centre: "R3", ...DPAD },
+    xbox: { E: "Y", Space: "A", "Hold Space": "Hold A", Click: "X", "Right click": "LT", C: "LB", Shift: "B", Q: "RT", R: "RB", L: "View", Esc: "Menu", X: "View", V: "Left stick press", Centre: "Right stick press", ...DPAD },
+    ps: { E: "Triangle", Space: "Cross", "Hold Space": "Hold Cross", Click: "Square", "Right click": "L2", C: "L1", Shift: "Circle", Q: "R2", R: "R1", L: "Create", Esc: "Options", X: "Create", V: "L3", Centre: "R3", ...DPAD }
+  };
+  var key = (k2) => pad2 ? SET[pad2][k2] ?? k2 : k2;
+  var ARROW = { M: "▲", B: "▼", 1: "◀", 2: "▶" };
+  var small = (k2) => pad2 && ARROW[k2] || key(k2);
+  var watchers = [];
+  var onPad = (fn) => {
+    watchers.push(fn);
+    fn();
+  };
+  function setPad(kind2) {
+    if (pad2 === kind2) return;
+    pad2 = kind2;
+    touch = !kind2 && finger;
+    seen = {};
+    document.body.classList.toggle("touch", touch);
+    document.body.classList.toggle("pad", !!kind2);
+    for (const fn of watchers) fn();
+  }
   var seen = {};
+  if (touch) document.body.classList.add("touch");
+  if (deck) {
+    document.body.classList.add("deck");
+    setPad("steam");
+  }
   var once = (k2, v2, fn) => {
     const s2 = JSON.stringify(v2);
     if (seen[k2] !== s2) {
@@ -15643,9 +15707,10 @@ addEventListener('error', e => {
     });
   }
   function showPowers(list) {
-    once("powers", list, () => $2("powers").replaceChildren(...list.map(([name, key]) => {
+    list = list.map(([name, k2]) => [name, key(k2)]);
+    once("powers", list, () => $2("powers").replaceChildren(...list.map(([name, name2]) => {
       const d2 = el2("div", name + " ");
-      d2.append(el2("kbd", key));
+      d2.append(el2("kbd", name2));
       return d2;
     })));
   }
@@ -15667,7 +15732,7 @@ addEventListener('error', e => {
     once("prompt", text, () => {
       const p2 = $2("prompt");
       p2.classList.toggle("on", !!text);
-      p2.replaceChildren(el2("kbd", "E"), document.createTextNode(text || ""));
+      p2.replaceChildren(el2("kbd", key("E")), document.createTextNode(text || ""));
     });
   }
   function bossBar(frac, name, title) {
@@ -15678,6 +15743,14 @@ addEventListener('error', e => {
     });
     if (frac != null) $2("boss").querySelector("i").style.width = `${frac * 100}%`;
   }
+  onPad(() => {
+    for (const [id2, k2] of [["bookBtn", "L"], ["rideBtn", "R"], ["boatBtn", "B"], ["apple", "1"], ["water", "2"]]) $2(id2).querySelector("kbd").textContent = small(k2);
+    $2("lessonSkip").querySelector("kbd").textContent = key("X");
+    $2("more").textContent = `Press ${key("E")} to continue`;
+    $2("titleKeys").replaceChildren(...(pad2 ? [["Walk", "move"], ["Mouse", "look"], ["Space", "jump, choose"], ["Click", "sword"], ["E", "talk"]] : [["W A S D", "move"], ["Mouse", "look"], ["Space", "jump"], ["Click", "sword"], ["E", "talk"]]).flatMap(([k2, what]) => [el2("kbd", key(k2)), ` ${what} `]));
+    $2("padBar").replaceChildren(...[["Space", "choose"], ["Shift", "back"], ["Mouse", "scroll"]].flatMap(([k2, what]) => [el2("kbd", key(k2)), ` ${what} `]));
+    $2("oskKeysHelp").replaceChildren(...[["Space", "type"], ["Click", "delete"], ["E", "space"], ["C", "capital"], ["Shift", "done"]].flatMap(([k2, what]) => [el2("kbd", key(k2)), ` ${what} `]));
+  });
   var talk = null;
   var talking = () => !!talk;
   var talker = () => talk?.who;
@@ -15766,16 +15839,16 @@ addEventListener('error', e => {
   var GLIDES = { leaf: "Leaf", cloud: "Cloud", butterfly: "Butterfly", kite: "Kite", brolly: "Umbrella", dragon: "Dragon wings", rainbow: "Rainbow", shell: "Seashell" };
   function wardrobe(look2, colours, styles, outfits, set) {
     const focus = document.activeElement?.id;
-    const button = (key, value, on3, label, text) => {
+    const button = (key2, value, on3, label, text) => {
       const b2 = el2("button", text);
-      b2.id = `w-${key}-${value}`;
+      b2.id = `w-${key2}-${value}`;
       b2.setAttribute("aria-pressed", on3);
       if (label) b2.setAttribute("aria-label", label);
-      b2.onclick = () => set(key, value);
+      b2.onclick = () => set(key2, value);
       return b2;
     };
-    for (const key of ["skin", "hair", "scarf"]) $2(key + "Row").replaceChildren(...colours[key].map((c2, i2) => {
-      const b2 = button(key, i2, look2[key] === i2, `${key} colour ${i2 + 1}`);
+    for (const key2 of ["skin", "hair", "scarf"]) $2(key2 + "Row").replaceChildren(...colours[key2].map((c2, i2) => {
+      const b2 = button(key2, i2, look2[key2] === i2, `${key2} colour ${i2 + 1}`);
       b2.style.background = c2;
       return b2;
     }));
@@ -15885,8 +15958,8 @@ addEventListener('error', e => {
       cz = q2.z;
       span = 230;
     }
-    const k2 = S3 / span, X2 = (v2) => S3 / 2 + (v2 - cx) * k2, Z3 = (v2) => S3 / 2 + (v2 - cz) * k2, text = (t2, x2, z2, size) => {
-      g2.font = `400 ${size}px Caprasimo, Georgia, serif`;
+    const k2 = S3 / span, X2 = (v2) => S3 / 2 + (v2 - cx) * k2, Z3 = (v2) => S3 / 2 + (v2 - cz) * k2, grow = document.body.classList.contains("deck") ? 1.3 : 1, text = (t2, x2, z2, size) => {
+      g2.font = `400 ${size * grow}px Caprasimo, Georgia, serif`;
       g2.lineWidth = 8;
       g2.strokeStyle = "#0c3440";
       g2.strokeText(t2, x2, z2);
@@ -15918,12 +15991,12 @@ addEventListener('error', e => {
       if (wide2) {
         text("Pebble Island", X2(0), Z3(-165), 26);
         for (const i2 of ISLES) text(i2.name, Math.max(108, Math.min(S3 - 108, X2(i2.x))), Z3(i2.z - i2.r - 14), 24);
-      } else if (!q2) for (const i2 of Object.values(PLACE)) text(i2.name, X2(i2.x), Z3(i2.z) + (i2 === PLACE.light ? 58 : -44), 30);
+      } else if (!q2) for (const i2 of Object.values(PLACE)) text(i2.name, X2(i2.x), Z3(i2.z) + (i2 === PLACE.light ? 58 : i2 === PLACE.wood && grow > 1 ? 4 : -44), 30);
     }
     if (goal2) pin(g2, X2(goal2.x), Z3(goal2.z), 14, "#ffd166");
     for (const f2 of pals2) {
       pin(g2, X2(f2.x), Z3(f2.z), 12, f2.colour);
-      g2.font = "700 24px sans-serif";
+      g2.font = `700 ${24 * grow}px sans-serif`;
       g2.lineWidth = 6;
       g2.strokeStyle = "#0c3440";
       g2.strokeText(f2.name, X2(f2.x), Z3(f2.z) - 20);
@@ -15962,7 +16035,10 @@ addEventListener('error', e => {
   ];
   function makeTutorial(W4) {
     const { P: P3, view: view2 } = W4;
-    let q2 = null, was2 = null, shown = -2, cheer = 0;
+    let q2 = null, was2 = null, shown = -2, said = -2, cheer = 0;
+    onPad(() => {
+      shown = -3;
+    });
     const at3 = () => W4.S().lesson ?? -1, fresh = () => ({ turned: 0, walked: 0, jumps: 0, swings: 0, blocked: 0, parries: 0, dodges: 0, map: 0, met: false, wait: 0.5 });
     const now = () => ({ yaw: view2.yaw, pitch: view2.pitch, x: P3.x, z: P3.z, up: !P3.grounded && P3.vy > 2, swing: P3.swing, parry: P3.parry > 0, dodge: P3.dodge > 0 });
     function go2(n2) {
@@ -15976,7 +16052,7 @@ addEventListener('error', e => {
       go2(-1);
       quiet();
       paint();
-      toast(touch ? "Tutorial skipped. You can start it again in the pause menu." : "Tutorial skipped. Press Esc to find it again in the menu.", 4500);
+      toast(touch ? "Tutorial skipped. You can start it again in the pause menu." : `Tutorial skipped. Press ${key("Esc")} to find it again in the menu.`, 4500);
     }
     function paint() {
       const n2 = at3(), on3 = n2 >= 0 && W4.mode() === "play" && !W4.busy() && !talking();
@@ -15987,12 +16063,14 @@ addEventListener('error', e => {
       const [text, keys2, touch2] = LESSONS[n2];
       $3("lessonCount").textContent = `Tutorial, ${n2 + 1} of ${LESSONS.length}`;
       $3("lessonText").textContent = text;
-      $3("lessonKeys").replaceChildren(...touch ? [touch2] : keys2.flatMap(([k2, more]) => {
+      const list = !pad2 ? keys2 : n2 === 1 ? [["Walk"]] : n2 === 7 ? [["M", "opens it, "], ["Shift", "closes it"]] : keys2;
+      $3("lessonKeys").replaceChildren(...touch ? [touch2] : list.flatMap(([k2, more]) => {
         const b2 = document.createElement("kbd");
-        b2.textContent = k2;
+        b2.textContent = key(k2);
         return more ? [b2, ` ${more}`] : [b2];
       }));
-      speak("Tutorial", text);
+      if (said !== n2) speak("Tutorial", text);
+      said = n2;
       return on3;
     }
     return {
@@ -16001,6 +16079,7 @@ addEventListener('error', e => {
       },
       stop,
       asks() {
+        said = -2;
         const s2 = W4.S();
         return s2.lesson === void 0 && !s2.did && !s2.stage && s2.lv === 1 && !s2.won.length;
       },
@@ -16019,7 +16098,7 @@ addEventListener('error', e => {
         ]);
       },
       start() {
-        shown = -2;
+        shown = said = -2;
         go2(0);
       },
       map() {
@@ -16028,7 +16107,7 @@ addEventListener('error', e => {
       // called when the map opens and closes
       run(dt2) {
         if (cheer > 0 && !talking() && (cheer -= dt2) <= 0) {
-          toast(touch ? "You finished the tutorial! Have a great adventure!" : "You finished the tutorial! Press Esc to see all the controls.", 6e3);
+          toast(touch ? "You finished the tutorial! Have a great adventure!" : `You finished the tutorial! Press ${key("Esc")} to see all the controls.`, 6e3);
           speak("Tutorial", "You finished the tutorial");
           W4.sfx("shard");
         }
@@ -16399,8 +16478,266 @@ addEventListener('error', e => {
     chat.change();
   }
 
-  // js/main.js
+  // js/pad.js
   var { $: $4 } = ui_exports;
+  var PLAY = ["Space", "ShiftLeft", "KeyJ", "KeyE", "KeyC", "KeyR", "KeyF", "KeyQ", "KeyL", "Escape", "KeyV", "", "KeyM", "KeyB", "Digit1", "Digit2"];
+  var LAYERS = ["secret", "friends", "move", "cast", "worlds", "book", "bigMap", "pause", "ending", "dress", "titleScreen"];
+  var seen2 = (e2) => !!e2 && !e2.hidden && e2.getClientRects().length > 0;
+  var typed = (e2) => e2?.matches?.("textarea,input:not([type=range])");
+  var kindOf = (id2) => /054c|playstation|dualsense|dualshock/i.test(id2) ? "ps" : /28de|valve|steam/i.test(id2) ? "steam" : "xbox";
+  function makePad(W4) {
+    let was2 = [], held = [], moved = false, wait = 0, dir = "", there = false;
+    const ROWS = ["1234567890", "qwertyuiop", "asdfghjkl'", "zxcvbnm-.!"].map((r2) => [...r2]).concat([["Shift", "Space", "Delete", "Paste", "Done"]]);
+    let into = null, row = 1, col = 0, big = false, fresh = false;
+    function open2(el3) {
+      into = el3;
+      row = 1;
+      col = 0;
+      el3.focus();
+      fresh = !!el3.value && el3.selectionStart === 0 && el3.selectionEnd === el3.value.length;
+      big = !el3.value && ["heroName", "nick"].includes(el3.id);
+      $4("osk").hidden = false;
+      draw();
+      $4("osk").scrollIntoView?.({ block: "end" });
+    }
+    function close2() {
+      const el3 = into;
+      into = null;
+      $4("osk").hidden = true;
+      if (!el3?.isConnected) return;
+      const list = items(top()), next2 = list[list.indexOf(el3) + 1];
+      el3.blur();
+      (next2?.isConnected ? next2 : items(top())[0])?.focus();
+    }
+    function put3(value) {
+      const el3 = into, max = el3.maxLength > 0 ? el3.maxLength : 1e6;
+      el3.value = value.slice(0, max);
+      fresh = false;
+      el3.dispatchEvent(new Event("input", { bubbles: true }));
+      draw();
+    }
+    async function hit(k2) {
+      if (!into) return;
+      sfx("talk");
+      const old = fresh ? "" : into.value;
+      if (k2 === "Shift") {
+        big = !big;
+        return draw();
+      }
+      if (k2 === "Done") return close2();
+      if (k2 === "Delete") return put3(fresh ? "" : old.slice(0, -1));
+      if (k2 === "Space") return put3(`${old} `);
+      if (k2 === "Paste") {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (into) put3(old + text.trim());
+        } catch {
+          $4("oskText").textContent = "Pasting is not allowed here";
+        }
+        return;
+      }
+      const c2 = big ? k2.toUpperCase() : k2;
+      if (big) big = false;
+      put3(old + c2);
+    }
+    function draw() {
+      const v2 = into.type === "password" ? "•".repeat(into.value.length) : into.id === "codeIn" ? into.value.toUpperCase() : into.value;
+      $4("oskText").textContent = v2.length > 40 ? `…${v2.slice(-40)}` : v2 || " ";
+      $4("oskKeys").replaceChildren(...ROWS.map((r2, y2) => {
+        const line2 = document.createElement("div");
+        line2.append(...r2.map((k2, x2) => {
+          const b2 = document.createElement("button");
+          b2.tabIndex = -1;
+          b2.textContent = k2.length === 1 && big ? k2.toUpperCase() : k2;
+          b2.classList.toggle("at", y2 === row && x2 === col);
+          b2.onmousedown = (e2) => e2.preventDefault();
+          b2.onclick = () => hit(k2);
+          return b2;
+        }));
+        return line2;
+      }));
+    }
+    function type(d2, on3) {
+      if (d2) {
+        const from = ROWS[row].length;
+        if (d2 === "up" || d2 === "down") {
+          row = (row + (d2 === "up" ? ROWS.length - 1 : 1)) % ROWS.length;
+          const to2 = ROWS[row].length;
+          if (to2 !== from) col = Math.min(to2 - 1, Math.floor((col + 0.5) * to2 / from));
+        } else col = (col + (d2 === "left" ? from - 1 : 1)) % from;
+        draw();
+      }
+      if (on3(0)) hit(ROWS[row][col]);
+      else if (on3(1) || on3(9)) close2();
+      else if (on3(2)) hit("Delete");
+      else if (on3(3)) hit("Space");
+      else if (on3(4) || on3(5)) hit("Shift");
+    }
+    const top = () => LAYERS.map($4).find(seen2);
+    const items = (layer) => layer ? [...layer.querySelectorAll("button,a[href],input,textarea")].filter((e2) => seen2(e2) && !e2.disabled) : [];
+    const scroller = (layer) => [$4("bookList"), layer, layer.firstElementChild].find((e2) => e2 && layer.contains(e2) && seen2(e2) && e2.scrollHeight > e2.clientHeight + 2 && getComputedStyle(e2).overflowY !== "visible");
+    function go2(layer, d2) {
+      const list = items(layer), at3 = document.activeElement;
+      if (!list.includes(at3)) {
+        (list.find((e2) => e2.classList.contains("big")) || list[0])?.focus();
+        return;
+      }
+      if (at3.type === "range" && (d2 === "left" || d2 === "right")) {
+        d2 === "left" ? at3.stepDown() : at3.stepUp();
+        at3.dispatchEvent(new Event("input", { bubbles: true }));
+        return;
+      }
+      const a2 = at3.getBoundingClientRect(), side = d2 === "left" || d2 === "right", way = d2 === "left" || d2 === "up" ? -1 : 1;
+      let best = null, least = 1e9;
+      for (const e2 of list) {
+        if (e2 === at3) continue;
+        const b2 = e2.getBoundingClientRect();
+        const ahead2 = side ? (b2.left + b2.right - a2.left - a2.right) / 2 * way : (b2.top + b2.bottom - a2.top - a2.bottom) / 2 * way;
+        if (ahead2 < 6) continue;
+        const gap = side ? Math.max(0, a2.top - b2.bottom + 4, b2.top - a2.bottom + 4) : Math.max(0, a2.left - b2.right, b2.left - a2.right), off = side ? Math.abs(b2.top + b2.bottom - a2.top - a2.bottom) / 2 : Math.abs(b2.left + b2.right - a2.left - a2.right) / 2;
+        if (side && gap > 0) continue;
+        const score = ahead2 + gap * 1.5 + off * 0.35;
+        if (score < least) {
+          least = score;
+          best = e2;
+        }
+      }
+      if (best) {
+        best.focus({ preventScroll: true });
+        best.scrollIntoView({ block: "nearest" });
+        sfx("talk");
+      } else if (!side) scroller(layer)?.scrollBy(0, way * 140);
+    }
+    function menu(layer, d2, on3, look2, dt2) {
+      if (pad2 && !items(layer).includes(document.activeElement)) go2(layer, "down");
+      else if (d2) go2(layer, d2);
+      if (look2.y) scroller(layer)?.scrollBy(0, look2.y * 900 * dt2);
+      if (look2.x && layer.id === "dress") W4.spin(look2.x * 3 * dt2);
+      const at3 = document.activeElement;
+      if (on3(0)) {
+        if (typed(at3)) open2(at3);
+        else at3.click();
+      } else if (on3(1)) {
+        if (layer.id === "ending") $4("onward").click();
+        else W4.press("Escape");
+      } else if (on3(3) && layer.id === "bigMap" && seen2($4("mapWide"))) $4("mapWide").click();
+      else if (on3(9)) {
+        if (layer.id === "pause") W4.press("Escape");
+        else if (layer.id === "dress") $4("dressDone").click();
+        else if (layer.id === "titleScreen") $4("start").click();
+      } else if (on3(8) && layer.id === "book" || on3(12) && layer.id === "bigMap") W4.press("Escape");
+    }
+    function release() {
+      for (const k2 of held) if (k2) W4.keys.delete(k2);
+      held = [];
+      if (moved) {
+        W4.pads.x = W4.pads.z = 0;
+        moved = false;
+      }
+    }
+    const strong = (list, i2) => list.reduce((v2, p2) => Math.abs(p2.axes[i2] || 0) > Math.abs(v2) ? p2.axes[i2] : v2, 0);
+    function stick(x2, y2, dead = 0.17) {
+      const m2 = Math.hypot(x2, y2);
+      if (m2 < dead) return { x: 0, y: 0, m: 0 };
+      const k2 = Math.min(1, (m2 - dead) / (0.95 - dead));
+      return { x: x2 / m2 * k2, y: y2 / m2 * k2, m: k2 };
+    }
+    function run(dt2) {
+      let all = [];
+      try {
+        all = [...navigator.getGamepads()].filter((p2) => p2?.connected && p2.axes.length > 3 && p2.buttons.length > 9);
+      } catch {
+      }
+      if (!all.length || !deck && !document.hasFocus()) {
+        release();
+        was2 = [];
+        if (there && !all.length) {
+          there = false;
+          if (W4.mode() === "play") W4.press("Escape");
+        }
+        return;
+      }
+      there = true;
+      const now = PLAY.map((_2, i2) => all.some((p2) => {
+        const b2 = p2.buttons[i2];
+        return b2 && (b2.pressed || b2.value > 0.5);
+      })), on3 = (i2) => now[i2] && !was2[i2];
+      const left2 = stick(strong(all, 0), strong(all, 1)), right = stick(strong(all, 2), strong(all, 3));
+      if (now.some((v2, i2) => v2 && !was2[i2]) || left2.m > 0.3 || right.m > 0.3) {
+        setPad(kindOf(all.find((p2) => p2.buttons.some((b2) => b2.pressed) || p2.axes.some((a2) => Math.abs(a2) > 0.3))?.id || all[0].id));
+        document.body.classList.add("nomouse");
+      }
+      const d0 = now[12] || left2.y < -0.6 ? "up" : now[13] || left2.y > 0.6 ? "down" : now[14] || left2.x < -0.6 ? "left" : now[15] || left2.x > 0.6 ? "right" : "";
+      let d2 = "";
+      if (d0 !== dir) {
+        dir = d2 = d0;
+        wait = 0.38;
+      } else if (dir && (wait -= dt2) < 0) {
+        d2 = dir;
+        wait = 0.11;
+      }
+      const layer = top();
+      if (into && !seen2(into)) {
+        into = null;
+        $4("osk").hidden = true;
+      }
+      if (into) {
+        release();
+        type(d2, on3);
+      } else if (layer) {
+        release();
+        menu(layer, d2, on3, right, dt2);
+      } else if (W4.mode() === "film") {
+        release();
+        if ([0, 1, 2, 3, 9].some(on3)) W4.press("Space");
+      } else if (talking()) {
+        release();
+        if (d2 === "up" || d2 === "down") W4.press(d2 === "up" ? "ArrowUp" : "ArrowDown");
+        if (on3(0) || on3(3)) W4.press("Enter");
+        else if (on3(1) || on3(2)) W4.press("Space");
+      } else {
+        if (left2.m || moved) {
+          W4.pads.x = left2.x;
+          W4.pads.z = left2.y;
+          moved = left2.m > 0;
+        }
+        if (right.m) {
+          const s2 = +$4("sens").value * dt2;
+          W4.view.yaw -= right.x * Math.abs(right.x) * 3.4 * s2;
+          W4.view.pitch = Math.min(1.25, Math.max(-0.35, W4.view.pitch + right.y * Math.abs(right.y) * 2.1 * s2));
+          W4.view.idle = 0;
+        }
+        PLAY.forEach((k2, i2) => {
+          if (i2 === 8 && W4.skips()) k2 = "KeyX";
+          if (!now[i2] && held[i2]) {
+            W4.keys.delete(held[i2]);
+            held[i2] = "";
+          }
+          if (!on3(i2)) return;
+          if (i2 === 11) {
+            W4.view.yaw = W4.P.yaw + Math.PI;
+            W4.view.pitch = 0.3;
+            return;
+          }
+          held[i2] = k2;
+          W4.keys.add(k2);
+          W4.press(k2);
+        });
+      }
+      was2 = now;
+    }
+    return { run, buzz(power2, ms) {
+      if (!pad2) return;
+      try {
+        for (const p2 of navigator.getGamepads()) p2?.vibrationActuator?.playEffect?.("dual-rumble", { duration: ms, strongMagnitude: power2, weakMagnitude: power2 * 0.6 })?.catch?.(() => {
+        });
+      } catch {
+      }
+    } };
+  }
+
+  // js/main.js
+  var { $: $5 } = ui_exports;
   var { PI: PI6 } = Math;
   var reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
   var dist = (a2, b2) => Math.hypot(a2.x - b2.x, a2.z - b2.z);
@@ -16511,9 +16848,9 @@ addEventListener('error', e => {
   };
   var newWorld = (name) => ({ ...blank().world, name: name || freeName() });
   function recall(hot2) {
-    const read3 = (key) => {
+    const read3 = (key2) => {
       try {
-        return JSON.parse(localStorage.getItem(key));
+        return JSON.parse(localStorage.getItem(key2));
       } catch {
         return null;
       }
@@ -16567,7 +16904,7 @@ addEventListener('error', e => {
         for (const w2 of [...worlds, S2.world]) if (w2.id === h2.home) w2.name = h2.homeName;
       }
       if (c2 === S2) {
-        $4("nick").value = c2.name;
+        $5("nick").value = c2.name;
         keep(NICK, c2.name);
       }
     }
@@ -16579,12 +16916,12 @@ addEventListener('error', e => {
   };
   var context = (() => {
     for (const o2 of [{ antialias: true, powerPreference: "high-performance" }, { antialias: true }, { antialias: false, powerPreference: "low-power" }]) {
-      const c2 = $4("view").getContext("webgl2", { alpha: false, depth: true, stencil: false, ...o2 });
+      const c2 = $5("view").getContext("webgl2", { alpha: false, depth: true, stencil: false, ...o2 });
       if (c2) return c2;
     }
     throw new Error("NO_WEBGL");
   })();
-  var renderer = new Pa2({ canvas: $4("view"), context });
+  var renderer = new Pa2({ canvas: $5("view"), context });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = h;
   var ratio = Math.min(devicePixelRatio || 1, touch ? 1.5 : 2);
@@ -16662,7 +16999,7 @@ addEventListener('error', e => {
     scene.add(obj);
     return obj;
   }
-  var inside = (s2, x2, z2, pad2) => s2.r ? Math.hypot(x2 - s2.x, z2 - s2.z) < s2.r + pad2 : Math.abs(x2 - s2.x) < s2.w + pad2 && Math.abs(z2 - s2.z) < s2.d + pad2;
+  var inside = (s2, x2, z2, pad4) => s2.r ? Math.hypot(x2 - s2.x, z2 - s2.z) < s2.r + pad4 : Math.abs(x2 - s2.x) < s2.w + pad4 && Math.abs(z2 - s2.z) < s2.d + pad4;
   var V3 = PLACE.village;
   var L2 = PLACE.light;
   var W3 = PLACE.wood;
@@ -16921,9 +17258,9 @@ addEventListener('error', e => {
   var pads2 = { x: 0, z: 0 };
   var keys = /* @__PURE__ */ new Set();
   var has = (k2) => S2.shards[k2] || S2.powers[k2];
-  function floorAt(x2, z2, y2, pad2 = 0) {
+  function floorAt(x2, z2, y2, pad4 = 0) {
     let g2 = ground(x2, z2), on3 = null;
-    for (const s2 of solids) if (!s2.off && s2.top > g2 && s2.top <= y2 + 0.5 && inside(s2, x2, z2, pad2)) {
+    for (const s2 of solids) if (!s2.off && s2.top > g2 && s2.top <= y2 + 0.5 && inside(s2, x2, z2, pad4)) {
       g2 = s2.top;
       on3 = s2;
     }
@@ -17034,8 +17371,9 @@ addEventListener('error', e => {
     if (!owner.hearts()) S2.hp -= n2;
     P2.safe = P2.blink = 1.3;
     sfx("hurt");
+    pad3.buzz(0.7, 180);
     shake = 0.5;
-    $4("flash").style.opacity = 0.7;
+    $5("flash").style.opacity = 0.7;
     const a2 = Math.atan2(P2.x - fromX, P2.z - fromZ);
     P2.vx = Math.sin(a2) * 11;
     P2.vz = Math.cos(a2) * 11;
@@ -17056,7 +17394,7 @@ addEventListener('error', e => {
     P2.squash = 0.3;
     sfx("hurt");
     shake = 0.6;
-    $4("flash").style.opacity = 0.7;
+    $5("flash").style.opacity = 0.7;
     burst(P2.x, P2.y + 0.2, P2.z, 16, "#f0e2c0", 6, 3, 1);
     if (S2.hp > 0 && !fallHurt.told) {
       fallHurt.told = true;
@@ -17136,7 +17474,7 @@ addEventListener('error', e => {
       P2.vz = lerp(P2.vz, wz * top, k2);
       if (P2.swing > 0.15) P2.yaw = turn4(P2.yaw, P2.aim, 1 - Math.exp(-dt2 * 38));
       else if (P2.block) {
-        let near3 = 9, a2 = locked() && Math.cos(P2.yaw - view.yaw - PI6) > 0.3 ? view.yaw + PI6 : P2.yaw;
+        let near3 = 9, a2 = steered() && Math.cos(P2.yaw - view.yaw - PI6) > 0.3 ? view.yaw + PI6 : P2.yaw;
         for (const e2 of foes) {
           const d2 = dist(e2, P2) - e2.r;
           if (d2 < near3 && !e2.dead && e2.state !== "down") {
@@ -17265,7 +17603,7 @@ addEventListener('error', e => {
     P2.again = 0;
     view.idle = Math.min(view.idle, -1);
     sfx("swing");
-    const eye4 = view.yaw + PI6, face = P2.push > 0.1 ? P2.way : !touch && locked() && Math.cos(P2.yaw - eye4) > 0.3 ? eye4 : P2.yaw;
+    const eye4 = view.yaw + PI6, face = P2.push > 0.1 ? P2.way : !touch && steered() && Math.cos(P2.yaw - eye4) > 0.3 ? eye4 : P2.yaw;
     let best = 1e9, aim = null;
     for (const e2 of foes) {
       const d2 = dist(e2, P2) - e2.r;
@@ -17834,9 +18172,9 @@ addEventListener('error', e => {
   }
   var LAMP = { calm: "#7dffd6", angry: "#ff5a4d", open: "#ffd34d" };
   var CLAW = 5;
-  function tell(e2, key, text) {
-    if (!e2.told[key]) {
-      e2.told[key] = true;
+  function tell(e2, key2, text) {
+    if (!e2.told[key2]) {
+      e2.told[key2] = true;
       toast(text, 3600);
     }
   }
@@ -18032,8 +18370,8 @@ addEventListener('error', e => {
   }
   function poseMurk(e2, dt2, b2, u2) {
     const s2 = e2.state, k2 = 1 - Math.exp(-dt2 * 9), fast = 1 - Math.exp(-dt2 * 26), dizzy = s2 === "dizzy", walk = s2 === "think" || s2 === "enter", air = s2 === "leap", wide2 = s2 === "spit" || s2 === "beam" || s2 === "aim" || s2 === "call" || s2 === "enter";
-    const to2 = (o2, key, v2, q2 = k2) => {
-      o2[key] = lerp(o2[key], v2, q2);
+    const to2 = (o2, key2, v2, q2 = k2) => {
+      o2[key2] = lerp(o2[key2], v2, q2);
     };
     to2(b2.rotation, "x", dizzy ? -0.3 : s2 === "claw" ? -0.16 : s2 === "slam" ? 0.14 : air ? -0.2 : 0);
     to2(b2.rotation, "z", dizzy ? 0.2 + Math.sin(clock * 7) * 0.1 : 0);
@@ -18213,7 +18551,7 @@ addEventListener('error', e => {
           S2.hp = Math.min(S2.maxhp, S2.hp + 1);
           sfx("heal");
         } else if (q2.kind !== "shell") {
-          if (!S2.bag.apple && !S2.bag.water) toast(`${q2.kind === "apple" ? "An apple" : "A water bottle"} for your bag! ${touch ? "Tap it" : `Press ${q2.kind === "apple" ? 1 : 2}`} for a heart and 10 seconds of speed.`, 5e3);
+          if (!S2.bag.apple && !S2.bag.water) toast(`${q2.kind === "apple" ? "An apple" : "A water bottle"} for your bag! ${touch ? "Tap it" : `Press ${key(q2.kind === "apple" ? 1 : 2)}`} for a heart and 10 seconds of speed.`, 5e3);
           S2.bag[q2.kind]++;
           sfx("chest");
         } else {
@@ -18446,14 +18784,14 @@ addEventListener('error', e => {
       mode = "end";
       unlock();
       const min = Math.max(1, Math.round(S2.time / 60)), rows = [["Time", `${min} minute${min > 1 ? "s" : ""}`], ["Golden shells", `${S2.shells.length} of ${shellAt.length}`], ["Chests", `${S2.chests.length} of ${chests.length}`], ["Level", S2.lv], ["Creatures beaten", S2.beaten], ["Falls", S2.falls]];
-      $4("score").replaceChildren(...rows.flatMap(([a2, b2]) => {
+      $5("score").replaceChildren(...rows.flatMap(([a2, b2]) => {
         const t2 = document.createElement("dt"), d2 = document.createElement("dd");
         t2.textContent = a2;
         d2.textContent = b2;
         return [t2, d2];
       }));
-      $4("ending").hidden = false;
-      $4("onward").focus();
+      $5("ending").hidden = false;
+      $5("onward").focus();
     });
   }
   var lampOn = 0;
@@ -18557,10 +18895,10 @@ addEventListener('error', e => {
     sfx("land");
     document.body.classList.toggle("title", !on3);
     document.body.classList.toggle("cine", on3);
-    $4("dress").hidden = !on3;
+    $5("dress").hidden = !on3;
     fade();
-    $4("secret").hidden = true;
-    $4("heroName").value = S2.name;
+    $5("secret").hidden = true;
+    $5("heroName").value = S2.name;
     if (on3) {
       unlock();
       P2.ride = null;
@@ -18569,8 +18907,8 @@ addEventListener('error', e => {
       dressYaw = 0.35;
       for (const o2 of OUTFITS) if (!S2.outfits.includes(o2[0]) && o2[3]()) S2.outfits.push(o2[0]);
       wardrobe2();
-      $4("dress").scrollTop = 0;
-      (S2.name ? $4("dressDone") : $4("heroName")).focus();
+      $5("dress").scrollTop = 0;
+      (S2.name ? $5("dressDone") : $5("heroName")).focus();
     } else {
       S2.name = S2.name.trim();
       store();
@@ -18578,16 +18916,16 @@ addEventListener('error', e => {
       hero.visible = false;
       titleButtons();
       if (toWorlds) worldMenu(true);
-      else $4("start").focus();
+      else $5("start").focus();
       toWorlds = false;
     }
   }
-  $4("heroName").addEventListener("input", () => {
-    S2.name = $4("heroName").value.trim() ? cleanName($4("heroName").value) : "";
+  $5("heroName").addEventListener("input", () => {
+    S2.name = $5("heroName").value.trim() ? cleanName($5("heroName").value) : "";
     store();
   });
-  $4("heroName").addEventListener("keydown", (e2) => {
-    if (e2.key === "Enter") $4("dressDone").click();
+  $5("heroName").addEventListener("keydown", (e2) => {
+    if (e2.key === "Enter") $5("dressDone").click();
   });
   var BOY_NAMES = { traveller: "Adventurer", sailor: "Deckhand", ranger: "Forest Scout", explorer: "Desert Racer", frost: "Snowboarder", royal: "Shell King", captain: "Pirate Captain", murkbane: "??? Hunter", dawn: "Sun Knight", angel: "Flying Angel" };
   var outfitName = ([id2, name]) => GEAR_NAMES[id2]?.[S2.look.who === "boy" ? 1 : 0] ?? (S2.look.who === "boy" ? BOY_NAMES[id2] : name);
@@ -18595,9 +18933,9 @@ addEventListener('error', e => {
   function wardrobe2() {
     const own2 = closet(S2.look.who);
     const open2 = (o2) => S2.outfits.includes(o2[0]);
-    wardrobe({ ...S2.look, mount: S2.mount, rides: RIDES.map((r2) => ({ ...r2, open: r2.lv <= S2.lv })) }, LOOK2, Object.keys(own2.hair), [...OUTFITS].sort((a2, b2) => open2(b2) - open2(a2)).map((o2) => ({ id: o2[0], name: outfitName(o2), how: o2[2], open: open2(o2), secret: o2[0] === "angel", coat: own2.outfits[o2[0]].coat, trim: own2.outfits[o2[0]].trim })), (key, value) => {
-      if (key === "outfit" && !S2.outfits.includes(value)) return secret(true);
-      if (key === "mount") {
+    wardrobe({ ...S2.look, mount: S2.mount, rides: RIDES.map((r2) => ({ ...r2, open: r2.lv <= S2.lv })) }, LOOK2, Object.keys(own2.hair), [...OUTFITS].sort((a2, b2) => open2(b2) - open2(a2)).map((o2) => ({ id: o2[0], name: outfitName(o2), how: o2[2], open: open2(o2), secret: o2[0] === "angel", coat: own2.outfits[o2[0]].coat, trim: own2.outfits[o2[0]].trim })), (key2, value) => {
+      if (key2 === "outfit" && !S2.outfits.includes(value)) return secret(true);
+      if (key2 === "mount") {
         if (rideOf(value).lv > S2.lv) {
           sfx("wrong");
           return;
@@ -18607,39 +18945,39 @@ addEventListener('error', e => {
         sfx("flap");
         return wardrobe2();
       }
-      if (key === "glider") gliderT = 4;
-      if (key === "blade") {
+      if (key2 === "glider") gliderT = 4;
+      if (key2 === "blade") {
         dressYaw = -0.5;
         gliderT = 0;
       }
-      if (key === "who") {
+      if (key2 === "who") {
         lastHair[S2.look.who] = S2.look.style;
         S2.look.style = lastHair[value] || "";
       }
-      S2.look[key] = value;
+      S2.look[key2] = value;
       dressHero();
       store();
-      sfx(key === "outfit" || key === "who" ? "heal" : "talk");
+      sfx(key2 === "outfit" || key2 === "who" ? "heal" : "talk");
       wardrobe2();
     });
   }
   function secret(on3) {
-    $4("secret").hidden = !on3;
-    $4("secretNote").textContent = "";
-    $4("password").value = "";
+    $5("secret").hidden = !on3;
+    $5("secretNote").textContent = "";
+    $5("password").value = "";
     if (!on3) {
-      (mode === "pause" ? $4("owner") : $4("w-outfit-angel"))?.focus();
+      (mode === "pause" ? $5("owner") : $5("w-outfit-angel"))?.focus();
       return;
     }
-    $4("secretAbout").textContent = mode === "pause" ? "Paste or type the code for infinite hearts and golden shells." : "This outfit is a secret. Type the password to wear it.";
-    $4("password").focus();
+    $5("secretAbout").textContent = mode === "pause" ? "Paste or type the code for infinite hearts and golden shells." : "This outfit is a secret. Type the password to wear it.";
+    $5("password").focus();
   }
   function trySecret() {
-    const right = mode === "pause" ? owner.unlock($4("password").value) : opens($4("password").value);
+    const right = mode === "pause" ? owner.unlock($5("password").value) : opens($5("password").value);
     if (!right) {
       sfx("wrong");
-      $4("secretNote").textContent = "That is not the password. Try again!";
-      $4("password").select();
+      $5("secretNote").textContent = "That is not the password. Try again!";
+      $5("password").select();
       return;
     }
     if (mode === "pause") {
@@ -18657,24 +18995,24 @@ addEventListener('error', e => {
     secret(false);
   }
   var ownerLabel = () => {
-    $4("owner").textContent = owner.on() ? `Infinite hearts: ${owner.hearts() ? "on" : "off"}` : "Secret code";
+    $5("owner").textContent = owner.on() ? `Infinite hearts: ${owner.hearts() ? "on" : "off"}` : "Secret code";
   };
-  $4("owner").onclick = () => {
+  $5("owner").onclick = () => {
     if (!owner.on()) return secret(true);
     owner.setHearts(!owner.hearts());
     ownerLabel();
   };
-  $4("secretGo").onclick = trySecret;
-  $4("secretNo").onclick = () => secret(false);
-  $4("password").addEventListener("keydown", (e2) => {
+  $5("secretGo").onclick = trySecret;
+  $5("secretNo").onclick = () => secret(false);
+  $5("password").addEventListener("keydown", (e2) => {
     if (e2.key === "Enter") {
       e2.preventDefault();
       trySecret();
     }
   });
-  $4("titleDress").onclick = () => dressing(true);
-  $4("dressDone").onclick = () => dressing(false);
-  $4("dressMix").onclick = () => {
+  $5("titleDress").onclick = () => dressing(true);
+  $5("dressDone").onclick = () => dressing(false);
+  $5("dressMix").onclick = () => {
     const any = (a2) => a2[Math.floor(Math.random() * a2.length)], i2 = (a2) => Math.floor(Math.random() * a2.length);
     S2.look = { who: S2.look.who, blade: any(Object.keys(SWORDS)), glider: any(Object.keys(GLIDERS)), skin: i2(LOOK2.skin), hair: i2(LOOK2.hair), scarf: i2(LOOK2.scarf), style: any(Object.keys(closet(S2.look.who).hair)), outfit: any(S2.outfits) };
     dressHero();
@@ -18770,9 +19108,9 @@ addEventListener('error', e => {
     }
   }
   var fade = () => {
-    $4("fade").classList.remove("go");
-    void $4("fade").offsetWidth;
-    $4("fade").classList.add("go");
+    $5("fade").classList.remove("go");
+    void $5("fade").offsetWidth;
+    $5("fade").classList.add("go");
   };
   var movers = [];
   var world = {
@@ -18878,11 +19216,12 @@ addEventListener('error', e => {
     setMood(dungeons.on ? "d_" + CHAPTERS[dungeons.now.def.ch].theme : on3 ? q2.id : S2.stage === 4 ? "dawn" : "dusk", dungeons.on ? 0.4 : 2.5);
     sound.mood = dungeons.on ? "dungeon" : on3 ? "isle" : P2.ride ? "sea" : S2.stage === 4 ? "dawn" : "calm";
   }
-  var canvas = $4("view");
+  var canvas = $5("view");
   var locked = () => document.pointerLockElement === canvas;
+  var steered = () => locked() || !!pad2;
   var letGo = false;
   var lock = () => {
-    if (touch || locked()) return;
+    if (touch || pad2 || locked()) return;
     letGo = false;
     try {
       canvas.requestPointerLock()?.catch?.(() => {
@@ -18900,64 +19239,64 @@ addEventListener('error', e => {
   function pause(on3) {
     if (on3 && mode !== "play") return;
     mode = on3 ? "pause" : "play";
-    $4("pause").hidden = !on3;
+    $5("pause").hidden = !on3;
     keys.clear();
     pads2.x = pads2.z = 0;
     if (on3) {
       unlock();
       store();
-      $4("pauseTitle").textContent = "Paused";
-      $4("resume").textContent = "Keep playing";
+      $5("pauseTitle").textContent = "Paused";
+      $5("resume").textContent = "Keep playing";
       ownerLabel();
-      $4("resume").focus();
+      $5("resume").focus();
     } else lock();
   }
   function map(on3) {
     if (on3 && mode !== "play") return;
     mode = on3 ? "map" : "play";
-    $4("bigMap").hidden = !on3;
+    $5("bigMap").hidden = !on3;
     keys.clear();
     if (on3) {
       unlock();
       wide = false;
       drawBig();
-      $4("mapClose").focus();
+      $5("mapClose").focus();
     } else lock();
     tutorial.map();
   }
   var wide = false;
   function drawBig() {
     const q2 = isleAt(P2.x, P2.z);
-    $4("mapTitle").textContent = dungeons.on ? dungeons.now.def.name : wide ? "The whole sea" : q2 ? q2.name : "Pebble Island";
-    $4("mapWide").hidden = dungeons.on;
-    $4("mapWide").textContent = wide ? "This island" : "Whole sea";
+    $5("mapTitle").textContent = dungeons.on ? dungeons.now.def.name : wide ? "The whole sea" : q2 ? q2.name : "Pebble Island";
+    $5("mapWide").hidden = dungeons.on;
+    $5("mapWide").textContent = wide ? "This island" : "Whole sea";
     bigMap(P2, P2.yaw, goal(), fires, npcs, pals(), { wide, q: q2, dun: dungeons.now, doors: DUNGEONS.map((d2) => ({ ...doorOf(d2), done: S2.beat.includes(d2.id), open: S2.lv >= d2.need, name: d2.name })) });
   }
-  $4("mapWide").onclick = () => {
+  $5("mapWide").onclick = () => {
     wide = !wide;
     drawBig();
   };
   function book2(on3) {
     if (on3 && mode !== "play" && mode !== "pause") return;
-    $4("pause").hidden = true;
+    $5("pause").hidden = true;
     mode = on3 ? "book" : "play";
-    $4("book").hidden = !on3;
+    $5("book").hidden = !on3;
     keys.clear();
     pads2.x = pads2.z = 0;
     if (on3) {
       unlock();
       book(S2, CHAPTERS, DUNGEONS, need(S2.lv), MAXLV);
-      $4("bookClose").focus();
+      $5("bookClose").focus();
     } else lock();
   }
   var near2 = null;
   function press(code2) {
-    if (!$4("friends").hidden) {
+    if (!$5("friends").hidden) {
       if (code2 === "Escape") closeFriends();
       return;
     }
     if (mode === "pause") {
-      if (!$4("secret").hidden) {
+      if (!$5("secret").hidden) {
         if (code2 === "Escape") secret(false);
         return;
       }
@@ -18966,15 +19305,15 @@ addEventListener('error', e => {
     }
     if (mode === "title") {
       if (code2 === "Escape") {
-        if (!$4("move").hidden) moveMenu(false);
-        else if (!$4("worlds").hidden) $4("worldBack").click();
-        else if (!$4("cast").hidden) $4("castBack").click();
+        if (!$5("move").hidden) moveMenu(false);
+        else if (!$5("worlds").hidden) $5("worldBack").click();
+        else if (!$5("cast").hidden) $5("castBack").click();
       }
       return;
     }
     if (mode === "dress") {
       if (code2 === "Escape") {
-        if ($4("secret").hidden) dressing(false);
+        if ($5("secret").hidden) dressing(false);
         else secret(false);
       }
       return;
@@ -19024,7 +19363,8 @@ addEventListener('error', e => {
     if (e2.ctrlKey || e2.metaKey || e2.altKey) return;
     if (mode !== "title" && mode !== "end" && (e2.code === "Space" || e2.code.startsWith("Arrow") || e2.code === "Tab" && mode === "play") && !e2.target.closest?.(".sheet,#dress")) e2.preventDefault();
     if (e2.repeat) return;
-    if (e2.target.matches?.("input") && e2.code !== "Escape") return;
+    if (!deck) setPad("");
+    if (e2.target.matches?.("input,textarea") && e2.code !== "Escape") return;
     keys.add(e2.code);
     press(e2.code);
   });
@@ -19043,7 +19383,7 @@ addEventListener('error', e => {
   });
   var look = (dx, dy, k2) => {
     if (locked() && performance.now() - clicked < 150 && Math.hypot(dx, dy) > 260) return;
-    const s2 = +$4("sens").value * k2;
+    const s2 = +$5("sens").value * k2;
     view.yaw -= dx * s2;
     view.pitch = clamp(view.pitch + dy * s2, -0.35, 1.25);
     view.idle = 0;
@@ -19099,7 +19439,7 @@ addEventListener('error', e => {
     if (mode === "play") view.pitch = clamp(view.pitch + e2.deltaY * 6e-4, -0.35, 1.25);
   }, { passive: true });
   {
-    const st2 = $4("stick"), nub = st2.firstElementChild;
+    const st2 = $5("stick"), nub = st2.firstElementChild;
     let id2 = null;
     const go2 = (e2) => {
       const r2 = st2.getBoundingClientRect(), R0 = r2.width / 2;
@@ -19140,57 +19480,59 @@ addEventListener('error', e => {
       });
     });
   }
-  $4("apple").onclick = () => snack("apple");
-  $4("water").onclick = () => snack("water");
-  $4("tPause").onclick = () => pause(true);
-  $4("prompt").onclick = () => {
+  $5("apple").onclick = () => snack("apple");
+  $5("water").onclick = () => snack("water");
+  $5("tPause").onclick = () => pause(true);
+  $5("prompt").onclick = () => {
     if (mode === "play" && !talking()) near2?.act();
   };
-  $4("mapBtn").onclick = () => map(true);
-  $4("mapClose").onclick = () => map(false);
-  $4("toTitle").onclick = () => toTitle();
-  $4("pauseRide").onclick = () => {
+  $5("mapBtn").onclick = () => map(true);
+  $5("mapClose").onclick = () => map(false);
+  $5("toTitle").onclick = () => toTitle();
+  $5("pauseRide").onclick = () => {
     pause(false);
     if (S2.lv < RIDE_LV) toast(`Creatures will carry you from level ${RIDE_LV}.`, 3e3);
     else if (dungeons.on || bossFight || P2.ride) toast(P2.ride ? "Jump off first, then choose." : "Not in here! Choose outside.", 3e3);
     else fun.pickRide();
   };
-  $4("resume").onclick = () => pause(false);
-  $4("stuck").onclick = () => {
+  $5("resume").onclick = () => pause(false);
+  $5("stuck").onclick = () => {
     pause(false);
     if (dungeons.on) return dungeons.leave();
     if (bossFight) endBossFight();
     if (P2.ride) fun.setRide(null);
     toFire();
   };
-  $4("bookBtn").onclick = $4("pauseBook").onclick = () => book2(true);
-  $4("bookClose").onclick = () => book2(false);
-  $4("rideBtn").onclick = () => fun.fly();
-  $4("boatBtn").onclick = () => fun.sail();
-  $4("mute").onclick = () => {
+  $5("bookBtn").onclick = $5("pauseBook").onclick = () => book2(true);
+  $5("bookClose").onclick = () => book2(false);
+  $5("rideBtn").onclick = () => fun.fly();
+  $5("boatBtn").onclick = () => fun.sail();
+  $5("mute").onclick = () => {
     setSound(!sound.on);
-    $4("mute").textContent = `Sound: ${sound.on ? "on" : "off"}`;
+    $5("mute").textContent = `Sound: ${sound.on ? "on" : "off"}`;
     if (!sound.on) quiet();
   };
   var voiceLabel = () => {
-    $4("voices").textContent = `Voices: ${voices() ? "on" : "off"}`;
+    $5("voices").textContent = `Voices: ${voices() ? "on" : "off"}`;
   };
   voiceLabel();
-  $4("voices").onclick = () => {
+  $5("voices").onclick = () => {
     setVoices(!voices());
     voiceLabel();
   };
-  $4("onward").onclick = () => {
-    $4("ending").hidden = true;
+  $5("onward").onclick = () => {
+    $5("ending").hidden = true;
     mode = "play";
     toFire();
     lock();
   };
-  $4("again").onclick = () => {
+  $5("again").onclick = () => {
     toTitle();
     worldMenu(true, true);
   };
-  $4("controls").innerHTML = (touch ? [["Left circle", "Move"], ["Drag the screen", "Look around"], ["Jump", "Tap to jump, hold to glide once you have the leaf"], ["Block", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["Parry", "Tap as a hit comes in to knock the enemy down"], ["Dodge", "Roll through danger"], ["Apple, water", "Tap for a heart and 10 seconds of speed"], ["Wing button", "Ride your creature, from level 10"], ["Boat button", "Board your boat, or step ashore"], ["Book button", "See all 40 dungeons"], ["Round map", "Open the island map"]] : [["W A S D", "Move (arrow keys work too)"], ["Mouse", "Look around"], ["Space", "Jump, hold to glide once you have the leaf"], ["Click or J", "Swing sword, and knock shots back. After three swings your arm rests for a moment"], ["Right click or F", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["C", "Parry: press it as a hit comes in to knock the enemy down"], ["Shift or K", "Dodge through danger"], ["Q", "Sun bolt, once you have it"], ["1 and 2", "Eat an apple, drink water: a heart and 10 seconds of speed"], ["E", "Talk, open, read, rest"], ["V", "Mute or unmute yourself in voice chat"], ["R", "Ride your creature, from level 10. Space goes up, Shift goes down, click shoots"], ["B", "Board your boat, or step ashore"], ["L", "Adventure book with all 40 dungeons"], ["Tab", "Free the mouse to click buttons on the screen"], ["M", "Island map"], ["P or Esc", "Pause"]]).map(([k2, v2]) => `<dt><kbd>${k2}</kbd></dt><dd>${v2}</dd>`).join("");
+  onPad(() => {
+    $5("controls").innerHTML = (pad2 ? [["Walk", "Move"], ["Mouse", "Look around, scroll in menus"], ["Space", "Jump, hold to glide once you have the leaf"], ["Click", "Swing sword, and knock shots back. After three swings your arm rests for a moment"], ["Right click", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["C", "Parry: press it as a hit comes in to knock the enemy down"], ["Shift", "Dodge through danger"], ["Q", "Sun bolt, once you have it"], ["E", "Talk, open, read, rest"], ["1", "Eat an apple: a heart and 10 seconds of speed"], ["2", "Drink water: a heart and 10 seconds of speed"], ["M", "Island map"], ["B", "Board your boat, or step ashore"], ["R", `Ride your creature, from level 10. ${key("Space")} goes up, ${key("Shift")} goes down, ${key("Click")} shoots`], ["L", "Adventure book with all 40 dungeons"], ["Centre", "Look where your character looks"], ["V", "Mute or unmute yourself in voice chat"], ["Esc", "Pause"]].map(([k2, v2]) => [key(k2), v2]) : touch ? [["Left circle", "Move"], ["Drag the screen", "Look around"], ["Jump", "Tap to jump, hold to glide once you have the leaf"], ["Block", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["Parry", "Tap as a hit comes in to knock the enemy down"], ["Dodge", "Roll through danger"], ["Apple, water", "Tap for a heart and 10 seconds of speed"], ["Wing button", "Ride your creature, from level 10"], ["Boat button", "Board your boat, or step ashore"], ["Book button", "See all 40 dungeons"], ["Round map", "Open the island map"]] : [["W A S D", "Move (arrow keys work too)"], ["Mouse", "Look around"], ["Space", "Jump, hold to glide once you have the leaf"], ["Click or J", "Swing sword, and knock shots back. After three swings your arm rests for a moment"], ["Right click or F", "Hold to block. Block just before a hit to knock the enemy down for 5 seconds"], ["C", "Parry: press it as a hit comes in to knock the enemy down"], ["Shift or K", "Dodge through danger"], ["Q", "Sun bolt, once you have it"], ["1 and 2", "Eat an apple, drink water: a heart and 10 seconds of speed"], ["E", "Talk, open, read, rest"], ["V", "Mute or unmute yourself in voice chat"], ["R", "Ride your creature, from level 10. Space goes up, Shift goes down, click shoots"], ["B", "Board your boat, or step ashore"], ["L", "Adventure book with all 40 dungeons"], ["Tab", "Free the mouse to click buttons on the screen"], ["M", "Island map"], ["P or Esc", "Pause"]]).map(([k2, v2]) => `<dt><kbd>${k2}</kbd></dt><dd>${v2}</dd>`).join("");
+  });
   var friends = /* @__PURE__ */ new Map();
   var PAL = ["#ffd166", "#7fe0ee", "#ff8fa3", "#9be37a", "#c9a2ff", "#ffa45c", "#8fb8ff", "#f4f1e8"];
   var DO = { air: 1, glide: 2, swim: 4, block: 8, dodge: 16, dead: 32, owl: 64, dragon: 128, boat: 256, crew: 2048 };
@@ -19389,13 +19731,13 @@ addEventListener('error', e => {
   var WHY2 = { full: "That group is full. Eight players can play together.", lost: "The connection was lost. Check the internet and join again.", none: "This window cannot connect to other players. Ask the owner to share the game with you, or use the Windows game." };
   function crewNow() {
     const on3 = net.on, busy = net.state === "joining";
-    $4("joinForm").hidden = on3 || busy;
-    $4("crewInfo").hidden = !on3;
-    $4("leaveCrew").hidden = !on3 && !busy;
-    $4("codeOut").textContent = net.code;
+    $5("joinForm").hidden = on3 || busy;
+    $5("crewInfo").hidden = !on3;
+    $5("leaveCrew").hidden = !on3 && !busy;
+    $5("codeOut").textContent = net.code;
     document.body.classList.toggle("crew", on3);
-    $4("crew").hidden = !on3;
-    $4("crew").textContent = `${friends.size + 1} playing · ${net.code}`;
+    $5("crew").hidden = !on3;
+    $5("crew").textContent = `${friends.size + 1} playing · ${net.code}`;
     const said = (id2) => !chat.on ? "" : linked(id2) === "connected" ? ", voice on" : linked(id2) === "failed" ? ", voice could not connect" : "";
     const row = (name, colour, note) => {
       const li3 = document.createElement("li"), i2 = document.createElement("i"), s2 = document.createElement("span");
@@ -19404,46 +19746,46 @@ addEventListener('error', e => {
       li3.append(i2, name, s2);
       return li3;
     };
-    $4("crewList").replaceChildren(row(cleanName($4("nick").value), "#ff5a3c", "You"), ...[...friends.values()].map((f2) => row(f2.name || "Explorer", f2.colour, f2.seen ? `${Math.round(dist(f2, P2))} m away${said(f2.id)}` : "Joining")));
-    $4("friendsDone").textContent = mode === "title" ? on3 ? "Play" : "Play alone" : "Back to the island";
+    $5("crewList").replaceChildren(row(cleanName($5("nick").value), "#ff5a3c", "You"), ...[...friends.values()].map((f2) => row(f2.name || "Explorer", f2.colour, f2.seen ? `${Math.round(dist(f2, P2))} m away${said(f2.id)}` : "Joining")));
+    $5("friendsDone").textContent = mode === "title" ? on3 ? "Play" : "Play alone" : "Back to the island";
   }
   net.change = (why) => {
     chatNow();
-    $4("crewNote").textContent = net.state === "joining" ? "Connecting..." : WHY2[why] || "";
-    if (why && $4("friends").hidden) toast(WHY2[why] || "", 5e3);
+    $5("crewNote").textContent = net.state === "joining" ? "Connecting..." : WHY2[why] || "";
+    if (why && $5("friends").hidden) toast(WHY2[why] || "", 5e3);
     crewNow();
   };
   var fromPlay = false;
   function closeFriends() {
-    $4("friends").hidden = true;
+    $5("friends").hidden = true;
     if (mode === "pause") {
       if (fromPlay) pause(false);
-      else $4("resume").focus();
-    } else if (mode === "title") $4("titleFriends").focus();
+      else $5("resume").focus();
+    } else if (mode === "title") $5("titleFriends").focus();
   }
   function friendsMenu(on3) {
     if (on3) {
       fromPlay = mode === "play";
       if (fromPlay) pause(true);
-      $4("friends").hidden = false;
+      $5("friends").hidden = false;
       crewNow();
-      (net.on ? $4("friendsDone") : $4("nick")).focus();
+      (net.on ? $5("friendsDone") : $5("nick")).focus();
       return;
     }
-    $4("friends").hidden = true;
+    $5("friends").hidden = true;
     if (mode === "title") {
-      if (!hasSave) become({ ...charOf(blank()), name: cleanName($4("nick").value) }, worlds[0] || newWorld());
+      if (!hasSave) become({ ...charOf(blank()), name: cleanName($5("nick").value) }, worlds[0] || newWorld());
       begin();
     } else if (mode === "pause") pause(false);
   }
   function goOnline(code2) {
-    const name = cleanName($4("nick").value);
-    $4("nick").value = name;
+    const name = cleanName($5("nick").value);
+    $5("nick").value = name;
     keep(NICK, name);
-    $4("crewNote").textContent = "";
+    $5("crewNote").textContent = "";
     if (code2.length !== 5) {
-      $4("crewNote").textContent = "A code has 5 letters or numbers. Ask your friend for theirs.";
-      $4("codeIn").focus();
+      $5("crewNote").textContent = "A code has 5 letters or numbers. Ask your friend for theirs.";
+      $5("codeIn").focus();
       return;
     }
     join(code2, name, { ...S2.look }, null);
@@ -19452,53 +19794,53 @@ addEventListener('error', e => {
     } catch {
     }
   }
-  $4("nick").value = kept(NICK);
-  $4("titleFriends").onclick = $4("pauseFriends").onclick = $4("crew").onclick = () => friendsMenu(true);
-  $4("friendsDone").onclick = () => friendsMenu(false);
-  $4("friendsClose").onclick = closeFriends;
-  $4("makeCode").onclick = () => goOnline(newCode());
-  $4("joinCode").onclick = () => goOnline(cleanCode($4("codeIn").value));
-  $4("codeIn").addEventListener("keydown", (e2) => {
-    if (e2.key === "Enter") $4("joinCode").click();
+  $5("nick").value = kept(NICK);
+  $5("titleFriends").onclick = $5("pauseFriends").onclick = $5("crew").onclick = () => friendsMenu(true);
+  $5("friendsDone").onclick = () => friendsMenu(false);
+  $5("friendsClose").onclick = closeFriends;
+  $5("makeCode").onclick = () => goOnline(newCode());
+  $5("joinCode").onclick = () => goOnline(cleanCode($5("codeIn").value));
+  $5("codeIn").addEventListener("keydown", (e2) => {
+    if (e2.key === "Enter") $5("joinCode").click();
   });
-  $4("leaveCrew").onclick = () => {
+  $5("leaveCrew").onclick = () => {
     leave();
     try {
       sessionStorage.removeItem(GROUP);
     } catch {
     }
   };
-  $4("copyCode").onclick = async () => {
+  $5("copyCode").onclick = async () => {
     let ok = true;
     try {
       await navigator.clipboard.writeText(net.code);
     } catch {
       ok = false;
     }
-    $4("crewNote").textContent = ok ? "Copied! Send it to your friend." : "Copying is blocked here. Tell your friend the code instead.";
+    $5("crewNote").textContent = ok ? "Copied! Send it to your friend." : "Copying is blocked here. Tell your friend the code instead.";
   };
   addEventListener("pagehide", () => {
     setChat(false);
     leave();
   });
   chat.change = () => {
-    $4("voiceChat").textContent = `Voice chat: ${chat.busy ? "starting" : chat.on ? "on" : "off"}`;
-    $4("voiceNote").hidden = !chat.on && !chat.why;
-    $4("voiceChat").setAttribute("aria-pressed", chat.on);
-    $4("voiceNote").textContent = chat.why || (net.on ? "Friends in your group who turn on voice chat can hear you. Press V to mute yourself." : "Your mouth moves when you talk. Join a group with Play with friends to be heard.");
-    $4("micBtn").hidden = !chat.on;
-    $4("micBtn").classList.toggle("off", chat.muted);
-    $4("micBtn").setAttribute("aria-label", chat.muted ? "Microphone muted" : "Microphone on");
+    $5("voiceChat").textContent = `Voice chat: ${chat.busy ? "starting" : chat.on ? "on" : "off"}`;
+    $5("voiceNote").hidden = !chat.on && !chat.why;
+    $5("voiceChat").setAttribute("aria-pressed", chat.on);
+    $5("voiceNote").textContent = chat.why || (net.on ? "Friends in your group who turn on voice chat can hear you. Press " + key("V") + " to mute yourself." : "Your mouth moves when you talk. Join a group with Play with friends to be heard.");
+    $5("micBtn").hidden = !chat.on;
+    $5("micBtn").classList.toggle("off", chat.muted);
+    $5("micBtn").setAttribute("aria-label", chat.muted ? "Microphone muted" : "Microphone on");
     crewNow();
   };
-  $4("pauseLearn").onclick = () => {
+  $5("pauseLearn").onclick = () => {
     pause(false);
     if (dungeons.on || P2.ride) toast("The tutorial starts when you are back on your feet on the island.", 4e3);
     tutorial.start();
   };
-  $4("lessonSkip").onclick = () => tutorial.stop();
-  $4("voiceChat").onclick = () => setChat(!chat.on && !chat.busy);
-  $4("micBtn").onclick = () => hush3(!chat.muted);
+  $5("lessonSkip").onclick = () => tutorial.stop();
+  $5("voiceChat").onclick = () => setChat(!chat.on && !chat.busy);
+  $5("micBtn").onclick = () => hush3(!chat.muted);
   function mouth(m2, ear2, dt2) {
     const q2 = m2?.userData.mouth;
     if (!q2) return;
@@ -19518,7 +19860,7 @@ addEventListener('error', e => {
     babble.wide = 0.5 + 0.5 * Math.sin(clock * 11);
     for (const n2 of npcs) mouth(n2.m, loud && talker() === n2.name ? babble : null, dt2);
   }
-  var toMaren = () => toast(touch ? "Use the left circle to walk to Keeper Maren" : "Walk to Keeper Maren with W A S D, and press E to talk", 6e3);
+  var toMaren = () => toast(touch ? "Use the left circle to walk to Keeper Maren" : pad2 ? `Walk to Keeper Maren with the left stick, and press ${key("E")} to talk` : "Walk to Keeper Maren with W A S D, and press E to talk", 6e3);
   function begin() {
     const fight = S2.at && S2.stage === 2 && !S2.dun && S2.boss;
     startAudio();
@@ -19553,7 +19895,7 @@ addEventListener('error', e => {
       if (!tutorial.on && !tutorial.asks()) toMaren();
     }
     if (fight) resumeBoss(fight);
-    $4("start").blur();
+    $5("start").blur();
     if (tutorial.asks()) {
       unlock();
       tutorial.ask((yes) => {
@@ -19568,14 +19910,14 @@ addEventListener('error', e => {
     }
   }
   function titleButtons() {
-    $4("start").textContent = hasSave ? "Continue" : "Start adventure";
-    $4("start").onclick = () => hasSave ? begin() : create();
-    $4("titleNow").textContent = hasSave ? `${heroName(S2)}, level ${S2.lv}, in ${S2.world.name}` : "";
-    $4("titleNow").hidden = !hasSave;
-    for (const id2 of ["titleNew", "titleWorlds", "titleCast", "titleDress"]) $4(id2).hidden = !hasSave;
-    if (cast.length) $4("titleCast").hidden = false;
+    $5("start").textContent = hasSave ? "Continue" : "Start adventure";
+    $5("start").onclick = () => hasSave ? begin() : create();
+    $5("titleNow").textContent = hasSave ? `${heroName(S2)}, level ${S2.lv}, in ${S2.world.name}` : "";
+    $5("titleNow").hidden = !hasSave;
+    for (const id2 of ["titleNew", "titleWorlds", "titleCast", "titleDress"]) $5(id2).hidden = !hasSave;
+    if (cast.length) $5("titleCast").hidden = false;
     if (S2.name) {
-      $4("nick").value = S2.name;
+      $5("nick").value = S2.name;
       keep(NICK, S2.name);
     }
   }
@@ -19589,8 +19931,8 @@ addEventListener('error', e => {
     if (!["pause", "play", "end"].includes(mode)) return;
     store();
     keepCast();
-    for (const id2 of ["pause", "ending"]) $4(id2).hidden = true;
-    $4("leaveCrew").click();
+    for (const id2 of ["pause", "ending"]) $5(id2).hidden = true;
+    $5("leaveCrew").click();
     setChat(false);
     if (talking()) hush2();
     unlock();
@@ -19606,7 +19948,7 @@ addEventListener('error', e => {
       sessionStorage.removeItem(ALIVE);
     } catch {
     }
-    $4("start").focus();
+    $5("start").focus();
   }
   var MOST = 8;
   var MOST_WORLDS = 12;
@@ -19654,7 +19996,7 @@ addEventListener('error', e => {
     if (hasSave) castMenu(true);
     else {
       castMenu(false);
-      $4("start").focus();
+      $5("start").focus();
     }
   }
   function forgetWorld(id2) {
@@ -19700,10 +20042,10 @@ addEventListener('error', e => {
     return can;
   }
   function card(title, note, on3, buttons2, picture) {
-    const box = document.createElement("article"), text = document.createElement("div"), name = document.createElement("b"), small = document.createElement("small"), row = document.createElement("div");
+    const box = document.createElement("article"), text = document.createElement("div"), name = document.createElement("b"), small2 = document.createElement("small"), row = document.createElement("div");
     name.textContent = title;
-    small.textContent = note;
-    text.append(name, small);
+    small2.textContent = note;
+    text.append(name, small2);
     row.className = "row";
     box.classList.toggle("on", on3);
     for (const [label, act] of buttons2) {
@@ -19721,12 +20063,12 @@ addEventListener('error', e => {
     b2.textContent = `Really delete ${what}?`;
   };
   function castMenu(on3) {
-    $4("cast").hidden = !on3;
+    $5("cast").hidden = !on3;
     if (!on3) return;
     const all = roster(), full = all.filter((c2) => !isStar(c2)).length >= MOST;
-    $4("castNew").hidden = full;
-    $4("castNote").textContent = full ? `You have ${MOST} characters, and that is the most. Delete one to make another.` : "Your characters keep their level, outfits, creatures and boats in every world. Each one has their own story and dungeon count.";
-    $4("castList").replaceChildren(...all.map((c2) => {
+    $5("castNew").hidden = full;
+    $5("castNote").textContent = full ? `You have ${MOST} characters, and that is the most. Delete one to make another.` : "Your characters keep their level, outfits, creatures and boats in every world. Each one has their own story and dungeon count.";
+    $5("castList").replaceChildren(...all.map((c2) => {
       const me3 = c2.id === S2.id, use = () => {
         if (!me3) become(c2);
         castMenu(false);
@@ -19739,29 +20081,29 @@ addEventListener('error', e => {
         dressing(true);
       }], ...isStar(c2) ? [] : [["Delete", sure(heroName(c2), () => forget(c2.id))]]], portrait(c2));
     }));
-    $4("castBack").focus();
+    $5("castBack").focus();
   }
   var STORY = ["A new adventure", "Finding the light shards", "Facing ???", "Lighting the great lamp", "Morning is back"];
   function worldMenu(on3, making) {
-    $4("worlds").hidden = !on3;
+    $5("worlds").hidden = !on3;
     if (!on3) return;
     const all = atlas(), full = all.length >= MOST_WORLDS;
     if (full) making = false;
-    $4("worldsTitle").textContent = making ? "New world" : "Your worlds";
-    $4("worldList").hidden = !!making;
-    $4("worldForm").hidden = !making;
-    $4("worldNew").hidden = !!making || full;
-    $4("worldGo").hidden = !making;
-    $4("worldPick").replaceChildren(...roster().map((c2) => {
+    $5("worldsTitle").textContent = making ? "New world" : "Your worlds";
+    $5("worldList").hidden = !!making;
+    $5("worldForm").hidden = !making;
+    $5("worldNew").hidden = !!making || full;
+    $5("worldGo").hidden = !making;
+    $5("worldPick").replaceChildren(...roster().map((c2) => {
       const b2 = document.createElement("button"), name = document.createElement("span");
       name.textContent = `${heroName(c2)}, level ${c2.lv}`;
       b2.append(portrait(c2), name);
       b2.setAttribute("aria-pressed", c2.id === S2.id);
       b2.onclick = () => {
         if (c2.id !== S2.id) become(c2);
-        const typed = $4("worldName").value;
+        const typed2 = $5("worldName").value;
         worldMenu(true, making);
-        if (making) $4("worldName").value = typed;
+        if (making) $5("worldName").value = typed2;
       };
       return b2;
     }));
@@ -19769,14 +20111,14 @@ addEventListener('error', e => {
       const b2 = document.createElement("button");
       b2.textContent = "New character";
       b2.onclick = () => create(true);
-      $4("worldPick").append(b2);
+      $5("worldPick").append(b2);
     }
     if (making) {
-      $4("worldName").value = freeName();
-      $4("worldName").select();
+      $5("worldName").value = freeName();
+      $5("worldName").select();
       return;
     }
-    $4("worldList").replaceChildren(...all.map((w2) => {
+    $5("worldList").replaceChildren(...all.map((w2) => {
       const mine = { ...blank(), ...w2.spots[S2.id] }, min = Math.round(mine.time / 60), me3 = w2.id === S2.world.id;
       const box = card(w2.name, `${STORY[mine.stage]}, ${mine.beat.length} of ${DUNGEONS.length} dungeons, ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`} played`, me3, [
         ["Play", () => {
@@ -19817,7 +20159,7 @@ addEventListener('error', e => {
       ]);
       return box;
     }));
-    $4("worldBack").focus();
+    $5("worldBack").focus();
   }
   var coming = null;
   var code = "";
@@ -19825,82 +20167,82 @@ addEventListener('error', e => {
     if (location.hash.startsWith("#move=")) history.replaceState(null, "", location.pathname + location.search);
   };
   function moveMenu(on3) {
-    $4("move").hidden = !on3;
-    $4("moveNote").textContent = $4("moveCode").value = "";
-    $4("moveAsk").hidden = true;
-    $4("moveMain").hidden = false;
+    $5("move").hidden = !on3;
+    $5("moveNote").textContent = $5("moveCode").value = "";
+    $5("moveAsk").hidden = true;
+    $5("moveMain").hidden = false;
     coming = null;
     if (!on3) {
       clearLink();
-      $4("titleMove").focus();
+      $5("titleMove").focus();
       return;
     }
-    $4("moveOut").hidden = !hasSave;
-    $4("moveSite").hidden = onSite;
-    $4("moveClose").focus();
+    $5("moveOut").hidden = !hasSave;
+    $5("moveSite").hidden = onSite;
+    $5("moveClose").focus();
     if (!hasSave) return;
     code = "";
-    $4("moveSite").removeAttribute("href");
-    $4("moveCopy").disabled = true;
+    $5("moveSite").removeAttribute("href");
+    $5("moveCopy").disabled = true;
     pack({ me: S2.id, in: S2.world.id, cast: roster().filter((c2) => !isStar(c2) || starUsed(c2.id)), worlds: atlas() }).then((c2) => {
       code = c2;
-      $4("moveSite").href = `${SITE}#move=${c2}`;
-      $4("moveCopy").disabled = false;
+      $5("moveSite").href = `${SITE}#move=${c2}`;
+      $5("moveCopy").disabled = false;
     });
   }
   async function lookInside(text) {
     const all = await unpack(text), got = combine({ cast: roster(), worlds: atlas() }, all, blank(), OF_SPOT);
     if (!got) {
-      $4("moveNote").textContent = text.length > 64 ? "That code is not complete. Copy it again in the other game and paste all of it." : "That code does not work. Check it and try again.";
+      $5("moveNote").textContent = text.length > 64 ? "That code is not complete. Copy it again in the other game and paste all of it." : "That code does not work. Check it and try again.";
       return;
     }
     coming = got;
-    $4("moveNote").textContent = "";
-    $4("moveMain").hidden = true;
-    $4("moveAsk").hidden = false;
+    $5("moveNote").textContent = "";
+    $5("moveMain").hidden = true;
+    $5("moveAsk").hidden = false;
     const n2 = got.places;
-    $4("moveWho").textContent = `Bring ${got.people.map((c2) => `${heroName(c2)}, level ${c2.lv}`).join(" and ")} with ${n2} ${n2 === 1 ? "world" : "worlds"} to this game?`;
-    $4("moveYes").focus();
+    $5("moveWho").textContent = `Bring ${got.people.map((c2) => `${heroName(c2)}, level ${c2.lv}`).join(" and ")} with ${n2} ${n2 === 1 ? "world" : "worlds"} to this game?`;
+    $5("moveYes").focus();
   }
-  $4("titleMove").onclick = () => moveMenu(true);
-  $4("moveClose").onclick = $4("moveNo").onclick = () => moveMenu(false);
+  $5("titleMove").onclick = () => moveMenu(true);
+  $5("moveClose").onclick = $5("moveNo").onclick = () => moveMenu(false);
   var enterCode = () => {
-    const text = $4("moveCode").value.trim();
+    const text = $5("moveCode").value.trim();
     if (!text) {
-      $4("moveNote").textContent = "Type or paste a code in the box first.";
-      $4("moveCode").focus();
+      $5("moveNote").textContent = "Type or paste a code in the box first.";
+      $5("moveCode").focus();
       return;
     }
     if (text.length > 64 || !owner.unlock(text)) return lookInside(text);
-    $4("moveCode").value = "";
+    $5("moveCode").value = "";
     owner.setHearts(true);
     sfx("shard");
-    $4("moveNote").textContent = "Unlocked! You have infinite hearts and golden shells now. Turn the hearts off or on in the pause menu.";
+    $5("moveNote").textContent = "Unlocked! You have infinite hearts and golden shells now. Turn the hearts off or on in the pause menu.";
   };
-  $4("moveLook").onclick = $4("moveEnter").onclick = enterCode;
-  $4("moveCode").addEventListener("keydown", (e2) => {
+  $5("moveLook").onclick = $5("moveEnter").onclick = enterCode;
+  $5("moveCode").addEventListener("keydown", (e2) => {
     if (e2.key === "Enter") {
       e2.preventDefault();
       enterCode();
     }
   });
-  $4("moveCopy").onclick = async () => {
+  $5("moveCopy").onclick = async () => {
     try {
       await navigator.clipboard.writeText(code);
     } catch {
-      const box = $4("moveCode"), old = box.value;
+      const box = $5("moveCode"), old = box.value;
       box.value = code;
       box.select();
       const ok = document.execCommand("copy");
       if (!ok) {
-        $4("moveNote").textContent = "Your code is in the box below. Press Ctrl and C to copy it.";
+        $5("moveNote").textContent = "Your code is in the box below. Press Ctrl and C to copy it.";
         return;
       }
       box.value = old;
     }
-    $4("moveNote").textContent = "Copied! Open the other game, choose Move my game and paste it there.";
+    $5("moveNote").textContent = "Copied! Open the other game, choose Move my game and paste it there.";
   };
-  $4("moveYes").onclick = () => {
+  $5("moveYes").onclick = () => {
     if (!coming) return;
     const { me: me3, world: world2 } = coming;
     ({ cast, worlds } = coming);
@@ -19911,7 +20253,7 @@ addEventListener('error', e => {
     keepCast();
     titleButtons();
     moveMenu(false);
-    $4("start").focus();
+    $5("start").focus();
   };
   function fromLink() {
     if (!location.hash.startsWith("#move=")) return;
@@ -19921,34 +20263,50 @@ addEventListener('error', e => {
     lookInside(text);
   }
   addEventListener("hashchange", fromLink);
-  $4("titleCast").onclick = () => castMenu(true);
-  $4("castNew").onclick = () => create();
-  $4("castBack").onclick = () => {
+  $5("titleCast").onclick = () => castMenu(true);
+  $5("castNew").onclick = () => create();
+  $5("castBack").onclick = () => {
     castMenu(false);
-    $4("start").focus();
+    $5("start").focus();
   };
-  $4("titleWorlds").onclick = () => worldMenu(true);
-  $4("titleNew").onclick = () => worldMenu(true, true);
-  $4("worldNew").onclick = () => worldMenu(true, true);
-  $4("worldBack").onclick = () => {
-    if ($4("worldList").hidden) worldMenu(true);
+  $5("titleWorlds").onclick = () => worldMenu(true);
+  $5("titleNew").onclick = () => worldMenu(true, true);
+  $5("worldNew").onclick = () => worldMenu(true, true);
+  $5("worldBack").onclick = () => {
+    if ($5("worldList").hidden) worldMenu(true);
     else {
       worldMenu(false);
-      $4("start").focus();
+      $5("start").focus();
     }
   };
-  $4("worldGo").onclick = () => {
-    become(null, newWorld($4("worldName").value.trim()));
+  $5("worldGo").onclick = () => {
+    become(null, newWorld($5("worldName").value.trim()));
     worldMenu(false);
     begin();
   };
-  $4("worldName").onkeydown = (e2) => {
+  $5("worldName").onkeydown = (e2) => {
     e2.stopPropagation();
-    if (e2.key === "Enter") $4("worldGo").click();
+    if (e2.key === "Enter") $5("worldGo").click();
   };
   var saveT = 0;
   var AREAS = [["village", 30], ["wood", 40], ["ruins", 34], ["peak", 44], ["light", 34]];
   var tmp = new Ts();
+  var pad3 = makePad({ P: P2, view, pads: pads2, keys, press, mode: () => mode, spin: (a2) => {
+    dressYaw += a2;
+  }, skips: () => tutorial.on });
+  for (const t2 of ["mousedown", "touchstart"]) addEventListener(t2, () => {
+    document.body.classList.remove("nomouse");
+    if (!deck) setPad("");
+  }, { capture: true, passive: true });
+  addEventListener("mousemove", (e2) => {
+    if (Math.hypot(e2.movementX, e2.movementY) > 2) document.body.classList.remove("nomouse");
+  });
+  if (/Electron/.test(navigator.userAgent)) {
+    $5("quit").hidden = false;
+    $5("quit").onclick = () => window.close();
+    const gl2 = renderer.getContext(), chip = String(gl2.getParameter(gl2.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? gl2.RENDERER));
+    $5("graphics").textContent = /swiftshader|llvmpipe|software/i.test(chip) ? "Graphics: no graphics chip found, so the game may be slow" : `Graphics: ${/ANGLE \([^,]*, ([^,(]*)/.exec(chip)?.[1].trim() || chip}`;
+  }
   var mapT = 0;
   function mark(mk, g2) {
     if (!g2 || bossFight || talking() || dist(g2, P2) < 5) {
@@ -19973,16 +20331,16 @@ addEventListener('error', e => {
     showBag(S2.bag, P2.boost / BOOST, S2.hp <= 2);
     showQuest(...quest());
     showPowers(P2.ride ? [[fun.hull >= 0 ? "Step ashore" : "Jump off", fun.hull >= 0 ? "B" : "R"], ...fun.hull >= 0 ? [] : [["Up", "Space"], ["Down", "Shift"]], ["Shoot", "Click"], ["Map", "M"]] : [...has("ruins") ? [["Sun bolt", "Q"]] : [], ...has("wood") || P2.angel ? [["Glide", "Hold Space"]] : [], ...has("peak") ? [["Double jump", "Space"]] : [], ["Block", "Right click"], ["Parry", "C"], ["Dodge", "Shift"], ...S2.mount ? [["Fly", "R"]] : [], ...S2.boat >= 0 ? [["Boat", "B"]] : [], ["Dungeons", "L"], ["Map", "M"]]);
-    $4("swordRest").hidden = P2.rest <= 0;
-    $4("swordRest").firstElementChild.style.width = `${(1 - P2.rest / REST) * 100}%`;
-    $4("tHit").classList.toggle("wait", P2.rest > 0);
-    $4("tParry").classList.toggle("wait", P2.parryCd > 0);
-    $4("tBolt").classList.toggle("on", has("ruins"));
-    $4("rideBtn").hidden = S2.lv < RIDE_LV || dungeons.on || !!bossFight;
-    $4("boatBtn").hidden = S2.boat < 0 && P2.ride !== "crew" || dungeons.on || !!bossFight;
-    $4("rideBtn").classList.toggle("in", !!rideOf(P2.ride));
-    $4("boatBtn").classList.toggle("in", fun.hull >= 0);
-    $4("flash").style.opacity = Math.max(0, $4("flash").style.opacity - dt2 * 2);
+    $5("swordRest").hidden = P2.rest <= 0;
+    $5("swordRest").firstElementChild.style.width = `${(1 - P2.rest / REST) * 100}%`;
+    $5("tHit").classList.toggle("wait", P2.rest > 0);
+    $5("tParry").classList.toggle("wait", P2.parryCd > 0);
+    $5("tBolt").classList.toggle("on", has("ruins"));
+    $5("rideBtn").hidden = S2.lv < RIDE_LV || dungeons.on || !!bossFight;
+    $5("boatBtn").hidden = S2.boat < 0 && P2.ride !== "crew" || dungeons.on || !!bossFight;
+    $5("rideBtn").classList.toggle("in", !!rideOf(P2.ride));
+    $5("boatBtn").classList.toggle("in", fun.hull >= 0);
+    $5("flash").style.opacity = Math.max(0, $5("flash").style.opacity - dt2 * 2);
     near2 = null;
     let best = 9;
     if (mode === "play" && !talking() && !P2.dead && !P2.ride) for (const q2 of spots) {
@@ -20007,8 +20365,8 @@ addEventListener('error', e => {
       place(isle ? isle.name : PLACE[area].name);
     }
     const g2 = goal(), d2 = S2.stage > 0 && !dungeons.on && !fun.race && nextDungeon(), p2 = d2 && doorOf(d2), door = p2 && { x: p2.front.x, z: p2.front.z, y: ground(p2.x, p2.z) + 6.5, name: S2.lv < d2.need ? `${d2.name} (level ${d2.need})` : d2.name };
-    mark($4("marker"), g2);
-    mark($4("marker2"), door);
+    mark($5("marker"), g2);
+    mark($5("marker2"), door);
     if ((mapT -= dt2) < 0) {
       mapT = 0.1;
       miniMap(P2, P2.yaw, g2 || door, foes.filter((e2) => dist(e2, P2) < 50 && !e2.hidden), pals(), dungeons.now, P2.ride ? 1.5 : 1);
@@ -20162,6 +20520,7 @@ addEventListener('error', e => {
     const real = (now - last) / 1e3;
     last = now;
     const dt2 = Math.min(0.05, real || 0.016);
+    pad3.run(dt2);
     step2(dt2);
     render();
     if (real < 0.5) {
@@ -20180,7 +20539,7 @@ addEventListener('error', e => {
     resize();
     if (S2.stage === 4) lampOn = 1;
     if (S2.stage === 4) mood.from = mood.to = "dawn";
-    const b2 = $4("start");
+    const b2 = $5("start");
     b2.disabled = false;
     titleButtons();
     let playing2 = !!hot2?.at && !hot2.resting;
@@ -20192,8 +20551,8 @@ addEventListener('error', e => {
       begin();
       step2(1e-3);
       pause(true);
-      $4("pauseTitle").textContent = "Right where you left off";
-      $4("resume").textContent = "Carry on";
+      $5("pauseTitle").textContent = "Right where you left off";
+      $5("resume").textContent = "Carry on";
       let code2 = "";
       try {
         code2 = sessionStorage.getItem(GROUP) || "";
@@ -20202,7 +20561,7 @@ addEventListener('error', e => {
       if (code2) join(code2, kept(NICK), { ...S2.look }, null);
     }
     fromLink();
-    if (window.__manual) window.game = { owner, B: bosses_exports, K: models_exports, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book: book2, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S2, P: P2, view, keys, press, step: step2, render, foes, ledges, goal, solids, get mode() {
+    if (window.__manual) window.game = { owner, pad: pad3, UI: ui_exports, B: bosses_exports, K: models_exports, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book: book2, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S2, P: P2, view, keys, press, step: step2, render, foes, ledges, goal, solids, get mode() {
       return mode;
     }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, speaking, loudness, clips, tutorial, near: () => near2, talking, talkText: sentence, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory };
     else requestAnimationFrame(loop);

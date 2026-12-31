@@ -60,7 +60,7 @@
   <h1>GlimmerTide</h1>
   <p>The island lamp has gone out, and something in the dark is glad of it. Find the three light shards and bring back the morning.</p>
   <div class="row"><button id="start" class="big" disabled>Building the island</button><b id="titleNow" hidden></b></div>
-  <div class="row"><button id="titleNew" hidden>New game</button><button id="titleWorlds" hidden>Your worlds</button><button id="titleFriends">Play with friends</button><button id="titleCast" hidden>Characters</button><button id="titleDress" hidden>Customize</button><button id="titleMove">Move my game</button></div>
+  <div class="row"><button id="titleNew" hidden>New game</button><button id="titleWorlds" hidden>Your worlds</button><button id="titleFriends">Play with friends</button><button id="titleCast" hidden>Characters</button><button id="titleDress" hidden>Customize</button><button id="titleMove">Move my game</button><button id="quit" hidden>Quit game</button></div>
   <p id="trouble" role="alert" hidden></p>
   <p class="keys" id="titleKeys"><kbd>W A S D</kbd> move <kbd>Mouse</kbd> look <kbd>Space</kbd> jump <kbd>Click</kbd> sword <kbd>E</kbd> talk</p>
 </section>
@@ -71,6 +71,7 @@
   <p id="voiceNote" role="status" hidden></p>
   <label for="sens">Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
   <dl id="controls"></dl>
+  <p id="graphics"></p>
 </div></section>
 
 <section id="bigMap" class="sheet" hidden><div><h2 id="mapTitle">The island</h2><canvas id="mapView" width="840" height="840"></canvas><div class="row"><button id="mapClose" class="big">Close map</button><button id="mapWide">Whole sea</button></div></div></section>
@@ -128,6 +129,8 @@
   <div class="row"><button id="worldGo" class="big">Create and play</button><button id="worldNew" class="big">New world</button><button id="worldBack">Back</button></div>
 </div></section>
 
+<p id="padBar"></p>
+<div id="osk" role="dialog" aria-label="Keyboard" hidden><b id="oskText"></b><div id="oskKeys"></div><p id="oskKeysHelp"></p></div>
 <div id="fade"></div>
 <section id="dress" hidden aria-label="Customize your character">
   <h2>Customize</h2>

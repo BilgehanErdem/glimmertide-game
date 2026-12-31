@@ -1,0 +1,12 @@
+GlimmerTide on Steam Deck
+
+1. Press the Steam button, choose Power, then Switch to Desktop.
+2. Unpack this folder somewhere it can stay, for example in your Home folder.
+3. Open the folder, right-click the file named GlimmerTide and choose Add to Steam.
+4. Go back to Gaming Mode. GlimmerTide is in your Library, under Non-Steam.
+
+If the buttons do nothing, open the controller settings of the game in Steam
+and pick the layout named Gamepad with Joystick Trackpad.
+
+The controls are in the pause menu (the Menu button). The last line there names
+the graphics chip the game is using.

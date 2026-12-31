@@ -6,10 +6,27 @@ import { speak, speaking, quiet } from './voice.js';
 export const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const HEART = '<svg viewBox="0 0 32 30"><path d="M16 27C5 19 2 14 2 9a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 5-3 10-14 18z"/></svg>';
-export const touch = matchMedia('(pointer:coarse)').matches;
-if (touch) document.body.classList.add('touch');
-
+export const deck = new URLSearchParams(location.search).has('deck'); // started on a Steam Deck: desktop/main.js says so
+const finger = !deck && matchMedia('(pointer:coarse)').matches;
+export let touch = finger, pad = ''; // pad: '' for keyboard and mouse, otherwise which kind of controller is in use
+// The names of the buttons, for every key the game talks about.
+const DPAD = { M: 'D-\u2060pad up', B: 'D-\u2060pad down', 1: 'D-\u2060pad left', 2: 'D-\u2060pad right', Mouse: 'Right stick', Walk: 'Left stick' };
+const SET = {
+  steam: { E: 'Y', Space: 'A', 'Hold Space': 'Hold A', Click: 'X', 'Right click': 'L2', C: 'L1', Shift: 'B', Q: 'R2', R: 'R1', L: 'View', Esc: 'Menu', X: 'View', V: 'L3', Centre: 'R3', ...DPAD },
+  xbox: { E: 'Y', Space: 'A', 'Hold Space': 'Hold A', Click: 'X', 'Right click': 'LT', C: 'LB', Shift: 'B', Q: 'RT', R: 'RB', L: 'View', Esc: 'Menu', X: 'View', V: 'Left stick press', Centre: 'Right stick press', ...DPAD },
+  ps: { E: 'Triangle', Space: 'Cross', 'Hold Space': 'Hold Cross', Click: 'Square', 'Right click': 'L2', C: 'L1', Shift: 'Circle', Q: 'R2', R: 'R1', L: 'Create', Esc: 'Options', X: 'Create', V: 'L3', Centre: 'R3', ...DPAD },
+};
+export const key = k => (pad ? SET[pad][k] ?? k : k);
+const ARROW = { M: '▲', B: '▼', 1: '◀', 2: '▶' };
+export const small = k => (pad && ARROW[k]) || key(k); // for the little labels on round buttons
+const watchers = []; export const onPad = fn => { watchers.push(fn); fn(); }; // runs now, and again when the player changes between controller and keyboard
+export function setPad(kind) {
+  if (pad === kind) return; pad = kind; touch = !kind && finger; seen = {};
+  document.body.classList.toggle('touch', touch); document.body.classList.toggle('pad', !!kind); for (const fn of watchers) fn();
+}
 let seen = {};
+if (touch) document.body.classList.add('touch'); if (deck) { document.body.classList.add('deck'); setPad('steam'); }
+
 const once = (k, v, fn) => { const s = JSON.stringify(v); if (seen[k] !== s) { seen[k] = s; fn(); } };
 
 export function showStats(s, xp, rich, safe) { // rich: endless shells, safe: endless hearts
@@ -28,15 +45,23 @@ export function showQuest(name, rows) {
   });
 }
 export function showPowers(list) {
-  once('powers', list, () => $('powers').replaceChildren(...list.map(([name, key]) => { const d = el('div', name + ' '); d.append(el('kbd', key)); return d; })));
+  list = list.map(([name, k]) => [name, key(k)]); once('powers', list, () => $('powers').replaceChildren(...list.map(([name, name2]) => { const d = el('div', name + ' '); d.append(el('kbd', name2)); return d; })));
 }
 let toastT, placeT;
 export function toast(text, ms = 3600) { $('toast').textContent = text; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), ms); }
 export function place(text) { $('place').textContent = text; $('place').classList.add('on'); clearTimeout(placeT); placeT = setTimeout(() => $('place').classList.remove('on'), 2600); }
 export function prompt(text) {
-  once('prompt', text, () => { const p = $('prompt'); p.classList.toggle('on', !!text); p.replaceChildren(el('kbd', 'E'), document.createTextNode(text || '')); });
+  once('prompt', text, () => { const p = $('prompt'); p.classList.toggle('on', !!text); p.replaceChildren(el('kbd', key('E')), document.createTextNode(text || '')); });
 }
 export function bossBar(frac, name, title) { $('boss').classList.toggle('on', frac != null); if (frac != null) once('boss', name, () => { $('boss').querySelector('b').textContent = name; $('boss').querySelector('span').textContent = title; }); if (frac != null) $('boss').querySelector('i').style.width = `${frac * 100}%`; }
+
+onPad(() => {
+  for (const [id, k] of [['bookBtn', 'L'], ['rideBtn', 'R'], ['boatBtn', 'B'], ['apple', '1'], ['water', '2']]) $(id).querySelector('kbd').textContent = small(k);
+  $('lessonSkip').querySelector('kbd').textContent = key('X'); $('more').textContent = `Press ${key('E')} to continue`;
+  $('titleKeys').replaceChildren(...(pad ? [['Walk', 'move'], ['Mouse', 'look'], ['Space', 'jump, choose'], ['Click', 'sword'], ['E', 'talk']] : [['W A S D', 'move'], ['Mouse', 'look'], ['Space', 'jump'], ['Click', 'sword'], ['E', 'talk']]).flatMap(([k, what]) => [el('kbd', key(k)), ` ${what} `]));
+  $('padBar').replaceChildren(...[['Space', 'choose'], ['Shift', 'back'], ['Mouse', 'scroll']].flatMap(([k, what]) => [el('kbd', key(k)), ` ${what} `]));
+  $('oskKeysHelp').replaceChildren(...[['Space', 'type'], ['Click', 'delete'], ['E', 'space'], ['C', 'capital'], ['Shift', 'done']].flatMap(([k, what]) => [el('kbd', key(k)), ` ${what} `]));
+});
 
 /* ---------- talking ---------- */
 let talk = null;
@@ -131,16 +156,16 @@ export function miniMap(p, yaw, goal, foes, pals = [], dun, wide = 1) {
 export function bigMap(p, yaw, goal, fires, npcs, pals, { wide, q, dun, doors }) {
   const g = $('mapView').getContext('2d'), S = 840; let cx = 0, cz = 0, span = 316;
   if (dun) { const xs = dun.rooms.flatMap(o => [o.x - o.h, o.x + o.h]), zs = dun.rooms.flatMap(o => [o.z - o.h, o.z + o.h]); cx = (Math.min(...xs) + Math.max(...xs)) / 2; cz = (Math.min(...zs) + Math.max(...zs)) / 2; span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) + 14; } else if (wide) { span = 1810; cz = -200; } else if (q) { cx = q.x; cz = q.z; span = 230; }
-  const k = S / span, X = v => S / 2 + (v - cx) * k, Z = v => S / 2 + (v - cz) * k, text = (t, x, z, size) => { g.font = `400 ${size}px Caprasimo, Georgia, serif`; g.lineWidth = 8; g.strokeStyle = '#0c3440'; g.strokeText(t, x, z); g.fillStyle = '#fff4e2'; g.fillText(t, x, z); };
+  const k = S / span, X = v => S / 2 + (v - cx) * k, Z = v => S / 2 + (v - cz) * k, grow = document.body.classList.contains('deck') ? 1.3 : 1, text = (t, x, z, size) => { g.font = `400 ${size * grow}px Caprasimo, Georgia, serif`; g.lineWidth = 8; g.strokeStyle = '#0c3440'; g.strokeText(t, x, z); g.fillStyle = '#fff4e2'; g.fillText(t, x, z); };
   g.textAlign = 'center'; g.lineJoin = 'round';
   if (dun) rooms(g, S, cx, cz, k, dun); else {
     chart(g, S, cx, cz, k, true);
     if (!wide) { for (const f of fires) pin(g, X(f.x), Z(f.z), 8, '#ff8a3c'); for (const n of npcs) pin(g, X(n.x), Z(n.z), 6, '#fff4e2'); }
     for (const d of doors) { const x = X(d.x), z = Z(d.z), r = wide ? 5 : 13; g.save(); g.translate(x, z); g.rotate(Math.PI / 4); g.fillStyle = d.done ? '#7be08f' : d.open ? '#c79bff' : '#6b6478'; g.fillRect(-r, -r, r * 2, r * 2); g.lineWidth = wide ? 2 : 4; g.strokeStyle = '#1c2430'; g.strokeRect(-r, -r, r * 2, r * 2); g.restore(); if (!wide) text(d.name, x, z + 40, 21); }
-    if (wide) { text('Pebble Island', X(0), Z(-165), 26); for (const i of ISLES) text(i.name, Math.max(108, Math.min(S - 108, X(i.x))), Z(i.z - i.r - 14), 24); } else if (!q) for (const i of Object.values(PLACE)) text(i.name, X(i.x), Z(i.z) + (i === PLACE.light ? 58 : -44), 30);
+    if (wide) { text('Pebble Island', X(0), Z(-165), 26); for (const i of ISLES) text(i.name, Math.max(108, Math.min(S - 108, X(i.x))), Z(i.z - i.r - 14), 24); } else if (!q) for (const i of Object.values(PLACE)) text(i.name, X(i.x), Z(i.z) + (i === PLACE.light ? 58 : i === PLACE.wood && grow > 1 ? 4 : -44), 30);
   }
   if (goal) pin(g, X(goal.x), Z(goal.z), 14, '#ffd166');
-  for (const f of pals) { pin(g, X(f.x), Z(f.z), 12, f.colour); g.font = '700 24px sans-serif'; g.lineWidth = 6; g.strokeStyle = '#0c3440'; g.strokeText(f.name, X(f.x), Z(f.z) - 20); g.fillStyle = '#fff'; g.fillText(f.name, X(f.x), Z(f.z) - 20); }
+  for (const f of pals) { pin(g, X(f.x), Z(f.z), 12, f.colour); g.font = `700 ${24 * grow}px sans-serif`; g.lineWidth = 6; g.strokeStyle = '#0c3440'; g.strokeText(f.name, X(f.x), Z(f.z) - 20); g.fillStyle = '#fff'; g.fillText(f.name, X(f.x), Z(f.z) - 20); }
   arrow(g, X(p.x), Z(p.z), 16, yaw);
 }
 export function book(s, chapters, dungeons, next, top) {

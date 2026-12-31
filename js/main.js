@@ -15,6 +15,7 @@ import { makeTutorial } from './tutorial.js';
 import { voices, setVoices, quiet, speaking, loudness, clips } from './voice.js';
 import { chat, setChat, chatNow, myMouth, mouthOf, linked, hush as muteMic } from './chat.js';
 import * as UI from './ui.js';
+import { makePad } from './pad.js';
 import { net, join, leave, restyle, send, newCode, cleanCode, cleanName } from './net.js';
 
 const { $ } = UI, { PI } = Math, reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -375,7 +376,7 @@ function hurt(n, fromX, fromZ, e) {
     }
   }
   if (P.safe > 0 || P.dodge > 0 || P.dead || mode !== 'play') return;
-  if (!owner.hearts()) S.hp -= n; P.safe = P.blink = 1.3; sfx('hurt'); shake = 0.5; $('flash').style.opacity = 0.7;
+  if (!owner.hearts()) S.hp -= n; P.safe = P.blink = 1.3; sfx('hurt'); pad.buzz(0.7, 180); shake = 0.5; $('flash').style.opacity = 0.7;
   const a = Math.atan2(P.x - fromX, P.z - fromZ); P.vx = Math.sin(a) * 11; P.vz = Math.cos(a) * 11; P.vy = 5; P.grounded = false; if (P.ride) { P.vx *= 0.4; P.vz *= 0.4; P.vy = 0; }
   faint();
 }
@@ -420,7 +421,7 @@ function movePlayer(dt) {
     P.vx = lerp(P.vx, wx * top, k); P.vz = lerp(P.vz, wz * top, k);
     if (P.swing > 0.15) P.yaw = turn(P.yaw, P.aim, 1 - Math.exp(-dt * 38)); // turn into the swing instead of snapping
     else if (P.block) { // face the closest danger, or where you look
-      let near = 9, a = locked() && Math.cos(P.yaw - view.yaw - PI) > 0.3 ? view.yaw + PI : P.yaw; for (const e of foes) { const d = dist(e, P) - e.r; if (d < near && !e.dead && e.state !== 'down') { near = d; a = angTo(P, e); } }
+      let near = 9, a = steered() && Math.cos(P.yaw - view.yaw - PI) > 0.3 ? view.yaw + PI : P.yaw; for (const e of foes) { const d = dist(e, P) - e.r; if (d < near && !e.dead && e.state !== 'down') { near = d; a = angTo(P, e); } }
       for (const q of shots) if (!q.mine) { const d = Math.hypot(q.m.position.x - P.x, q.m.position.z - P.z); if (d < Math.min(near, 5)) { near = d; a = Math.atan2(q.m.position.x - P.x, q.m.position.z - P.z); } }
       P.yaw = turn(P.yaw, a, 1 - Math.exp(-dt * 30));
     } else if (push > 0.1 && P.swing < 0.15) P.yaw = turn(P.yaw, Math.atan2(wx, wz), 1 - Math.exp(-dt * 14));
@@ -467,7 +468,7 @@ function strike() {
   if (P.swing > 0.1 || P.dodge > 0) { P.again = 0.3; return; } // clicked a little early: swing as soon as this one ends
   P.swing = 0.34; P.combo = clock - P.swung > 1 ? 1 : (P.combo + 1) % 3; P.swung = clock; if (P.combo === 0) P.rest = REST; P.landed = false; P.struck = new Set(); P.again = 0; view.idle = Math.min(view.idle, -1); sfx('swing');
   // Swing where you are running, or where you look when standing still. Looking at your own face or side, you keep facing that way. Only enemies on that side or in view can pull the aim.
-  const eye = view.yaw + PI, face = P.push > 0.1 ? P.way : !UI.touch && locked() && Math.cos(P.yaw - eye) > 0.3 ? eye : P.yaw; let best = 1e9, aim = null;
+  const eye = view.yaw + PI, face = P.push > 0.1 ? P.way : !UI.touch && steered() && Math.cos(P.yaw - eye) > 0.3 ? eye : P.yaw; let best = 1e9, aim = null;
   for (const e of foes) { const d = dist(e, P) - e.r; if (d > 4.6 || e.dead || e.hidden || Math.abs(e.y - P.y) > 3.2) continue; const a = angTo(P, e), side = Math.max(Math.cos(a - face), Math.cos(a - eye) - 0.15); if (side < 0.35) continue; const s = d + (1 - side) * 4; if (s < best) { best = s; aim = e; } }
   P.aim = aim ? angTo(P, aim) : face;
   if (aim && P.grounded && !P.swim) { const gap = dist(aim, P) - aim.r; if (gap > 1.1) { const v = Math.min(11, gap * 4.5); P.vx = Math.sin(P.aim) * v; P.vz = Math.cos(P.aim) * v; } } // step into the hit
@@ -779,7 +780,7 @@ function runBits(dt) {
     const q = loot[i], p = q.m.position; q.t += dt; q.vy -= 22 * dt; const d = Math.hypot(P.x - p.x, P.y + 0.8 - p.y, P.z - p.z);
     if (q.t > 0.5 && d < 4) { const k = dt * 12 / d; p.x += (P.x - p.x) * k; p.y += (P.y + 0.8 - p.y) * k; p.z += (P.z - p.z) * k; } else { p.x += q.vx * dt; p.z += q.vz * dt; p.y += q.vy * dt; }
     const g = Math.max(-0.2, floorAt(p.x, p.z, p.y + 0.3)[0]) + 0.5; if (p.y < g) { p.y = g; q.vy = 0; q.vx *= 0.8; q.vz *= 0.8; } q.m.rotation.y += dt * 3;
-    if (q.t > 0.4 && d < 1.1) { if (q.kind === 'heart') { S.hp = Math.min(S.maxhp, S.hp + 1); sfx('heal'); } else if (q.kind !== 'shell') { if (!S.bag.apple && !S.bag.water) UI.toast(`${q.kind === 'apple' ? 'An apple' : 'A water bottle'} for your bag! ${UI.touch ? 'Tap it' : `Press ${q.kind === 'apple' ? 1 : 2}`} for a heart and 10 seconds of speed.`, 5000); S.bag[q.kind]++; sfx('chest'); } else { S.coins++; sfx('shell'); } }
+    if (q.t > 0.4 && d < 1.1) { if (q.kind === 'heart') { S.hp = Math.min(S.maxhp, S.hp + 1); sfx('heal'); } else if (q.kind !== 'shell') { if (!S.bag.apple && !S.bag.water) UI.toast(`${q.kind === 'apple' ? 'An apple' : 'A water bottle'} for your bag! ${UI.touch ? 'Tap it' : `Press ${UI.key(q.kind === 'apple' ? 1 : 2)}`} for a heart and 10 seconds of speed.`, 5000); S.bag[q.kind]++; sfx('chest'); } else { S.coins++; sfx('shell'); } }
     if ((q.t > 0.4 && d < 1.1) || q.t > 40) { bin(q.m); loot.splice(i, 1); }
   }
   ping.t = Math.max(0, ping.t - dt); ping.m.material.opacity = ping.t * 3; ping.m.scale.setScalar(2 + (0.3 - ping.t) * 14);
@@ -1061,8 +1062,9 @@ function calm() { // light and music for wherever you are
 
 /* ================= input ================= */
 const canvas = $('view'), locked = () => document.pointerLockElement === canvas;
+const steered = () => locked() || !!UI.pad; // the player turns the camera on purpose
 let letGo = false;
-const lock = () => { if (UI.touch || locked()) return; letGo = false; try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* drag to look instead */ } };
+const lock = () => { if (UI.touch || UI.pad || locked()) return; letGo = false; try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* drag to look instead */ } };
 const unlock = () => { letGo = true; if (locked()) document.exitPointerLock(); };
 document.addEventListener('pointerlockchange', () => { if (!locked() && !letGo && mode === 'play') pause(true); });
 function pause(on) {
@@ -1115,7 +1117,7 @@ function press(code) {
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (mode !== 'title' && mode !== 'end' && (e.code === 'Space' || e.code.startsWith('Arrow') || (e.code === 'Tab' && mode === 'play')) && !e.target.closest?.('.sheet,#dress')) e.preventDefault();
-  if (e.repeat) return; if (e.target.matches?.('input') && e.code !== 'Escape') return; keys.add(e.code); press(e.code);
+  if (e.repeat) return; if (!UI.deck) UI.setPad(''); if (e.target.matches?.('input,textarea') && e.code !== 'Escape') return; keys.add(e.code); press(e.code);
 });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); if (mode === 'play') pause(true); });
@@ -1165,10 +1167,12 @@ $('mute').onclick = () => { setSound(!sound.on); $('mute').textContent = `Sound:
 const voiceLabel = () => { $('voices').textContent = `Voices: ${voices() ? 'on' : 'off'}`; }; voiceLabel(); $('voices').onclick = () => { setVoices(!voices()); voiceLabel(); };
 $('onward').onclick = () => { $('ending').hidden = true; mode = 'play'; toFire(); lock(); };
 $('again').onclick = () => { toTitle(); worldMenu(true, true); };
-$('controls').innerHTML = (UI.touch
+UI.onPad(() => { $('controls').innerHTML = (UI.pad
+  ? [['Walk', 'Move'], ['Mouse', 'Look around, scroll in menus'], ['Space', 'Jump, hold to glide once you have the leaf'], ['Click', 'Swing sword, and knock shots back. After three swings your arm rests for a moment'], ['Right click', 'Hold to block. Block just before a hit to knock the enemy down for 5 seconds'], ['C', 'Parry: press it as a hit comes in to knock the enemy down'], ['Shift', 'Dodge through danger'], ['Q', 'Sun bolt, once you have it'], ['E', 'Talk, open, read, rest'], ['1', 'Eat an apple: a heart and 10 seconds of speed'], ['2', 'Drink water: a heart and 10 seconds of speed'], ['M', 'Island map'], ['B', 'Board your boat, or step ashore'], ['R', `Ride your creature, from level 10. ${UI.key('Space')} goes up, ${UI.key('Shift')} goes down, ${UI.key('Click')} shoots`], ['L', 'Adventure book with all 40 dungeons'], ['Centre', 'Look where your character looks'], ['V', 'Mute or unmute yourself in voice chat'], ['Esc', 'Pause']].map(([k, v]) => [UI.key(k), v])
+  : UI.touch
   ? [['Left circle', 'Move'], ['Drag the screen', 'Look around'], ['Jump', 'Tap to jump, hold to glide once you have the leaf'], ['Block', 'Hold to block. Block just before a hit to knock the enemy down for 5 seconds'], ['Parry', 'Tap as a hit comes in to knock the enemy down'], ['Dodge', 'Roll through danger'], ['Apple, water', 'Tap for a heart and 10 seconds of speed'], ['Wing button', 'Ride your creature, from level 10'], ['Boat button', 'Board your boat, or step ashore'], ['Book button', 'See all 40 dungeons'], ['Round map', 'Open the island map']]
   : [['W A S D', 'Move (arrow keys work too)'], ['Mouse', 'Look around'], ['Space', 'Jump, hold to glide once you have the leaf'], ['Click or J', 'Swing sword, and knock shots back. After three swings your arm rests for a moment'], ['Right click or F', 'Hold to block. Block just before a hit to knock the enemy down for 5 seconds'], ['C', 'Parry: press it as a hit comes in to knock the enemy down'], ['Shift or K', 'Dodge through danger'], ['Q', 'Sun bolt, once you have it'], ['1 and 2', 'Eat an apple, drink water: a heart and 10 seconds of speed'], ['E', 'Talk, open, read, rest'], ['V', 'Mute or unmute yourself in voice chat'], ['R', 'Ride your creature, from level 10. Space goes up, Shift goes down, click shoots'], ['B', 'Board your boat, or step ashore'], ['L', 'Adventure book with all 40 dungeons'], ['Tab', 'Free the mouse to click buttons on the screen'], ['M', 'Island map'], ['P or Esc', 'Pause']]
-).map(([k, v]) => `<dt><kbd>${k}</kbd></dt><dd>${v}</dd>`).join('');
+).map(([k, v]) => `<dt><kbd>${k}</kbd></dt><dd>${v}</dd>`).join(''); });
 
 /* ================= friends ================= */
 // Other players in the same group: what they look like, where they are and what they are doing. Enemies and quests stay each player's own.
@@ -1259,7 +1263,7 @@ $('copyCode').onclick = async () => { let ok = true; try { await navigator.clipb
 addEventListener('pagehide', () => { setChat(false); leave(); });
 chat.change = () => {
   $('voiceChat').textContent = `Voice chat: ${chat.busy ? 'starting' : chat.on ? 'on' : 'off'}`; $('voiceNote').hidden = !chat.on && !chat.why; $('voiceChat').setAttribute('aria-pressed', chat.on);
-  $('voiceNote').textContent = chat.why || (net.on ? 'Friends in your group who turn on voice chat can hear you. Press V to mute yourself.' : 'Your mouth moves when you talk. Join a group with Play with friends to be heard.');
+  $('voiceNote').textContent = chat.why || (net.on ? 'Friends in your group who turn on voice chat can hear you. Press ' + UI.key('V') + ' to mute yourself.' : 'Your mouth moves when you talk. Join a group with Play with friends to be heard.');
   $('micBtn').hidden = !chat.on; $('micBtn').classList.toggle('off', chat.muted); $('micBtn').setAttribute('aria-label', chat.muted ? 'Microphone muted' : 'Microphone on'); crewNow();
 };
 $('pauseLearn').onclick = () => { pause(false); if (dungeons.on || P.ride) UI.toast('The tutorial starts when you are back on your feet on the island.', 4000); tutorial.start(); }; $('lessonSkip').onclick = () => tutorial.stop();
@@ -1276,7 +1280,7 @@ function mouths(dt) {
 }
 
 /* ================= loop ================= */
-const toMaren = () => UI.toast(UI.touch ? 'Use the left circle to walk to Keeper Maren' : 'Walk to Keeper Maren with W A S D, and press E to talk', 6000);
+const toMaren = () => UI.toast(UI.touch ? 'Use the left circle to walk to Keeper Maren' : UI.pad ? `Walk to Keeper Maren with the left stick, and press ${UI.key('E')} to talk` : 'Walk to Keeper Maren with W A S D, and press E to talk', 6000);
 function begin() {
   const fight = S.at && S.stage === 2 && !S.dun && S.boss;
   startAudio();
@@ -1392,6 +1396,11 @@ $('worldGo').onclick = () => { become(null, newWorld($('worldName').value.trim()
 $('worldName').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('worldGo').click(); };
 let saveT = 0;
 const AREAS = [['village', 30], ['wood', 40], ['ruins', 34], ['peak', 44], ['light', 34]], tmp = new THREE.Vector3();
+const pad = makePad({ P, view, pads, keys, press, mode: () => mode, spin: a => { dressYaw += a; }, skips: () => tutorial.on });
+for (const t of ['mousedown', 'touchstart']) addEventListener(t, () => { document.body.classList.remove('nomouse'); if (!UI.deck) UI.setPad(''); }, { capture: true, passive: true });
+addEventListener('mousemove', e => { if (Math.hypot(e.movementX, e.movementY) > 2) document.body.classList.remove('nomouse'); });
+if (/Electron/.test(navigator.userAgent)) { $('quit').hidden = false; $('quit').onclick = () => window.close();
+  const gl = renderer.getContext(), chip = String(gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)); $('graphics').textContent = /swiftshader|llvmpipe|software/i.test(chip) ? 'Graphics: no graphics chip found, so the game may be slow' : `Graphics: ${/ANGLE \([^,]*, ([^,(]*)/.exec(chip)?.[1].trim() || chip}`; }
 let mapT = 0;
 function mark(mk, g) { // a floating pointer to where to go
   if (!g || bossFight || UI.talking() || dist(g, P) < 5) { mk.style.display = 'none'; return; }
@@ -1454,7 +1463,7 @@ addEventListener('resize', resize);
 let last = 0, slow = 0, frames = 0;
 function loop(now) {
   requestAnimationFrame(loop); const real = (now - last) / 1000; last = now; const dt = Math.min(0.05, real || 0.016);
-  step(dt); render();
+  pad.run(dt); step(dt); render();
   if (real < 0.5) { slow += real; if (++frames === 90) { if (slow / 90 > 0.024 && ratio > 0.75) { ratio = Math.max(0.75, ratio * 0.8); resize(); } frames = slow = 0; } } // slow machine: draw fewer pixels
 }
 
@@ -1468,7 +1477,7 @@ function boot(hot) {
     let code = ''; try { code = sessionStorage.getItem(GROUP) || ''; } catch { /* fine without */ } if (code) join(code, kept(NICK), { ...S.look }, null); // back to the same friends
   }
   fromLink();
-  if (window.__manual) window.game = { owner, B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, speaking, loudness, clips, tutorial, near: () => near, talking: UI.talking, talkText: UI.sentence, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
+  if (window.__manual) window.game = { owner, pad, UI, B, K, scene, renderer, dungeons, fun, gain, award, dressing, secret, trySecret, book, hurt, harm, hero: () => hero, shots, doorOf, DUNGEONS, S: () => S, P, view, keys, press, step, render, foes, ledges, goal, solids, get mode() { return mode; }, SHARD, begin, toTitle, roster, atlas, chat, setChat, linked, mouths, npcs, speaking, loudness, clips, tutorial, near: () => near, talking: UI.talking, talkText: UI.sentence, boss: () => bossFight, ground, cam, fires, TABLET, braziers, net, friends, memory: renderer.info.memory }; // used by the automated play-through
   else requestAnimationFrame(loop);
 }
 const hot = window.claude?.hot;
