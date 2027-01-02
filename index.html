@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="index.icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="index.icon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="index.icon-16.png">
-<link rel="apple-touch-icon" href="index.icon.png">
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png">
 <meta name="claude:search" content="GlimmerTide is a 3D third-person adventure game set on a low-poly island at sunset. The player explores a forest, desert ruins and an icy mountain, talks to islanders, solves a fire puzzle, fights slimes and crabs, gathers three light shards and beats a boss to relight the lighthouse. Plays with keyboard and mouse or touch. Similar in spirit to a small Zelda-like.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caprasimo&display=swap">
 <style>
@@ -401,7 +401,7 @@ if (location.hostname.endsWith('.github.io')) (async () => {
   let touched = false; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = true; }, { once: true, capture: true });
   try {
     const now = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
-    if (!/^[0-9a-f]{12}$/.test(now) || now === '9d82ef2695fe' || sessionStorage.getItem('glimmertide-fetched') === now) return;
+    if (!/^[0-9a-f]{12}$/.test(now) || now === 'a2d2bab2bdad' || sessionStorage.getItem('glimmertide-fetched') === now) return;
     const page = await fetch(location.pathname + location.search, { cache: 'reload' }); await page.text(); if (!page.ok) return;
     if (!touched) { sessionStorage.setItem('glimmertide-fetched', now); location.reload(); }
   } catch { /* offline: play the copy that is here */ }
